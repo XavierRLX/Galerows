@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#13111c">
+<title>Galerows · Impostor da Palavra</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; color:#fffaf2; background:radial-gradient(ellipse at 50% 48%,#38275d,transparent 60%),#13111c; font:16px system-ui,sans-serif }
+main { width:min(100%,480px); padding:max(18px,env(safe-area-inset-top)) 22px max(20px,env(safe-area-inset-bottom)); margin:auto; min-height:100svh; display:flex; flex-direction:column; text-align:center; gap:14px }
+header,footer { display:flex; align-items:center; justify-content:space-between }
+header img { width:130px }
+button { font:inherit; cursor:pointer; color:inherit; border:0; background:none; padding:0; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+button:focus-visible { outline:3px solid white; outline-offset:6px }
+#shuffle { border:1px solid #ffffff35; border-radius:30px; padding:9px 13px; font-size:13px; font-weight:650 }
+#shuffle svg { vertical-align:-3px; margin-right:4px }
+small { display:block; font-size:11px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:#c3aaff }
+h1 { margin:5px 0; font-size:clamp(28px,5svh,42px); letter-spacing:-1.6px; line-height:1.15 }
+p { margin:0; font-size:14px; color:#ccc4db }
+section { margin-top:auto; padding-top:8px }
+.stage { flex:1; display:grid; place-items:center; min-height:fit-content; padding:34px 0 44px; perspective:1000px }
+.deck { position:relative; width:min(54vw,31svh,260px); aspect-ratio: .722; transform:rotateX(7deg); perspective:900px }
+.side,#card,.face { position:absolute; inset:0; border-radius:9% / 6.5% }
+.side,.face { box-shadow:0 4px 0 #0e0b19,0 16px 25px #10091f55; border:2px solid #100e18 }
+.side { pointer-events:none; --angle:-15deg; --shift:-20%; background:repeating-radial-gradient(ellipse at center,#ff9973 0 6px,#f77c59 7px 9px); transform:translate(var(--shift),8%) rotate(var(--angle)) }
+.side:nth-child(2) { --angle:15deg; --shift:20%; background:repeating-radial-gradient(ellipse at center,#e0fc85 0 6px,#bcd963 7px 9px) }
+.deal .side { animation:deal .64s cubic-bezier(.2,.8,.3,1) }
+.deal #card { animation:lift .64s ease-out }
+@keyframes deal { 0% { transform:none } 42% { transform:translate(calc(var(--shift)*1.6),-7%) rotate(calc(var(--angle)*1.5)) } }
+@keyframes lift { 0% { transform:rotate(-9deg) } 50% { transform:translateY(-8%) rotate(6deg) } }
+#card { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transform-style:preserve-3d; transition:transform .28s ease-out; container-type:inline-size }
+#card.open { transform:rotateY(180deg) }
+.face { overflow:hidden; background:#b99afa; color:#161121; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none }
+.face:before,.side:before { content:''; position:absolute; inset:4%; border:1.5px solid #171021; border-radius:7% / 5% }
+.art { width:92%; margin:-4% 0 1% }
+.title { font:1000 14cqw/.86 system-ui; letter-spacing:-.9cqw; transform:rotate(-5deg) scaleX(.89) }
+.title em { font:900 8.3cqw/1.4 system-ui; letter-spacing:-.3cqw; display:block }
+.corner { position:absolute; top:6%; left:9%; font-size:12cqw; line-height:1 }
+.corner:last-child { inset:auto 9% 6% auto; transform:rotate(180deg) }
+.back { background:#e0fc85; transform:rotateY(180deg) }
+.back.bluff { background:#ff9973 }
+.back b { font-size:13cqw; letter-spacing:-.8cqw }
+.back span { font-size:6cqw; font-weight:700; margin:4% 7% }
+#hint { min-height:42px; font-size:15px; font-weight:650; color:#ebe4fc }
+#next { background:#bda2ff; color:#181222; font-weight:800; width:100%; padding:17px; border-radius:18px; box-shadow:0 4px #7552be }
+#next:disabled { background:#312c40; color:#b4aaca; box-shadow:none; cursor:default }
+footer { font-size:13px; color:#cfc7e1; margin-top:5px }
+#progress { display:flex; gap:5px }
+i { width:24px; height:5px; border-radius:8px; background:#494056 }
+i.active { background:#c4a8ff }
+@media(max-height:680px) { main { gap:8px } .stage { padding:22px 0 34px } #hint { min-height:26px } }
+@media(max-height:620px) { main { padding-block:10px; gap:6px } .stage { padding:12px 0 28px } #next { padding:12px } section { padding-top:2px } }
+@media(orientation:landscape) and (max-height:540px) { .deck { width:155px } }
+@media(prefers-reduced-motion:reduce) { * { animation:none!important; transition:none!important } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="/assets/brand/galerows-logo.svg" alt="Galerows">
+    <button id="shuffle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c5 0 7-12 12-12h3m-4-4 4 4-4 4"/></svg>Embaralhar</button>
+  </header>
+  <section aria-live="polite">
+    <small>Impostor da palavra</small>
+    <h1 id="heading"></h1>
+    <p id="subtitle"></p>
+  </section>
+  <div class="stage">
+    <div class="deck">
+      <div class="side"></div><div class="side"></div>
+      <button id="card" aria-label="Segure para ver a carta" aria-describedby="hint">
+        <span class="face" aria-hidden="true">
+          <span class="corner">♠</span>
+          <svg class="art" viewBox="0 0 240 190" fill="#161121">
+            <path fill="#f5edff" d="M22 68q2 18 15 19-13 2-15 19-2-17-15-19 13-1 15-19M203 16q2 22 18 24-16 3-18 24-3-21-18-24 15-2 18-24M193 143q2 16 14 18-12 2-14 18-2-16-14-18 12-2 14-18"/>
+            <g transform="rotate(-8 120 100)">
+              <path d="M48 160 68 126Q45 111 50 81L72 27Q79 9 100 19L120 28 145 18Q163 12 170 30L190 87Q193 112 171 126L190 159 136 146 120 169 103 146Z"/>
+              <path fill="#ff986f" d="M61 61Q119 76 179 61L186 80H54Z"/>
+              <ellipse cx="120" cy="86" rx="104" ry="14"/>
+              <path fill="#fff9df" d="M65 98 114 108Q91 144 65 98M126 108 175 98Q149 144 126 108"/>
+              <circle cx="98" cy="111" r="7"/><circle cx="155" cy="109" r="7"/>
+              <path d="M100 170 71 150 51 166 36 129 76 140M140 170 169 150 189 166 204 129 164 140"/>
+            </g>
+          </svg>
+          <span class="title">IMPOSTOR<em>DA PALAVRA</em></span>
+          <span class="corner">♠</span>
+        </span>
+        <span class="face back" aria-live="polite"></span>
+      </button>
+    </div>
+  </div>
+  <div id="hint" role="status"></div>
+  <button id="next" disabled>Próximo jogador →</button>
+  <footer><span id="count"></span><div id="progress" aria-hidden="true"></div></footer>
+</main>
+<script type="module">
+const get = selector => document.querySelector(selector)
+const deck = get('.deck')
+const card = get('#card')
+const back = get('.back')
+const next = get('#next')
+const names = ['Ana', 'Bruno', 'Clara', 'Davi']
+const words = ['CAIXA', 'PONTE', 'FAROL', 'MALA', 'PRAIA']
+let index, impostor, word, seen, holder, timeout
+
+function hide() {
+  if (card.disabled) return
+  clearTimeout(timeout)
+  holder = null
+  card.classList.remove('open')
+  back.replaceChildren()
+  back.classList.remove('bluff')
+  next.disabled = !seen
+  get('#hint').textContent = seen ? 'Carta escondida. Pode passar o celular.' : 'Segure a carta para revelar'
+}
+
+function showTurn() {
+  seen = false
+  hide()
+  get('#heading').textContent = 'Sua vez, ' + names[index] + '!'
+  get('#subtitle').textContent = 'Só você pode olhar a carta.'
+  get('#count').textContent = 'Jogador ' + (index + 1) + ' de ' + names.length
+  get('#progress').innerHTML = names.map((_, i) => i <= index ? '<i class="active"></i>' : '<i></i>').join('')
+  next.textContent = index === names.length - 1 ? 'Começar discussão →' : 'Próximo jogador →'
+  deck.classList.remove('deal')
+  void deck.offsetWidth
+  deck.classList.add('deal')
+}
+
+function shuffle() {
+  index = 0
+  impostor = Math.floor(Math.random() * names.length)
+  const choices = words.filter(value => value !== word)
+  word = choices[Math.floor(Math.random() * choices.length)]
+  card.disabled = false
+  showTurn()
+}
+
+function reveal(source) {
+  if (holder !== null || card.disabled) return
+  holder = source
+  deck.classList.remove('deal')
+  next.disabled = true
+  const bluff = index === impostor
+  back.classList.toggle('bluff', bluff)
+  for (const [tag, text] of [
+    ['span', bluff ? 'Você é o' : 'Palavra secreta'],
+    ['b', bluff ? 'IMPOSTOR' : word],
+    ['span', bluff ? 'Disfarce e siga as pistas.' : 'Dê uma pista sem entregar.']
+  ]) {
+    const line = document.createElement(tag)
+    line.textContent = text
+    back.append(line)
+  }
+  card.classList.add('open')
+  get('#hint').textContent = 'Solte para esconder'
+  timeout = setTimeout(() => {
+    seen = true
+    timeout = setTimeout(hide, 4700)
+  }, 300)
+}
+
+card.oncontextmenu = event => event.preventDefault()
+card.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0) return
+  card.setPointerCapture(event.pointerId)
+  reveal(event.pointerId)
+}
+for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+  card.addEventListener(type, event => { if (holder === event.pointerId) hide() })
+}
+card.onkeydown = event => {
+  if (event.key === ' ' || event.key === 'Enter') {
+    event.preventDefault()
+    if (!event.repeat) reveal(event.key)
+  }
+}
+card.onkeyup = event => { if (holder === event.key) hide() }
+card.onblur = hide
+window.addEventListener('blur', hide)
+window.addEventListener('pagehide', hide)
+document.addEventListener('visibilitychange', hide)
+get('#shuffle').onclick = shuffle
+next.onclick = () => {
+  if (card.disabled) return shuffle()
+  if (++index < names.length) {
+    showTurn()
+    card.focus({preventScroll:true})
+    return
+  }
+  card.disabled = true
+  get('#heading').textContent = 'Quem está blefando?'
+  get('#subtitle').textContent = 'Cada pessoa dá uma pista. Depois, votem juntos.'
+  get('#hint').textContent = 'Todos já viram suas cartas.'
+  next.textContent = 'Nova rodada ↻'
+}
+shuffle()
+</script>
+</body>
+</html>
