@@ -4,7 +4,7 @@ Meta de lançamento em 28/12, com 29/12 reservado para correções. Escopo técn
 
 ## Retomada no próximo chat
 
-**Situação em 19/12/2026 — W0 revalidada e W1 implementada localmente, em homologação.** Aguardar Executor A e aceite de Orquestrar chats antes de iniciar W2. Ainda não há implementação da PWA, publicação web dos jogos ou validação física do multiplayer web.
+**Situação em 19/12/2026 — W0 revalidada e W1 implementada localmente, em homologação.** O orquestrador autorizou antecipar somente a prova isolada W2 durante a homologação de W1 pelo Executor A. O aceite final de W1 continua pendente. Ainda não há implementação da PWA, publicação web dos jogos ou validação física do multiplayer web.
 
 Usar apenas a branch existente `feat/web-pwa-20261219` para todas as etapas. Não criar outra branch ou área de trabalho. Entrar diretamente na pasta abaixo, mesmo se o chat abrir na raiz original. Preservar as alterações locais da raiz e o trabalho iOS. A cópia de referência do plano fica nesta pasta web.
 
@@ -89,10 +89,46 @@ npm run preview -- --outDir w1.local/root-final --base=/ --host 127.0.0.1 --port
 - Evidências locais em `w1.local/evidence/`. Logs de build, testes, `{chrome,safari,failure,privacy}-{pages,root}-final.txt` e capturas `{galerows,root}-final-{landing,hub,game}.png` em viewport 390 × 844. Nas linhas de navegação, os campos são fragmento, título, cartões, selos LAN, imagens quebradas e recursos com erro ou fora da base.
 - Pendências de homologação pelo Executor A e aceite do orquestrador. Android e iOS verificados por inspeção e testes com plataforma simulada, sem executar binários. Validar aparelhos reais, permissão de câmera, QR físico, toque, persistência e partidas completas dos dez jogos. Alguns textos originais dos jogos ainda citam conteúdo offline. Abertura a frio sem rede não foi implementada nem validada. Revisar esses textos antes de publicar. Sem push, deploy ou início de W2.
 
-### Proposta W2 • Somente após aceite
+### Proposta W2 registrada em W1
 
-Arquivos propostos, ainda inexistentes, em `experiments/qr-webrtc/` fora de `public`, sem rota, importação no app ou entrada no build de produção.
+Arquivos previstos originalmente em `experiments/qr-webrtc/` fora de `public`, sem rota, importação no app ou entrada no build de produção.
 
 - `index.html` e `main.ts` para página de teste com HTTPS local confiável, permissão de câmera, escolha de papel, envio de mensagens de prova e reinício.
 - `peer.ts` para RTCPeerConnection com `iceServers: []`, DataChannel e coleta ICE completa antes da troca. `qr.ts` para oferta e resposta por QR nos dois sentidos com qrcode e jsQR existentes, medindo tamanho, tempo e legibilidade. Se necessário, fragmentos numerados com validade, limite de tamanho e rejeição de partes inconsistentes. Sem STUN/TURN ou sinalização externa.
 - `qr.test.ts` e `README.md` para limites, falhas, matriz física e registro sem SDP, IPs ou segredos. Inverter anfitrião em Chrome Android e Safari iPhone no Wi-Fi sem internet, testar troca, suspensão e reconexão. Repetir com redes distintas, VPN, isolamento de clientes e troca de interface. Examinar o par selecionado com getStats. Candidatos host e QR não provam LAN. Interromper se o caminho local não puder ser confirmado e manter salas ocultas se a restrição não for demonstrável. Não integrar RoomSessionProvider nesta prova.
+
+## W2 • Prova isolada de 19/12/2026
+
+**Transporte demonstrado em Chrome desktop. Restrição à LAN inconclusiva. Sem aprovação para lançamento ou integração.** Exceção autorizada pelo orquestrador sobre W1 `c86baab`. A homologação de W1 pelo Executor A segue independente. Nenhuma alteração em código do aplicativo, artefatos congelados, previews W1, dependências, plataforma nativa, DNS ou confiança do sistema.
+
+### Entrega e reprodução
+
+[Instruções e matriz física](../experiments/qr-webrtc/README.md). Arquivos restritos a `experiments/qr-webrtc/` e este registro. A página `index.html` usa `style.css` e `main.ts`. `peer.ts` controla coleta ICE, verificação do par e mensagens. `qr.ts` valida e remonta oferta e resposta completas por QR ou entrada manual. `build.mjs`, `tsconfig.json`, `server.mjs` e `.gitignore` isolam o build, a distribuição local e o perfil de teste. `checks.mjs`, `smoke.mjs` e `audit.mjs` cobrem os testes e o isolamento.
+
+Executado na pasta da experiência com Node 24.15.0 e npm 11.12.1, usando qrcode e jsQR já presentes.
+
+```sh
+../../node_modules/.bin/tsc -p .
+../../node_modules/.bin/eslint *.ts *.mjs
+node build.mjs
+node --test --test-reporter=spec checks.mjs
+node smoke.mjs
+node audit.mjs
+```
+
+- TypeScript e ESLint passaram. Build independente em `site.local/`, 36 módulos transformados. Servidor estático local com GET 200 em loopback na porta 4292. Evidência local sem descrições nem dados de conexão em `experiments/qr-webrtc/evidence.local/run.txt`.
+- 22/22 testes passaram. Incluem fragmentos fora de ordem e duplicados, corrupção, mistura, tamanho, expiração, papel e vínculo da resposta, SDP, mensagens, seleção do par, coleta completa e recusa de rotas pelo servidor.
+- Chrome headless 159.0.8154.108 no mesmo Mac, duas páginas em perfil temporário. DataChannel real com `iceServers: []`, sem infraestrutura de sinalização, STUN/TURN externos ou banco. Teste manual automatizado e novo pareamento com papéis invertidos via QR real e câmera simulada. Em ambos, host/host UDP e pulsos confirmados nas duas direções.
+- A primeira simulação de câmera não entregou os quadros ao leitor. Corrigido o gerador de vídeo de teste com redesenho periódico dos QR. Rodada final passou também com negativa simulada de câmera, entrada malformada, fechamento remoto, reinício e bloqueio por ausência simulada de estatísticas.
+- Builds públicos em memória, sem gravar `dist`, inspecionados em `/Galerows/` e `/`. Cada um apresentou 455 módulos emitidos, zero módulos experimentais e zero marcadores da prova. Sem importação, rota ou arquivo experimental em `src/` ou `public/`.
+
+| Rodada final | Oferta e resposta | Partes | Abertura observada nos dois lados | Ida e volta |
+| --- | --- | --- | --- | --- |
+| Campo manual automatizado | 716 e 714 bytes | 2 + 2 | 544–551 ms | 1–2 ms |
+| QR com vídeo sintético | 716 e 713 bytes | 2 + 2 | 1171 ms | 1–2 ms |
+
+Medições de uma execução local, sem valor preditivo para leitura por câmera física. A reconexão cria nova oferta. Não há retomada de partida. As sondas fixas podem atravessar uma rede roteada. A ausência de servidores ICE e os tipos de candidatos não garantem mesma LAN. Só o modo de teste existe, com bloqueio diante de par ausente, incompatível ou alterado. O estado LAN permanece inconclusivo mesmo com pulsos confirmados.
+
+### Próxima decisão
+
+Aguardar o orquestrador. Nenhum Safari compartilhado ou aparelho físico utilizado. Pendente infraestrutura HTTPS local já confiável nos aparelhos, sem instalar certificados nesta rodada. Inverter anfitrião entre Chrome Android e Safari iPhone, sem WAN e com dados móveis desligados. Medir câmera, legibilidade, suspensão e novo pareamento. Fazer controles negativos com redes distintas, VPN, isolamento de clientes e troca de interface. Sem evidência de restrição LAN, manter o multiplayer web desativado.
