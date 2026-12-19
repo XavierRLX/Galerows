@@ -1,3 +1,4 @@
+import { isPublicWeb, publicAsset } from '../../app/appMode'
 import { ArrowUpRight, Settings, UsersRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -10,7 +11,7 @@ export function HubHeader() {
     <header className="hub-header">
       <div className="hub-brand-row">
         <h1 aria-label="Galerows — Jogos da Galera">
-          <img alt="" aria-hidden="true" height="178" width="530" src="/assets/brand/galerows-wordmark.svg" />
+          <img alt="" aria-hidden="true" height="178" width="530" src={publicAsset('/assets/brand/galerows-wordmark.svg')} />
         </h1>
         <Button aria-label={t('settings')} className="hub-settings" size="icon" variant="ghost" onClick={() => navigate('/settings')}>
           <Settings aria-hidden="true" size={21} />
@@ -31,7 +32,7 @@ export function HubHeader() {
           </span>
           <span className="hub-group-copy">
             <strong>{t('myGroup')}</strong>
-            <span id="hub-group-hint">{t('groupLobbyHint')}</span>
+            <span id="hub-group-hint">{t(isPublicWeb() ? 'modes.shared' : 'groupLobbyHint')}</span>
           </span>
           <span className="hub-group-arrow" aria-hidden="true"><ArrowUpRight size={19} strokeWidth={2.6} /></span>
         </button>

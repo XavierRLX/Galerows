@@ -1,3 +1,4 @@
+import { isPublicWeb, publicAsset } from '../../app/appMode'
 import { Heart, Play, Smartphone, Users, Wifi } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { useRef, useState } from 'react'
@@ -62,7 +63,7 @@ export function GameCard({ game, badgeLabel, badgeLabels = badgeLabel ? [badgeLa
   return (
     <article className={`hub-game${presentation === 'coverflow' ? ' hub-game-coverflow' : ''}${available ? '' : ' hub-game-soon'}`} style={style} aria-hidden={presentation === 'coverflow' && !isActive ? true : undefined} aria-labelledby={`hub-game-${game.id}`}>
       <div className="hub-game-art" aria-hidden="true">
-        {game.coverImage ? <img src={game.coverImage} alt="" loading={featured ? 'eager' : 'lazy'} decoding="async" /> : <GameIcon name={game.iconName} size={38} />}
+        {game.coverImage ? <img src={publicAsset(game.coverImage)} alt="" loading={featured ? 'eager' : 'lazy'} decoding="async" /> : <GameIcon name={game.iconName} size={38} />}
       </div>
       {available ? (
         <div className="hub-game-badges" aria-hidden={badgeLabels.length === 0 && !isFavorite}>
@@ -70,7 +71,7 @@ export function GameCard({ game, badgeLabel, badgeLabels = badgeLabel ? [badgeLa
           {isFavorite ? <span className="hub-favorite" aria-label={t('favoriteBadge')}><Heart aria-hidden="true" size={13} fill="currentColor" /></span> : null}
         </div>
       ) : null}
-      {available && modes.lan === 'available' ? (
+      {!isPublicWeb() && available && modes.lan === 'available' ? (
         <span className="hub-game-lan" title={t('modes.lan')}><Wifi aria-hidden="true" size={12} />{t('modes.multiplayer')}</span>
       ) : null}
       <div className="hub-game-body">
@@ -79,7 +80,7 @@ export function GameCard({ game, badgeLabel, badgeLabels = badgeLabel ? [badgeLa
         <div className="hub-game-meta">
           <span><Users aria-hidden="true" size={12} />{t('playerRange', { range: players })}</span>
           {available ? <span className="hub-game-mode"><Smartphone aria-hidden="true" size={12} />{t(modes.local.kind === 'localPersonalSheet' ? 'modes.personal' : 'modes.shared')}</span> : null}
-          {available && modes.lan === 'comingSoon' ? <span className="hub-game-preparing">{t('modes.preparing')}</span> : null}
+          {!isPublicWeb() && available && modes.lan === 'comingSoon' ? <span className="hub-game-preparing">{t('modes.preparing')}</span> : null}
           {!available ? <span className="hub-soon-label">{t('comingSoon')}</span> : null}
         </div>
         {presentation === 'coverflow' && isActive ? <span className="hub-play" aria-hidden="true"><Play size={15} fill="currentColor" />{t('playNow')}</span> : null}

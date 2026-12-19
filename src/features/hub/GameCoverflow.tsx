@@ -1,3 +1,4 @@
+import { publicAsset } from '../../app/appMode'
 import { ChevronLeft, ChevronRight, Grid2X2, Heart } from 'lucide-react'
 import {
   useCallback, useEffect, useLayoutEffect, useRef, useState,
@@ -348,7 +349,7 @@ export function GameCoverflow({ games, getBadges, isFavorite, onOpenGame }: Game
                 aria-pressed={game.id === selected.id}
                 onClick={() => selectIndex(games.findIndex(item => item.id === game.id))}
               >
-                {game.coverImage ? <img src={game.coverImage} alt="" loading="lazy" decoding="async" /> : null}
+                {game.coverImage ? <img src={publicAsset(game.coverImage)} alt="" loading="lazy" decoding="async" /> : null}
                 {isFavorite(game.id)
                   ? <span className="hub-quick-favorite" aria-label={t('favoriteBadge')}><Heart fill="currentColor" aria-hidden="true" size={12} /></span>
                   : null}

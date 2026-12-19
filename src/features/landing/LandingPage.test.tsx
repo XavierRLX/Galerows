@@ -16,14 +16,16 @@ describe('landing visitor experience', () => {
     expect(screen.getByRole('link', { name: /política de privacidade/i })).toHaveAttribute('href', '/Galerows/privacy.html')
   })
 
-  it('does not send visitors to unpublished stores or browser games', () => {
+  it('opens the web catalog and keeps unpublished stores disabled', () => {
     render(<LandingPage />)
     for (const store of ['App Store', 'Google Play']) {
       for (const button of screen.getAllByRole('button', { name: `${store}: download em breve` })) {
         expect(button).toBeDisabled()
       }
     }
-    expect(screen.getAllByRole('link').some((link) => link.getAttribute('href')?.startsWith('/games/'))).toBe(false)
+    for (const link of screen.getAllByRole('link', { name: 'Jogar agora' })) {
+      expect(link).toHaveAttribute('href', '#/jogar')
+    }
     expect(screen.getByRole('link', { name: /política de privacidade/i })).toHaveAttribute('href', '/privacy.html')
   })
 

@@ -1,3 +1,4 @@
+import { gameBase, usesBrowserRoutes } from '../../app/appMode'
 import { ExternalLink, Mail, ShieldCheck, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -20,7 +21,10 @@ export function PrivacyScreen() {
     setClearing(true)
     if (clearMode === 'gameplay') await clearGameplayData()
     else await clearAllLocalData()
-    window.location.replace('/')
+    if (usesBrowserRoutes()) return window.location.replace('/')
+    // A hash change alone leaves the previous in-memory game stores alive.
+    window.history.replaceState(null, '', '#' + gameBase)
+    window.location.reload()
   }
 
   return (

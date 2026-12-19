@@ -4,7 +4,7 @@ Meta de lançamento em 28/12, com 29/12 reservado para correções. Escopo técn
 
 ## Retomada no próximo chat
 
-**Situação em 19/12/2026 — W0 concluída. Próxima etapa W1.** W1 a W9 são metas, sem execução automática. Ainda não há implementação da PWA, publicação web dos jogos ou validação física do multiplayer web.
+**Situação em 19/12/2026 — W0 revalidada e W1 implementada localmente, em homologação.** Aguardar Executor A e aceite de Orquestrar chats antes de iniciar W2. Ainda não há implementação da PWA, publicação web dos jogos ou validação física do multiplayer web.
 
 Usar apenas a branch existente `feat/web-pwa-20261219` para todas as etapas. Não criar outra branch ou área de trabalho. Entrar diretamente na pasta abaixo, mesmo se o chat abrir na raiz original. Preservar as alterações locais da raiz e o trabalho iOS. A cópia de referência do plano fica nesta pasta web.
 
@@ -14,11 +14,11 @@ git status --short --branch
 git log -1 --oneline
 ```
 
-### Primeiro trabalho de W1
+### Roteiro de referência de W1
 
-1. Conferir [entrada](../src/main.tsx), [seleção de modo](../src/app/appMode.ts), [testes atuais](../src/app/appMode.test.ts), [landing](../src/features/landing/LandingPage.tsx), [aplicativo](../src/app/App.tsx) e [rotas](../src/app/routes.tsx). Hoje a produção web abre apenas a landing. A prévia de desenvolvimento usa `VITE_APP_PREVIEW=1 npm run dev`.
-2. Manter a landing na raiz. Testar **Jogar agora** em produção, acesso direto a `#/jogar`, atualização, voltar, âncoras da landing e caminhos de imagens nas duas bases. A entrada atual escolhe o componente uma vez. Tratar também a mudança de fragmento com a página já aberta. Preservar a abertura nativa e manter diagnósticos fora da versão pública.
-3. Repetir os comandos abaixo na pasta web. Conferir cada compilação com `npm run preview` antes de gerar a próxima. A compilação inclui 26 testes de conteúdo na base W0. Os três arquivos selecionados somam outros 11 testes. A suíte completa está prevista para W7.
+1. Conferir [entrada](../src/main.tsx), [seleção de modo](../src/app/appMode.ts), [testes atuais](../src/app/appMode.test.ts), [landing](../src/features/landing/LandingPage.tsx), [aplicativo](../src/app/App.tsx) e [rotas](../src/app/routes.tsx). Em W0 a produção web abria apenas a landing. A prévia de desenvolvimento usa `VITE_APP_PREVIEW=1 npm run dev`.
+2. Manter a landing na raiz. Testar **Jogar agora** em produção, acesso direto a `#/jogar`, atualização, voltar, âncoras da landing e caminhos de imagens nas duas bases. A entrada anterior escolhia o componente uma vez. Tratar também a mudança de fragmento com a página já aberta. Preservar a abertura nativa e manter diagnósticos fora da versão pública.
+3. Repetir os comandos abaixo na pasta web. Conferir cada compilação com `npm run preview` antes de gerar a próxima. A compilação inclui 26 testes de conteúdo na base W0. Os três arquivos selecionados somavam outros 11 testes em W0. A suíte completa está prevista para W7.
 
 ```sh
 npm test -- src/app/appMode.test.ts src/features/games/gameModes.registry.test.ts src/features/multiplayer/threeGamesRoomIntegration.test.ts
@@ -50,3 +50,49 @@ npm run build -- --base=/
 - Bloquear conexões fora da LAN. Testar redes diferentes com internet, VPN e troca de interface. Se faltar evidência de restrição local, paridade Android/iOS ou reconexão, não expor salas na versão pública. Sem servidor remoto de contingência.
 - Domínio sugerido pelo responsável galeros.com.br. Conferir também galerows.com.br pela grafia da marca antes da compra. Nenhuma disponibilidade presumida. Preferir uma única origem para site e jogo. Validar DNS, HTTPS, manifesto, escopo do cache, rotas, imagens e política de privacidade. Se o domínio atrasar, manter Pages para testes e avisar sobre nova instalação e dados separados se houver lançamento em endereço provisório.
 - Reversão de emergência. Suspender a oferta de salas em caso de falha de privacidade. Em caso de quebra da abertura, republicar versão estável com atualização do service worker e verificar em aparelho já instalado. Preservar os dados locais.
+
+## W1 • Registro técnico de 19/12/2026
+
+**Escopo local em homologação.** Base `a113415`, referência `3b35914`, Galerows 1.0.9, Node v24.15.0 e npm 11.12.1. Worktree e branch conferidos, limpos no início. Na revalidação W0, 11/11 testes selecionados e 26/26 de conteúdo no build Pages. O preview confirmou que até `#/jogar` abria a landing.
+
+### Arquivos e decisões
+
+- `src/main.tsx`, novo `src/app/Entry.tsx`, `src/app/appMode.ts`, `App.tsx` e `routes.tsx`. Entrada reativa a hash e histórico, módulos sob demanda, I18n antes da montagem e opção de recarregar em falha. HashRouter com base interna `/jogar` reaproveita as rotas. BrowserRouter preservado para Capacitor e previews explícitos de desenvolvimento. A captura de popstate evita que o roteador interprete âncoras da landing ao voltar.
+- Em `src/features`, `landing/LandingPage.tsx` inclui Jogar agora, âncoras e FAQ. `hub/{GameCard,GameCoverflow,HubHeader,HubScreen}.tsx` e `settings/SettingsScreen.tsx` corrigem caminhos ou ofertas de LAN. `games/GameModeEntry.tsx`, `players/PlayersScreen.tsx` e `onboarding/GuideCards.tsx` ocultam opções de sala na web pública. `content/contentAdmin.ts` restringe administração. As rotas de sala continuam condicionadas ao Android e às flags.
+- `adedonha/{AdedonhaSetupScreen,AdedonhaPlayScreen}.tsx` geram links sob a base correta. O leitor aceita código puro, URL anterior e URL com fragmento. `privacy/{PrivacyScreen.tsx,privacy.config.ts}` preservam a base e recarregam o catálogo após limpeza para descartar dados em memória. A limpeza destrutiva não foi executada.
+- Testes em `src/main.test.tsx` (novo), `src/app/{appMode.test.ts,routes.test.tsx}` e nos testes de LandingPage e SettingsScreen. Inspecionados também registro de jogos, I18n, Preferences, setup nativo, plugins de ciclo de vida, splash, barras, háptica, política de anúncios, avaliação da loja e disponibilidade LAN. Anúncios continuam ocultos. Nenhuma mudança de dependência, binário, manifesto, cache ou publicação.
+
+### Validação automatizada
+
+Os três comandos do roteiro acima foram repetidos. Na W1 passaram 20/20 testes selecionados em três arquivos. A bateria complementar passou com 127/127 em 24 arquivos. A simulação Android de SettingsScreen inicialmente falhou na expectativa de Wi-Fi e passou após simular também a plataforma Capacitor. ESLint passou nos arquivos TypeScript e TSX da mudança. A suíte completa permanece em W7.
+
+```sh
+npm test -- src/app/routes.test.tsx src/app/useNativeAppSetup.test.tsx src/features/landing src/features/hub src/features/adedonha src/features/multiplayer/lan/lanPlatform.test.ts src/features/privacy src/features/settings src/features/games/GameModeEntry.test.tsx src/features/content/contentAdmin.test.ts src/main.test.tsx src/features/players
+```
+
+### Previews locais de produção
+
+Builds concluídos com TypeScript e 26/26 testes de conteúdo por base. Cada build foi copiado e testado antes de gerar o seguinte. Os diretórios abaixo estão ignorados pelo Git. Para reproduzir, usar os comandos de build do roteiro na ordem indicada e copiar cada `dist` para uma pasta nova antes de compilar a outra base. Para servir os artefatos desta rodada em terminais separados, caso as portas estejam livres, usar
+
+```sh
+npm run preview -- --outDir w1.local/pages-final --base=/Galerows/ --host 127.0.0.1 --port 4187 --strictPort
+npm run preview -- --outDir w1.local/root-final --base=/ --host 127.0.0.1 --port 4188 --strictPort
+```
+
+| Base | Chrome 159 headless no Mac | Safari 26.5 no Mac |
+| --- | --- | --- |
+| `/Galerows/` | 10 telas iniciais, 355 respostas monitoradas | 10 cartões, configuração de Cidade Dorme e folha de Adedonha |
+| `/` | 10 telas iniciais, 353 respostas monitoradas | 10 cartões, configuração de Cidade Dorme e folha de Adedonha |
+
+- Ambos nas duas bases abriram a landing sem os módulos App e I18n, seguiram Jogar agora, voltaram a `#jogos`, avançaram ao catálogo, recarregaram catálogo e jogo, abriram a configuração de Cidade Dorme, `#duvidas` e Minha Galera sem entrada LAN. Convite da Adedonha por URL com duas categorias e letra B sobreviveu ao reload e abriu a folha. Política local com HTTP 200.
+- No Chrome, zero erros de console ou HTTP ≥ 400 no fluxo final. As tentativas de acessar diagnóstico, core, lobby, ajuda de multiplayer e administração voltaram ao catálogo. Em ensaio separado, bloquear o módulo App mostrou o aviso e Tentar novamente recuperou os dez cartões após o desbloqueio. No primeiro ensaio houve aviso de basename ao voltar e bloqueio de vibração em clique sintético sem ativação do usuário. A captura de popstate corrigiu o primeiro. Repetir com gesto de usuário reconhecido pelo Chrome eliminou o segundo. Safari sem imagens quebradas ou erros HTTP identificados via Resource Timing, sem captura integral do console.
+- Evidências locais em `w1.local/evidence/`. Logs de build, testes, `{chrome,safari,failure,privacy}-{pages,root}-final.txt` e capturas `{galerows,root}-final-{landing,hub,game}.png` em viewport 390 × 844. Nas linhas de navegação, os campos são fragmento, título, cartões, selos LAN, imagens quebradas e recursos com erro ou fora da base.
+- Pendências de homologação pelo Executor A e aceite do orquestrador. Android e iOS verificados por inspeção e testes com plataforma simulada, sem executar binários. Validar aparelhos reais, permissão de câmera, QR físico, toque, persistência e partidas completas dos dez jogos. Alguns textos originais dos jogos ainda citam conteúdo offline. Abertura a frio sem rede não foi implementada nem validada. Revisar esses textos antes de publicar. Sem push, deploy ou início de W2.
+
+### Proposta W2 • Somente após aceite
+
+Arquivos propostos, ainda inexistentes, em `experiments/qr-webrtc/` fora de `public`, sem rota, importação no app ou entrada no build de produção.
+
+- `index.html` e `main.ts` para página de teste com HTTPS local confiável, permissão de câmera, escolha de papel, envio de mensagens de prova e reinício.
+- `peer.ts` para RTCPeerConnection com `iceServers: []`, DataChannel e coleta ICE completa antes da troca. `qr.ts` para oferta e resposta por QR nos dois sentidos com qrcode e jsQR existentes, medindo tamanho, tempo e legibilidade. Se necessário, fragmentos numerados com validade, limite de tamanho e rejeição de partes inconsistentes. Sem STUN/TURN ou sinalização externa.
+- `qr.test.ts` e `README.md` para limites, falhas, matriz física e registro sem SDP, IPs ou segredos. Inverter anfitrião em Chrome Android e Safari iPhone no Wi-Fi sem internet, testar troca, suspensão e reconexão. Repetir com redes distintas, VPN, isolamento de clientes e troca de interface. Examinar o par selecionado com getStats. Candidatos host e QR não provam LAN. Interromper se o caminho local não puder ser confirmado e manter salas ocultas se a restrição não for demonstrável. Não integrar RoomSessionProvider nesta prova.

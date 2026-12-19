@@ -1,3 +1,4 @@
+import { publicAsset, usesBrowserRoutes } from '../../app/appMode'
 import { BookOpen, Check, CircleHelp, FileJson, Info, Mail, ShieldCheck, Star, Wifi } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -67,16 +68,16 @@ export function SettingsScreen() {
           </h2>
           <Card className="mt-3 p-5">
             <div className="flex items-center gap-4">
-              <img alt="" aria-hidden="true" className="size-14 rounded-2xl bg-[#D2F86A]/10 p-2" src="/assets/brand/galerows-mark.svg" />
+              <img alt="" aria-hidden="true" className="size-14 rounded-2xl bg-[#D2F86A]/10 p-2" src={publicAsset('/assets/brand/galerows-mark.svg')} />
               <div>
                 <h3 className="text-xl font-black tracking-tight">Galerows</h3>
                 <p className="mt-1 text-sm leading-5 text-slate-300">{t('settings.tagline')}</p>
               </div>
             </div>
-            <div className="mt-5 flex items-start gap-2 rounded-2xl bg-[#B8A0FF]/10 px-3 py-3 text-sm leading-5 text-slate-200">
+            {usesBrowserRoutes() && <div className="mt-5 flex items-start gap-2 rounded-2xl bg-[#B8A0FF]/10 px-3 py-3 text-sm leading-5 text-slate-200">
               <Wifi aria-hidden="true" className="mt-0.5 shrink-0 text-[#B8A0FF]" size={18} />
               <p>{t('settings.connectivity')}</p>
-            </div>
+            </div>}
             <dl className="mt-5 grid grid-cols-2 gap-x-3 gap-y-4 border-t border-white/10 pt-4 text-sm">
               <div>
                 <dt className="text-slate-400">{t('settings.versionLabel')}</dt>
@@ -106,10 +107,10 @@ export function SettingsScreen() {
             <BookOpen size={18} aria-hidden="true" />
             {t('guide.reopen')}
           </Button>
-          <Button className="w-full" variant="secondary" onClick={() => navigate('/settings/multiplayer-help')}>
+          {usesBrowserRoutes() && <Button className="w-full" variant="secondary" onClick={() => navigate('/settings/multiplayer-help')}>
             <CircleHelp size={18} aria-hidden="true" />
             {t('help.open')}
-          </Button>
+          </Button>}
           <Button className="w-full" variant="secondary" onClick={() => navigate('/settings/privacy')}>
             <ShieldCheck size={18} aria-hidden="true" />
             {t('settings.privacyCenter')}
@@ -122,10 +123,10 @@ export function SettingsScreen() {
           ) : null}
         </div>
 
-        <p className="mt-5 flex items-start gap-2 text-sm leading-6 text-slate-400">
+        {usesBrowserRoutes() && <p className="mt-5 flex items-start gap-2 text-sm leading-6 text-slate-400">
           <Info className="mt-1 shrink-0" size={16} aria-hidden="true" />
           {t('settings.offlineNote')}
-        </p>
+        </p>}
 
         {contentAdminEnabled ? (
           <Button className="mt-6 w-full" variant="secondary" onClick={() => navigate('/admin/content')}>

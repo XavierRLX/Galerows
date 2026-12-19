@@ -1,3 +1,4 @@
+import { gameUrl } from '../../app/appMode'
 import QRCode from 'qrcode'
 import { Check, Copy, Home, QrCode, RotateCcw, Send, Shuffle } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -22,7 +23,7 @@ export function AdedonhaPlayScreen() {
   useAdedonhaInitialization()
   useEffect(() => { if (initialized && !session) navigate('/games/adedonha', { replace: true }) }, [initialized, navigate, session])
   const shareCode = useMemo(() => session ? encodeAdedonhaShare(session.categories, session.letter) : '', [session])
-  const shareUrl = useMemo(() => shareCode ? `${window.location.origin}/games/adedonha/setup?code=${encodeURIComponent(shareCode)}` : '', [shareCode])
+  const shareUrl = useMemo(() => shareCode ? gameUrl(`/games/adedonha/setup?code=${encodeURIComponent(shareCode)}`) : '', [shareCode])
   useEffect(() => {
     if (!shareOpen || !shareUrl) return
     QRCode.toDataURL(shareUrl, { margin: 1, width: 280 }).then(setQrDataUrl).catch(() => setQrDataUrl(''))

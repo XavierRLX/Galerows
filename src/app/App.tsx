@@ -1,4 +1,5 @@
-import { BrowserRouter } from 'react-router-dom'
+import { gameBase, usesBrowserRoutes } from './appMode'
+import { BrowserRouter, HashRouter } from 'react-router-dom'
 import { lazy, Suspense, useEffect } from 'react'
 import { lanNativeMvpAvailable } from '../features/multiplayer/lan/lanPlatform'
 import { FakeAdProvider } from '../features/ads/FakeAdProvider'
@@ -30,7 +31,9 @@ export function App() {
   useEffect(() => {
     void initializeReviewPromptState()
   }, [])
-  return <BrowserRouter><FakeAdProvider><ScrollToTop /><PrivacyNotice /><FirstRunGuide /><AsyncErrorNotice />
+  const browser = usesBrowserRoutes()
+  const Router = browser ? BrowserRouter : HashRouter
+  return <Router basename={browser ? undefined : gameBase}><FakeAdProvider><ScrollToTop /><PrivacyNotice /><FirstRunGuide /><AsyncErrorNotice />
     {ExperimentalRoomSessionProvider
       ? <Suspense fallback={<div className="min-h-dvh bg-[#101014]" role="status" aria-label="Preparando jogos" />}>
           <ExperimentalRoomSessionProvider>
@@ -39,5 +42,5 @@ export function App() {
           </ExperimentalRoomSessionProvider>
         </Suspense>
       : <><ActiveGameAwakeManager /><GlobalErrorBoundary><AppRoutes /></GlobalErrorBoundary></>}
-  </FakeAdProvider></BrowserRouter>
+  </FakeAdProvider></Router>
 }

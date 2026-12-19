@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -17,10 +18,12 @@ vi.mock('./settings.store', () => ({
 vi.mock('../content/contentAdmin', () => ({ contentAdminEnabled: false }))
 
 beforeAll(async () => { await initializeI18n() })
-afterEach(cleanup)
+afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
 describe('Settings — Sobre e suporte', () => {
   it('shows installed Android version/build and opens a safe prefilled support email', async () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true)
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android')
     render(<MemoryRouter><SettingsScreen /></MemoryRouter>)
 
     expect(await screen.findByText('1.0.6')).toBeInTheDocument()

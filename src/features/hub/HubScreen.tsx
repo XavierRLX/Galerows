@@ -1,3 +1,4 @@
+import { isPublicWeb } from '../../app/appMode'
 import { Gamepad2, Smartphone, Users, Wifi } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -94,7 +95,7 @@ export function HubScreen() {
         <div className="hub-filters" role="group" aria-label={t('filterLabel')}>
           <button type="button" aria-pressed={modeFilter === 'all'} onClick={() => setModeFilter('all')}><Gamepad2 size={16} aria-hidden="true" />{t('filters.all')}</button>
           <button type="button" aria-pressed={modeFilter === 'shared'} onClick={() => setModeFilter('shared')}><Smartphone size={15} aria-hidden="true" />{t('modes.shared')}</button>
-          <button type="button" aria-pressed={modeFilter === 'lan'} onClick={() => setModeFilter('lan')}><Wifi size={15} aria-hidden="true" />{t('modes.lan')}</button>
+          {!isPublicWeb() && <button type="button" aria-pressed={modeFilter === 'lan'} onClick={() => setModeFilter('lan')}><Wifi size={15} aria-hidden="true" />{t('modes.lan')}</button>}
           <button type="button" aria-pressed={modeFilter === 'personal'} onClick={() => setModeFilter('personal')}><Users size={15} aria-hidden="true" />{t('filters.personal')}</button>
         </div>
         {modeFilter === 'lan' ? <p className="hub-filter-note">{t('modes.lanDescription')}</p> : null}

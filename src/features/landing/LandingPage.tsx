@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Club, Heart, Menu, MessageCircle, Plus, Settings2, Smartphone, Sparkles, Spade, Users, WifiOff, X } from 'lucide-react'
+import { gameBase, publicAsset } from '../../app/appMode'
+import { useEffect, useState } from 'react'
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Club, Heart, Menu, MessageCircle, Plus, Settings2, Smartphone, Sparkles, Spade, Users, X } from 'lucide-react'
 import { gamesRegistry } from '../games/games.registry'
 import type { GameModule } from '../games/games.types'
 import { storeLinks, type StorePlatform } from './landing.config'
@@ -18,10 +19,6 @@ const categoryLabels: Record<string, string> = {
   'impostor-da-palavra': 'Confie desconfiando', 'nem-ferrando': 'Vale o seu palpite', mimica: 'Seu talento é o limite',
   'pista-unica': 'Pense fora do óbvio', 'top-10': 'Acerte o ranking', 'ultima-pista': 'Desvende o mistério',
   'quem-sou-eu': 'A resposta está na sua testa', adedonha: 'O clássico da galera', taboo: 'Cuidado com a palavra', 'cidade-dorme': 'Ninguém é inocente',
-}
-
-function publicAsset(path: string) {
-  return `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`
 }
 
 function Brand() {
@@ -74,13 +71,17 @@ function HeroStage() {
 
 const faqs = [
   ['O Galerows já está disponível para baixar?', 'Ainda não. Estamos preparando o lançamento para iPhone e Android. Os links oficiais serão liberados aqui quando o aplicativo estiver disponível na App Store e no Google Play.'],
-  ['Dá para jogar pelo navegador ou computador?', 'O site é uma vitrine dos jogos. As partidas serão exclusivas do aplicativo para celular, pensado para acompanhar a galera nos encontros.'],
+  ['Dá para jogar pelo navegador ou computador?', 'Sim. Selecione Jogar agora para abrir os dez jogos no navegador, sem instalar nada.'],
   ['Cada pessoa precisa de um celular?', 'Depende do jogo. Mímica, Quem Sou Eu e os jogos com mediador podem reunir a turma em torno de um aparelho. Na Adedonha, cada pessoa preenche suas respostas no próprio celular.'],
-  ['Precisa de internet para jogar?', 'Os jogos do catálogo foram pensados para partidas presenciais com conteúdo offline. Você vai precisar de internet para baixar o aplicativo e suas atualizações.'],
+  ['Precisa de internet para jogar?', 'No navegador, mantenha a conexão para carregar as telas e o conteúdo dos jogos. As partidas são presenciais.'],
   ['Com quantas pessoas dá para jogar?', 'Há jogos a partir de 2 pessoas, como Mímica e Nem Ferrando. Impostor da Palavra começa com 3 e Cidade Dorme com 4. Confira a quantidade indicada em cada jogo.'],
 ]
 
 export function LandingPage() {
+  useEffect(() => {
+    // The target may not exist when the browser first follows a fragment.
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
+  }, [])
   const [activeFilter, setActiveFilter] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const visibleGames = games.filter((game) => activeFilter === 0 || filters[activeFilter].tags.some((tag) => game.tags.includes(tag)))
@@ -95,7 +96,7 @@ export function LandingPage() {
       <button className="gl-menu-toggle" type="button" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} aria-controls="landing-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
       <nav id="landing-nav" className={`gl-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Navegação principal">
         <a href="#jogos" onClick={() => setMenuOpen(false)}>Os jogos</a><a href="#como-funciona" onClick={() => setMenuOpen(false)}>Como funciona</a><a href="#duvidas" onClick={() => setMenuOpen(false)}>Dúvidas</a>
-        <a className="gl-nav-cta" href="#baixar" onClick={() => setMenuOpen(false)}>{anyAvailable ? 'Baixar o app' : 'O app vem aí'}<ArrowUpRight size={16} aria-hidden="true" /></a>
+        <a className="gl-nav-cta" href={`#${gameBase}`} onClick={() => setMenuOpen(false)}>Jogar agora<ArrowUpRight size={16} aria-hidden="true" /></a>
       </nav>
     </div></header>
 
@@ -104,8 +105,11 @@ export function LandingPage() {
         <div className="gl-hero-copy"><p className="gl-eyebrow"><span className="gl-status-dot" />{releaseLabel}</p>
           <h1 id="hero-title">Junte a galera.<br />O jogo é <span>por<br className="gl-title-break" /> nossa conta<span className="gl-title-period">.</span></span></h1>
           <p className="gl-hero-description">Blefes, mímicas e palpites que viram história. Seus próximos jogos em grupo, reunidos em um app para celular.</p>
-          <StoreButtons />
-          <p className="gl-release-note">{anyAvailable ? 'Escolha sua loja e prepare a próxima rodada.' : 'Estamos preparando a próxima rodada. Downloads em breve.'}</p>
+          <div className="gl-store-buttons">
+            <a className="gl-store-button" href={`#${gameBase}`}><strong>Jogar agora</strong><ArrowRight aria-hidden="true" /></a>
+            <a className="gl-store-button" href="#baixar">App Store e Google Play</a>
+          </div>
+          <p className="gl-release-note">{anyAvailable ? 'Jogue no navegador ou baixe o app.' : 'Jogue no navegador. Downloads em breve.'}</p>
           <a className="gl-discover" href="#jogos">Encontre o jogo da sua galera<ArrowDown size={17} aria-hidden="true" /></a>
         </div>
         <HeroStage />
@@ -127,7 +131,7 @@ export function LandingPage() {
         <div className="gl-table-visual" aria-hidden="true"><span className="gl-table-label">BOM MESMO É JOGAR JUNTO.</span><div className="gl-table-ring" /><div className="gl-table-card gl-table-card-one"><Spade /><span>vale<br />um blefe.</span><small>GALEROWS</small></div><div className="gl-table-card gl-table-card-two"><Sparkles /><span>vale uma<br />gargalhada.</span><small>GALEROWS</small></div><div className="gl-table-bubble"><MessageCircle size={18} /> essa eu sei!</div><span className="gl-table-star">✳</span></div>
         <div className="gl-how-copy"><p className="gl-eyebrow">DO “E AÍ?” AO “MAIS UMA?”</p><h2 id="together-title">O celular na roda.<br /><span>A galera no jogo.</span></h2><p>Na sala, na viagem ou depois do churrasco. Transforme o encontro em uma disputa que rende assunto.</p>
           <ol className="gl-steps"><li><span>01</span><div><h3>Chame a sua galera</h3><p>Reúna os amigos. Tem jogo a partir de duas pessoas.</p></div></li><li><span>02</span><div><h3>Escolham o clima da rodada</h3><p>Mistério, palavras ou aquele desafio em equipes.</p></div></li><li><span>03</span><div><h3>Deixem o jogo puxar a resenha</h3><p>O app guia a partida. Vocês fazem as melhores histórias.</p></div></li></ol>
-          <div className="gl-offline-note"><WifiOff size={19} aria-hidden="true" /><span>Jogos presenciais, com conteúdo offline.</span></div>
+          <div className="gl-offline-note"><Smartphone size={19} aria-hidden="true" /><span>Joguem juntos no navegador, sem instalar nada.</span></div>
         </div>
       </div></section>
 
@@ -136,6 +140,6 @@ export function LandingPage() {
       <section className="gl-download gl-container" id="baixar" aria-labelledby="download-title"><div className="gl-download-panel"><Spade className="gl-download-spade" aria-hidden="true" /><Club className="gl-download-club" aria-hidden="true" /><p className="gl-eyebrow"><span className="gl-status-dot" />{releaseLabel}</p><h2 id="download-title">O próximo “bora jogar?”<br /><span>já tem nome.</span></h2><p>Galerows. Jogos da galera, no seu celular.</p><StoreButtons /><p className="gl-download-note"><Check size={14} aria-hidden="true" />{anyAvailable ? 'Baixe pelos links oficiais das lojas.' : 'Em desenvolvimento. A gente se encontra na próxima rodada.'}</p></div></section>
     </main>
 
-    <footer className="gl-footer gl-container"><div className="gl-footer-top"><Brand /><p>Feito para reunir.<br /><strong>E render boas histórias.</strong></p><a href={publicAsset('/privacy.html')}>Política de privacidade<ArrowUpRight size={14} aria-hidden="true" /></a></div><div className="gl-footer-bottom"><span>© {new Date().getFullYear()} Galerows. Jogos da galera.</span><span>FEITO PARA JOGAR JUNTO <Heart size={12} aria-hidden="true" /></span><a href="#inicio">Voltar ao topo<ChevronDown size={14} aria-hidden="true" /></a></div></footer>
+    <footer className="gl-footer gl-container"><div className="gl-footer-top"><Brand /><p>Feito para reunir.<br /><strong>E render boas histórias.</strong></p><a href={publicAsset('/privacy.html')}>Política de privacidade<ArrowUpRight size={14} aria-hidden="true" /></a></div><div className="gl-footer-bottom"><span>© {new Date().getFullYear()} Galerows. Jogos da galera.</span><span>FEITO PARA JOGAR JUNTO <Heart size={12} aria-hidden="true" /></span><a href={`#${gameBase}`}>Jogar agora</a><a href="#inicio">Voltar ao topo<ChevronDown size={14} aria-hidden="true" /></a></div></footer>
   </div>
 }

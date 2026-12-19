@@ -1,3 +1,4 @@
+import { usesBrowserRoutes } from './appMode'
 import { lazy, Suspense } from 'react'
 import { lanNativeMvpAvailable } from '../features/multiplayer/lan/lanPlatform'
 import { Navigate, Route, Routes } from 'react-router-dom'
@@ -51,10 +52,10 @@ const Top10ResultScreen = lazy(() => import('../features/top-10/Top10ResultScree
 const Top10SetupScreen = lazy(() => import('../features/top-10/Top10SetupScreen').then((module) => ({ default: module.Top10SetupScreen })))
 const UltimaPistaHomeScreen = lazy(() => import('../features/ultima-pista/UltimaPistaHomeScreen').then((module) => ({ default: module.UltimaPistaHomeScreen })))
 const UltimaPistaPlayScreen = lazy(() => import('../features/ultima-pista/UltimaPistaPlayScreen').then((module) => ({ default: module.UltimaPistaPlayScreen })))
-const LanDiagnosticScreen = import.meta.env.VITE_LAN_DIAGNOSTICS === '1'
+const LanDiagnosticScreen = usesBrowserRoutes() && import.meta.env.VITE_LAN_DIAGNOSTICS === '1'
   ? lazy(() => import('../features/multiplayer/lan/LanDiagnosticScreen').then((module) => ({ default: module.LanDiagnosticScreen })))
   : null
-const LanCoreProbeScreen = import.meta.env.VITE_LAN_CORE_PROBE === '1'
+const LanCoreProbeScreen = usesBrowserRoutes() && import.meta.env.VITE_LAN_CORE_PROBE === '1'
   ? lazy(() => import('../features/multiplayer/lan/LanCoreProbeScreen').then((module) => ({ default: module.LanCoreProbeScreen })))
   : null
 const LanPersistentLobbyScreen = import.meta.env.VITE_LAN_PERSISTENT_LOBBY_UI === '1' && lanNativeMvpAvailable()
@@ -101,7 +102,7 @@ export function AppRoutes() {
           <Route path="settings" element={<SettingsScreen />} />
           <Route path="settings/privacy" element={<PrivacyScreen />} />
           <Route path="settings/guide" element={<GuideScreen />} />
-          <Route path="settings/multiplayer-help" element={<LanHelpScreen />} />
+          {usesBrowserRoutes() && <Route path="settings/multiplayer-help" element={<LanHelpScreen />} />}
           {canDisplayAds() ? <Route path="premium" element={<PremiumScreen />} /> : null}
           <Route path="games/pista-unica" element={<PistaUnicaHomeScreen />} />
           <Route path="games/pista-unica/setup" element={<PistaUnicaSetupScreen />} />

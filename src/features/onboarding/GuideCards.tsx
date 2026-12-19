@@ -1,3 +1,4 @@
+import { isPublicWeb } from '../../app/appMode'
 import { Smartphone, Users, Wifi } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -5,7 +6,7 @@ export function GuideCards() {
   const { t } = useTranslation('common')
   const items = [
     { title: t('guide.sharedTitle'), description: t('guide.sharedDescription'), icon: Smartphone, accent: '#D2F86A' },
-    { title: t('guide.lanTitle'), description: t('guide.lanDescription'), icon: Wifi, accent: '#B8A0FF' },
+    ...(isPublicWeb() ? [] : [{ title: t('guide.lanTitle'), description: t('guide.lanDescription'), icon: Wifi, accent: '#B8A0FF' }]),
     { title: t('guide.groupTitle'), description: t('guide.groupDescription'), icon: Users, accent: '#D2F86A' },
   ]
   return <div className="grid gap-3">

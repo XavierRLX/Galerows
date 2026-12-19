@@ -1,3 +1,4 @@
+import { isPublicWeb } from '../../app/appMode'
 import type { PointerEvent } from 'react'
 import { lazy, Suspense } from 'react'
 import { lanNativeMvpAvailable } from '../multiplayer/lan/lanPlatform'
@@ -79,6 +80,7 @@ export function PlayersScreen() {
     <div className="min-h-dvh pb-10">
       <Header action={<Button aria-label="Abrir ranking" size="icon" variant="secondary" onClick={() => navigate('/players/ranking')}><Trophy size={18} /></Button>} backTo="/" title="Minha Galera" />
       <section className="px-5 py-7">
+        {isPublicWeb() ? <h1 className="text-2xl font-black">Minha Galera</h1> : <>
         <div className="flex items-center gap-3">
           <div className="rounded-2xl bg-[#B8A0FF] p-3 text-[#101014]"><Users aria-hidden="true" /></div>
           <div><h1 className="text-2xl font-black">Como vocês vão jogar?</h1>
@@ -100,6 +102,7 @@ export function PlayersScreen() {
             <span className="mt-1 block text-xs text-slate-300">Um celular por pessoa</span>
           </button>
         </div>
+        </>}
         {playMode === 'lan' ? (PlayersLanRoomActions
           ? <Suspense fallback={<p role="status" className="mt-5 text-sm text-slate-300">Carregando salas…</p>}><PlayersLanRoomActions /></Suspense>
           : <section aria-label="Sala multiplayer" className="mt-5 rounded-2xl border border-[#B8A0FF]/25 bg-white/5 p-4">
