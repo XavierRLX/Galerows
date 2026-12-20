@@ -1,15 +1,24 @@
-name: Deploy GitHub Pages
+name: Validate or deploy GitHub Pages
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      target:
+        description: Base do site
+        type: choice
+        required: true
+        default: pages
+        options: [pages, root]
+      publish_url:
+        description: Deixe vazio para validar. Para publicar em main, confirme a URL HTTPS completa com barra final.
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -18,30 +27,58 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.destination.outputs.publish }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Select allowed base and require explicit deployment confirmation
+        id: destination
+        env:
+          TARGET: ${{ inputs.target || 'pages' }}
+          PUBLISH_URL: ${{ inputs.publish_url }}
+        run: |
+          case "$TARGET" in
+            pages) base=/Galerows/; url=https://xavierrlx.github.io/Galerows/ ;;
+            root)  base=/; url=https://galerows.com.br/ ;;
+            *) exit 1 ;;
+          esac
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          if [[ -n "$PUBLISH_URL" ]]; then
+            [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main && "$PUBLISH_URL" == "$url" ]] || exit 1
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
-
+      - run: npm ci
+      - run: npm test -- --maxWorkers=4
       - name: Build
-        run: npm run build -- --base=/Galerows/
         env:
-          VITE_PRIVACY_POLICY_URL: https://xavierrlx.github.io/Galerows/privacy.html
+          SITE_BASE: ${{ steps.destination.outputs.base }}
+        run: |
+          set -eo pipefail
+          npm run build -- --base="$SITE_BASE"
+          cd dist
+          echo "Aggregate SHA-256 for $SITE_BASE"
+          find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        if: steps.destination.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
   deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.build.outputs.publish == 'true'
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

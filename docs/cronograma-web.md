@@ -4,7 +4,7 @@ Meta de lançamento em 28/12, com 29/12 reservado para correções. Escopo técn
 
 ## Retomada no próximo chat
 
-**Situação em 20/12/2026 — W3 desktop e as três ressalvas de W1 aprovadas pelo Executor A. W4 em QA independente. W5-01 corrigida localmente, aguardando nova homologação.** W2 comprovou o transporte desktop, mas a restrição LAN segue inconclusiva. W6 bloqueada e salas web ocultas. W7 limitada ao preflight local. Instalações físicas pendentes. Sem publicação, mudança de DNS ou Pages.
+**Situação em 20/12/2026 — W3 e W4 aprovadas no desktop pelo Executor A. W5-01 e os candidatos W7 aguardam homologação independente.** W7 preparada apenas localmente. Publicação bloqueada até aceite e autorização. W6 continua bloqueada, com LAN inconclusiva e salas web ocultas. Faltam instalações físicas, HTTPS público e CI remoto. Nenhuma mudança de DNS, Pages ou site público nesta rodada.
 
 Usar apenas a branch existente `feat/web-pwa-20261219` para todas as etapas. Não criar outra branch ou área de trabalho. Entrar diretamente na pasta abaixo, mesmo se o chat abrir na raiz original. Preservar as alterações locais da raiz e o trabalho iOS. A cópia de referência do plano fica nesta pasta web.
 
@@ -309,3 +309,63 @@ Cópias em `w5.local/rollback/`, servidor efêmero em loopback e perfis descart�
 - **Partida ativa** — W4 → W5 preservou o papel corrente. Após salvar o histórico parcial, W5 → W4 ativou a versão anterior, mas o leitor antigo recusou a fila de tamanho menor que o grupo. Os dados permaneceram intactos. Restaurar W5 antes de iniciar outra partida recuperou a sessão. Não autorizar downgrade direto para W4 com partidas parciais. Se houver esse risco, usar uma versão de recuperação que mantenha o leitor W5.
 - **Partida encerrada** — W5 → W4 abriu o mesmo placar final e preservou a sessão completa. A versão anterior reintroduz sorteios independentes nas partidas novas.
 - Logs `rollback-chrome.log` e `rollback-direct.log`. Foi ensaiada a troca da distribuição e do worker na mesma origem local. A reversão pública do domínio, DNS e certificado não foi executada.
+
+## W7 • Candidato local da rodada 6 em 20/12/2026
+
+**GO para QA independente. NO-GO para publicação.** O orquestrador comunicou o aceite W4 desktop pelo Executor A, com 44 fluxos offline, 40 aberturas e 4/4 atualizações. W5-01 ainda em homologação. Base técnica compatível para retorno a partir da W7 — W5 `4768ca01f2a73b61fa3077cc59969b25504edd6e`, sempre na mesma origem e base. Não usar W4 para recuperar partidas parciais.
+
+### Mudanças locais e proteção da landing publicada
+
+- O [workflow](../.github/workflows/deploy-pages.yml) anterior publicava automaticamente em push para main e fixava a política no endereço antigo. Na proposta local, push para main apenas valida a base de projeto. Em disparo manual, `target` admite `pages` (padrão conservador) ou `root`. Com `publish_url` vazio, só há validação. Upload e publicação exigem disparo manual em main e confirmação da URL completa exata correspondente. As permissões de escrita ficam restritas ao job de deploy. O seletor não altera o domínio em Pages. A versão remota do workflow não foi alterada.
+- `vite.config.ts` gera canonical, Open Graph e política de privacidade conforme a base. `public/privacy.html` tem referência relativa no fonte. A política em `src/features/privacy/privacy.config.ts` usa a base em produção web, sem herdar a URL da loja. A configuração nativa continua aceitando a variável da loja e seu valor padrão. Testes em `src/app/manifest.test.ts` e `src/features/privacy/privacy.config.test.ts`.
+- A landing permanece na entrada e o catálogo em `#/jogar`. O manifesto e o escopo mantêm a identidade W5 na mesma base. Os hashes dos arquivos JS e CSS distribuídos são iguais aos da W5. Entre os 216 recursos inventariados, mudaram apenas `index.html` nas duas bases e `privacy.html` na raiz. O inventário e o worker incorporam a nova versão. Sem mudança de jogo, protocolo, esquema de sessão ou código nativo.
+
+### Artefatos W7 para o Executor A
+
+| Destino | Candidato e preview de loopback | SHA-256 agregado |
+| --- | --- | --- |
+| `root` | `w7.local/root-final` · [Landing](http://127.0.0.1:4688/) · [Catálogo](http://127.0.0.1:4688/#/jogar) | `a7e7bbe956d371297300dfb9e45eb145e1cf3e22d4c2b792d761c68b92f23974` |
+| `pages` | `w7.local/pages-final` · [Landing](http://127.0.0.1:4687/Galerows/) · [Catálogo](http://127.0.0.1:4687/Galerows/#/jogar) | `ad95992075ca5102c031070d136f33269badd0c7f24136f59ec4c817ee28d4a0` |
+
+Os diretórios finais estão sem permissão de escrita e ignorados. Hashes conferidos antes e depois dos testes e reproduzidos por recompilação independente no mesmo worktree com `find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256` dentro de cada candidato. Não recompilar nos diretórios congelados.
+
+### Evidência local
+
+Node 22.24.0 oficial para macOS ARM64, SHA-256 conferido, npm 10.9.9. Executado `npm ci --prefer-offline` em cópia limpa das fontes web e testes, com 388 pacotes e lock de dependências instaladas idêntico ao do worktree. Nenhuma instalação global ou dependência nova. A cópia isolada sem os limites de varredura do checkout gerou 32.292 bytes extras de CSS no primeiro ensaio. Preservada em `w7.local/initial/` a distribuição preliminar. Os candidatos da tabela foram gerados no worktree com Node 22 e confirmados contra o CSS da W5. O ambiente Ubuntu do Actions e os serviços remotos não foram executados.
+
+```sh
+npm test -- --maxWorkers=4
+npm run lint
+npm run typecheck
+npm run build -- --base=/ --outDir w7.local/root-final
+npm run build -- --base=/Galerows/ --outDir w7.local/pages-final
+ruby w7.local/workflow.rb
+node w7.local/preflight.mjs
+node w7.local/qa.mjs root-final 4688
+node w7.local/qa.mjs pages-final 4687
+node w7.local/qa.mjs rollback/w5-root
+node w7.local/qa.mjs rollback/w5-pages
+```
+
+- 1.095/1.095 testes em 174 arquivos, seis testes focais de manifesto e privacidade incluídos. ESLint completo e TypeScript passaram. Builds com 26/26 testes de conteúdo cada. YAML lido localmente e 11/11 cenários do trecho shell do seletor aprovados em simulação, incluindo bloqueio por evento, branch e URL divergentes. Sem execução remota ou simulação de autorização do GitHub.
+- Chrome desktop 159.0.8154.108 em perfis isolados, cache HTTP desativado. GET 200 e tipos corretos para entrada, ícones, privacidade, manifesto, inventário e worker. Links de privacidade da landing e configurações na base esperada. 216 hashes conferidos e 218 arquivos por base sem marcadores W2. Oito tentativas por base de rotas LAN, ajuda nativa, protótipo e experimento voltaram ao catálogo. Não há oferta de multiplayer web. Não se excluíram os módulos compartilhados necessários ao nativo.
+- Nas duas bases, reinício com CDP offline, 10/10 jogos abertos e uma partida de Impostor concluída por base, com três papéis distintos, retomada na segunda rodada e placar 2/2/2. Foram 191/191 respostas pelo worker por base, sem erro de console ou HTTP ≥400. Nos ensaios preliminares a automação tentou interagir antes da tela pronta. O roteiro passou a aguardar o título e campo corretos antes de agir.
+- Logs, inventários, capturas e hashes em `w7.local/evidence/`. Conferir `node.log`, `ci.log`, `dep-match.log`, `full.log`, `worktree-suite.log`, `focal.log`, `lint-full.log`, `types-final.log`, `workflow.log`, `isolation.log` e `{root,pages}-{build,preview,chrome,rollback}.log`. Roteiros e cópias de ensaio são locais e ignorados pelo Git.
+
+### Rollback compatível ensaiado
+
+Cópias isoladas dos artefatos reais em `w7.local/rollback/`, com conferência dos hashes W5 da tabela anterior. Por base, foi executado W5 → W7 → W5 com sessão parcial. A retomada preservou o objeto inteiro e continuou escondendo o papel após recarregar. A partida foi concluída e repetiu-se W5 → W7 → W5 com o resultado encerrado. O placar e o objeto salvo permaneceram idênticos.
+
+As oito trocas conservaram o controlador antigo e dois caches enquanto a outra versão aguardava. Após fechar o processo, parar o servidor de ensaio e reabrir o perfil com bloqueio CDP, cada ativação conferiu controlador, escopo, versão do inventário, hash do HTML e cache único com 217 entradas. Jogadores, favoritos, ranking e idioma sintéticos foram preservados. Foi validada a versão instalada do Service Worker, sem instalar a PWA no sistema operacional. Não há necessidade demonstrada de outro leitor de recuperação. A W5 raiz volta temporariamente ao canonical antigo da política.
+
+### Sequência operacional futura, ainda sem autorização
+
+1. **Antes de qualquer ação pública**, obter homologação W5-01 e W7, identificar o proprietário e repositório corretos, preservar o artefato e a configuração da landing anterior, registrar a zona DNS existente, TTL, destinos e certificados. Garantir cópias recuperáveis da W5 e W7 de cada base fora da máquina de ensaio antes da mudança. Confirmar quem pode interromper a operação. Obter autorização explícita para cada escopo externo, incluindo integração, CI, publicação, Pages e DNS.
+2. **Preparar e validar sem troca de tráfego.** Depois da autorização de integração, conferir que main contém o workflow protegido e o commit aprovado. Rodar a validação remota com a URL de publicação vazia e conferir a base selecionada. Confrontar o SHA-256 agregado impresso pelo build Linux com o do candidato homologado e revalidar diferenças antes do deploy. A escolha do destino não troca a origem do usuário nem migra instalação, preferências ou caches. Não misturar as duas bases.
+3. **Comprovar titularidade.** Após autorização de DNS, usar o [desafio TXT do GitHub](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages), com nome e valor gerados para o proprietário real. Confirmar a verificação e manter o TXT. Não inventar o valor nem expor credenciais. Não substituir registros de e-mail ou outros serviços.
+4. **Planejar a janela.** Manter a landing atual servindo até a troca autorizada. Se houver origem anterior, reduzir o TTL com antecedência de pelo menos o TTL vigente e conservar a origem durante a propagação. Validar previamente a raiz em HTTPS controlado quando disponível. Em um único site Pages, o domínio personalizado pode redirecionar o endereço padrão antes de DNS e TLS estarem prontos. Para continuidade estrita, manter uma origem independente para a landing até o novo destino passar no smoke. Sem essa alternativa, obter aceite da janela ou adiar. Não prometer indisponibilidade zero.
+5. **Vincular e publicar.** Confirmar a fonte Actions e cadastrar `galerows.com.br` nas configurações Pages antes de apontar o DNS. No corte coordenado, selecionar `root` com confirmação `https://galerows.com.br/` somente quando autorizado. Conferir o artefato raiz, sem subpasta Galerows. O destino `pages` usa `https://xavierrlx.github.io/Galerows/` apenas em modo de projeto. Um arquivo CNAME no artefato não configura o domínio no fluxo Actions.
+6. **Apontar o domínio.** Valores documentados pelo [GitHub Pages](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) consultados nesta rodada. Reconfirmá-los antes da execução. Para o ápice `@`, usar os quatro A `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`. Se ativar IPv6, adicionar os quatro AAAA `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`. Se www for aprovado e o proprietário confirmado como xavierrlx, usar CNAME `www` para `xavierrlx.github.io.` sem caminho. Evitar curingas e registros conflitantes. Verificar servidores autoritativos e resolvedores independentes.
+7. **HTTPS e smoke.** Aguardar certificado válido para todos os nomes escolhidos e [ativar Enforce HTTPS](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https). A opção pode levar até 24 horas. Conferir redirecionamentos sem loop, TLS, ausência de conteúdo misto, landing, canonical, privacidade, catálogo, dez jogos, hashes, tipos, SW e atualização. Fragmentos não exigem reescrita no servidor. Não mascarar 404 de módulos com HTML. Não anunciar o endereço antes da aprovação.
+8. **Aparelhos e monitoramento.** Validar instalação limpa pelo Chrome Android e Safari iPhone, abertura pelo ícone, preparo, modo avião, retorno a frio, partida parcial, fechamento de abas, atualização e ranking. Conferir novamente após um TTL e em 24 e 48 horas. Monitorar DNS, certificado, HTTP, console, erros de instalação e de integridade e relatos de perda de sessão, sem coletar dados de jogo. W6 fica bloqueada.
+9. **Falha na primeira publicação.** Se o build falhar antes da troca, manter a publicação anterior. Se só a landing anterior tiver sido servida, restaurar o artefato e a configuração anteriores na base correspondente. Se clientes já receberam a PWA, restaurar o conjunto íntegro W5 da mesma origem e base usando um procedimento autorizado que preserve o workflow protegido. Não reaplicar o workflow automático do commit W5. Não retirar apenas o worker, apagar dados ou forçar reload durante jogo. Confirmar ativação após fechamento das abas e testar retomada. Se o defeito for DNS ou TLS, preservar a origem anterior e restaurar coordenadamente a configuração e os registros anteriores, evitando apontamentos órfãos. Uma simples troca de HTML não resolve caches instalados. Não garantir recuperação de dados já removidos pelo navegador.

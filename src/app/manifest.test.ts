@@ -12,6 +12,13 @@ it.each(['/', '/Galerows/'])('emits one base-specific identity and catalog launc
     return String(file.source)
   }
   expect(getAsset('index.html')).toContain('href="' + base + 'site.webmanifest"')
+  const site = base === '/' ? 'https://galerows.com.br/' : 'https://xavierrlx.github.io/Galerows/'
+  const html = getAsset('index.html')
+  expect(html.match(/rel="canonical"/g)).toHaveLength(1)
+  expect(html).toContain('rel="canonical" href="' + site + '"')
+  expect(html).toContain('property="og:url" content="' + site + '"')
+  expect(html).toContain('property="og:image" content="' + site + 'assets/brand/galerows-app-icon-512.png"')
+  expect(getAsset('privacy.html')).toContain('rel="canonical" href="' + site + 'privacy.html"')
   const inventory = JSON.parse(getAsset('offline-inventory.json'))
   expect(inventory.base).toBe(base)
   expect(getAsset('sw.js')).toContain(JSON.stringify(inventory))
