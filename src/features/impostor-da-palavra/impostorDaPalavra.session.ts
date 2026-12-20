@@ -13,9 +13,12 @@ export function createImpostorDaPalavraSession(
   deck: ImpostorDaPalavraDeck,
   random: () => number = Math.random,
   openingHistory: ImpostorDaPalavraOpeningHistory | null = null,
+  draw: 'independent' | 'cycle' = 'independent',
 ): ImpostorDaPalavraSession {
   assertSetup(participants, config, deck)
-  const impostorQueue = createImpostorQueue(participants, random)
+  const impostorQueue = draw === 'cycle'
+    ? [drawUnused(participants, [], random)]
+    : createImpostorQueue(participants, random)
   const cardQueue = avoidFirst(shuffle(deck.cards.map((card) => card.id), random), openingHistory?.cardId)
   const [currentCardId, ...remainingCards] = cardQueue
   const speakingOrder = createSpeakingOrder(participants, openingHistory?.speakerIdentity, random)
@@ -34,6 +37,7 @@ export function createImpostorDaPalavraSession(
     pendingFinalGuessCorrect: null,
     scores: Object.fromEntries(participants.map((participant) => [participant.id, 0])),
     round: 1,
+    ...(draw === 'cycle' && { cycleFromRound: 1 }),
     impostorQueue,
     currentImpostorId: impostorQueue[0],
     currentCardId,
@@ -153,11 +157,15 @@ export function continueAfterRound(session: ImpostorDaPalavraSession, deck: Impo
   const [currentCardId, ...cardQueue] = session.cardQueue
   if (!currentCardId) return touch({ ...session, phase: 'finished' })
   const speakingOrder = createSpeakingOrder(session.participants, participantIdentityById(session, session.speakingOrder[0]), random)
+  const impostorQueue = session.cycleFromRound === undefined
+    ? session.impostorQueue
+    : [...session.impostorQueue, drawUnused(session.participants, session.impostorQueue, random)]
   const next: ImpostorDaPalavraSession = {
     ...session,
     phase: 'role-pass',
     round: session.round + 1,
-    currentImpostorId: session.impostorQueue[session.round],
+    impostorQueue,
+    currentImpostorId: impostorQueue[session.round],
     currentCardId,
     cardQueue,
     usedCardIds: [...session.usedCardIds, currentCardId],
@@ -215,7 +223,7 @@ export function isSessionCompatible(value: unknown, deck: ImpostorDaPalavraDeck)
     && isScoreRecord(session.scores, ids)
     && typeof session.phase === 'string' && (PHASES as readonly string[]).includes(session.phase)
     && Number.isInteger(session.round) && session.round! >= 1 && session.round! <= session.participants.length
-    && isParticipantIdList(session.impostorQueue, ids, session.participants.length)
+    && validDraws(session, ids)
     && typeof session.currentImpostorId === 'string' && session.currentImpostorId === session.impostorQueue?.[session.round! - 1]
     && typeof session.currentCardId === 'string' && cardIds.has(session.currentCardId)
     && isUniqueIdList(session.cardQueue, cardIds)
@@ -270,6 +278,25 @@ function createQuestionAssignments(session: ImpostorDaPalavraSession, deck: Impo
   return Object.fromEntries(session.speakingOrder.map(participantId => [participantId, question]))
 }
 
+// Never change a role already handed out, including the current round of a W4 save.
+export function resumeCycle(session: ImpostorDaPalavraSession): ImpostorDaPalavraSession {
+  if (session.cycleFromRound !== undefined) return session
+  return { ...session, cycleFromRound: session.round + 1, impostorQueue: session.impostorQueue.slice(0, session.round) }
+}
+
+function drawUnused(participants: GameParticipant[], drawn: string[], random: () => number) {
+  const eligible = participants.filter(person => !drawn.includes(person.id))
+  return eligible[Math.floor(random() * eligible.length)].id
+}
+
+function validDraws(session: Partial<ImpostorDaPalavraSession>, ids: Set<string>) {
+  const { cycleFromRound, impostorQueue, round } = session
+  if (cycleFromRound === undefined) return isParticipantIdList(impostorQueue, ids, ids.size)
+  if (!round || !Number.isInteger(cycleFromRound) || cycleFromRound < 1 || cycleFromRound > round + 1 ||
+      !isParticipantIdList(impostorQueue, ids, round)) return false
+  return impostorQueue.every((id, index) => index + 1 < cycleFromRound || impostorQueue.indexOf(id) === index)
+}
+
 function createImpostorQueue(participants: GameParticipant[], random: () => number) {
   return Array.from({ length: participants.length }, () => shuffle(participants.map((participant) => participant.id), random)[0])
 }
@@ -315,7 +342,7 @@ function isPermutation(value: unknown, expectedIds: Set<string>) {
   return Array.isArray(value) && value.length === expectedIds.size && new Set(value).size === expectedIds.size && value.every((id) => typeof id === 'string' && expectedIds.has(id))
 }
 
-function isParticipantIdList(value: unknown, expectedIds: Set<string>, expectedLength: number) {
+function isParticipantIdList(value: unknown, expectedIds: Set<string>, expectedLength: number): value is string[] {
   return Array.isArray(value) && value.length === expectedLength && value.every((id) => typeof id === 'string' && expectedIds.has(id))
 }
 

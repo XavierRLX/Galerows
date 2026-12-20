@@ -4,7 +4,7 @@ Meta de lançamento em 28/12, com 29/12 reservado para correções. Escopo técn
 
 ## Retomada no próximo chat
 
-**Situação em 20/12/2026 — W1 aprovada com ressalvas para abertura e navegação. W2 aprovada somente como prova de transporte desktop. W3 implementada localmente, aguardando QA independente e instalações físicas.** As salas web permanecem ocultas. W4 implementada em paralelo, com ensaio offline no Chrome desktop e QA independente pendente. Não houve publicação nem alterações de DNS ou Pages.
+**Situação em 20/12/2026 — W3 desktop e as três ressalvas de W1 aprovadas pelo Executor A. W4 em QA independente. W5-01 corrigida localmente, aguardando nova homologação.** W2 comprovou o transporte desktop, mas a restrição LAN segue inconclusiva. W6 bloqueada e salas web ocultas. W7 limitada ao preflight local. Instalações físicas pendentes. Sem publicação, mudança de DNS ou Pages.
 
 Usar apenas a branch existente `feat/web-pwa-20261219` para todas as etapas. Não criar outra branch ou área de trabalho. Entrar diretamente na pasta abaixo, mesmo se o chat abrir na raiz original. Preservar as alterações locais da raiz e o trabalho iOS. A cópia de referência do plano fica nesta pasta web.
 
@@ -241,3 +241,71 @@ node w4.local/qa.mjs root-final root-update
 - Exclusão de um módulo detectada, reparo sem rede rejeitado, resposta online e reparo confirmados. Exclusão integral do cache com registro preservado produziu a página 503 esperada e permitiu novo preparo online. Na atualização, uma versão incompleta preservou a antiga. A versão íntegra aguardou durante outra partida de Quem Sou Eu, concluída com o controlador original. Após reinício offline, 68/68 respostas pelo novo worker em cada base e apenas o novo cache do ensaio. Quatro registros sintéticos de jogadores, favoritos, ranking e idioma preservados. Ver `{pages,root}-chrome.log` e imagens `*-final-*.png`.
 
 **Pendências** — QA independente, validação nativa física, Safari/iPhone e Chrome/Android via HTTPS, instalação, início frio pelo ícone em modo avião, espaço reduzido, remoção, múltiplas abas e atualização em aparelhos reais. A [política de armazenamento do WebKit](https://webkit.org/blog/14403/updates-to-storage-policy/) prevê limites e remoção de dados. A confirmação reflete o último teste do pacote e não garante retenção permanente. Não houve alteração de rede do Mac, teste físico ou liberação de lançamento.
+
+## W5-01 • Impostor da Palavra em 20/12/2026
+
+O Executor A concluiu oito fluxos online na raiz do candidato anterior, com sete aprovados e uma ressalva média. Em três rodadas com três pessoas, só duas receberam o papel. A condição já constava no [roadmap](../ROADMAP.md) e a divergência estava descrita na [arquitetura](multiplayer-architecture.md). A suíte anterior passava 31/31 no jogo e aceitava repetições. A correção segue a decisão de produto para o jogo local web. A homologação W5 pelo Executor A continua pendente.
+
+### Regra, escopo e privacidade
+
+- A configuração local aceita 3 a 12 participantes com identificadores distintos. A partida termina após uma rodada por pessoa. Não há campo de quantidade de rodadas. A web pública sorteia entre os participantes ainda elegíveis no início de cada rodada. Em uma partida nova completa, cada participante é impostor uma vez. O replay inicia outro ciclo e pode começar com quem terminou o anterior.
+- Se futuramente houver R rodadas para N pessoas, a extensão proposta é executar a parte inteira de R/N ciclos independentes e sortear R mod N pessoas distintas no ciclo final. Ninguém se repete dentro do mesmo ciclo. Essa opção não existe nesta entrega.
+- A store usa `isPublicWeb()` ao criar, reiniciar e retomar. O padrão do motor, o desenvolvimento e o nativo mantêm os sorteios independentes anteriores. Nenhum componente LAN ou arquivo nativo mudou. A divergência de regra no nativo exige decisão própria.
+- A fila web contém só identificadores de rodadas já iniciadas. Não há papel futuro gravado ou mostrado. A sessão local ainda armazena o papel atual para retomada. O último participante pode ser deduzido pelos resultados anteriores. A tela volta com a informação escondida ao recarregar.
+- Ao abrir um save W4 válido na web, preservam-se a rodada corrente, os papéis anteriores, a carta e os pontos. A fila futura antiga é descartada em memória e a mudança é salva na próxima transição. `cycleFromRound` identifica a primeira rodada coberta pela regra. Se já houve repetição, a correção não reescreve o passado nem acrescenta rodadas. As rodadas restantes priorizam exclusivamente pessoas ainda não sorteadas. O próximo jogo começa um ciclo completo.
+- Arquivos em `src/features/impostor-da-palavra/` — `impostorDaPalavra.session.ts`, `impostorDaPalavra.store.ts`, `impostorDaPalavra.types.ts`, testes da sessão e da store e `ImpostorDaPalavraFlow.test.tsx`.
+
+### Verificações e congelamento
+
+Node 24.15.0 e npm 11.12.1. Os comandos de build abaixo registram a geração original. Para repetir, escolher destinos inéditos.
+
+```sh
+npm test -- src/features/impostor-da-palavra
+npm test -- src/app src/main.test.tsx src/features/landing src/features/adedonha src/features/privacy src/features/settings src/features/onboarding src/features/hub src/features/games src/features/players src/features/multiplayer/lan/lanPlatform.test.ts src/features/multiplayer/threeGamesRoomIntegration.test.ts src/i18n scripts/offline-worker.test.mjs src/features/impostor-da-palavra src/features/ranking
+npm run typecheck
+node_modules/.bin/eslint src/features/impostor-da-palavra/{impostorDaPalavra.{session,session.test,store,store.test,types}.ts,ImpostorDaPalavraFlow.test.tsx}
+npm run build -- --base=/Galerows/ --outDir w5.local/pages-final
+npm run build -- --base=/ --outDir w5.local/root-final
+```
+
+- 48/48 focais em oito arquivos, incluídos nos 273/273 em 49 arquivos da regressão. Casos determinísticos de 3 a 12 pessoas, limites 2 e 13, validação de histórico, migração, retomada, replay, sigilo e fluxos completos web e nativo simulado. TypeScript e ESLint passaram. Cada build passou 26/26 de conteúdo.
+- Nas duas bases, manifesto, id, escopo e início resolvidos localmente. GET 200 para a entrada, privacidade, manifesto, ícones, inventário e worker. Conferidos 216 hashes de recursos e 218 arquivos por candidato sem marcadores W2. O grafo de módulos não importa experimentos.
+
+| Diretório congelado | Preview local | SHA-256 agregado |
+| --- | --- | --- |
+| `w5.local/pages-final` | [Landing](http://127.0.0.1:4487/Galerows/) · [Catálogo](http://127.0.0.1:4487/Galerows/#/jogar) | `b74e5c936e5b4ca13e7be3d984cfea10f98873955344805650086a77f9b7c6a4` |
+| `w5.local/root-final` | [Landing](http://127.0.0.1:4488/) · [Catálogo](http://127.0.0.1:4488/#/jogar) | `d751300c3fd7dbf65f3569dd962dd4416620bc00fb87feb6a41e76f4d08e0d8d` |
+
+Diretórios ignorados, sem permissão de escrita. Hashes iguais antes e depois dos ensaios, usando em cada diretório `find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256`. Nenhum candidato ou servidor W1–W4 foi modificado.
+
+### Chrome desktop real
+
+Chrome headless 159.0.8154.108, perfis isolados. Seis partidas completas nos previews, três por base. Cada uma terminou com três impostores distintos confirmados nos resumos e empate em 2/2/2 sob acusações incorretas deliberadas. Em cada partida, recarregar durante a revelação na segunda rodada preservou a sessão e ocultou a informação.
+
+- Por base, online direto sem worker, 168 respostas. Online com preparo explícito, 168 respostas, 89 pelo worker. Replay após reinício do processo com o mesmo perfil e rede bloqueada via CDP, 155/155 respostas pelo worker. Zero HTTP ≥400 ou erros de console nos fluxos positivos. Nenhuma alteração de rede do computador.
+- Evidências ignoradas em `w5.local/evidence/` — `baseline.log`, `focal2.log`, `regression.log`, `types.log`, `lint.log`, `isolation.log`, `{pages,root}-{build,chrome,direct,preview}.log`, inventários, manifestos, hashes e capturas dos placares. Auxiliares locais `qa.mjs`, `direct.mjs` e `preflight.mjs` em `w5.local/`.
+- Pendente repetir com QA independente, instalação limpa em Safari/iPhone e Chrome/Android via HTTPS, início pelo ícone, modo avião físico, retomada e atualização em aparelhos reais. A validação do fluxo nativo foi automatizada, sem binários.
+
+## W7 • Preflight local da rodada 5
+
+Somente inspeção, resolução de URLs e ensaio local. Não houve alteração de workflow, credenciais, DNS, Pages, HTTPS público, CI remoto ou publicação.
+
+| Aspecto | Pages de projeto | Domínio próprio na raiz |
+| --- | --- | --- |
+| Origem e base | `https://xavierrlx.github.io/Galerows/` | `https://galerows.com.br/` |
+| Vite, id e escopo | `/Galerows/` | `/` |
+| Abertura | `/Galerows/#/jogar` | `/#/jogar` |
+| Worker e privacidade | `/Galerows/sw.js` e `/Galerows/privacy.html` | `/sw.js` e `/privacy.html` |
+
+1. O [workflow atual](../.github/workflows/deploy-pages.yml) roda por push em main ou disparo manual. Usa Node 22, npm ci, build com `--base=/Galerows/`, upload de dist e deploy via Actions. Fixa `VITE_PRIVACY_POLICY_URL` em GitHub Pages. Para o domínio raiz, mudar a base e retirar a variável fixa para usar o caminho web relativo da aplicação, após autorização. Revalidar em Node 22 e testar os links internos de privacidade. O ambiente local foi Node 24.
+2. Em uma mudança futura autorizada, [verificar a titularidade no GitHub](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages) via TXT, cadastrar o domínio em Pages antes de apontá-lo e conferir registros existentes. Seguir a [configuração oficial do domínio raiz](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) para ALIAS, ANAME ou A, conforme o provedor. Evitar curingas. Definir o destino de www. Com publicação por Actions, o arquivo CNAME no artefato não configura o domínio. Aguardar certificado válido e [exigir HTTPS](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https). Verificar redirecionamentos, conteúdo misto, MIME, instalação e escopo público.
+3. O fragmento não chega ao servidor. As rotas de jogo dependem apenas do documento da base, sem reescrita geral. Não converter falhas de assets em HTML de sucesso. A navegação sem rede depende de preparo na própria origem. A troca de domínio separa o armazenamento, a instalação e os caches. Não presumir migração automática nem que o endereço padrão do Pages ficará disponível como alternativa independente após o redirecionamento.
+4. Para reverter, preferir a última versão íntegra compatível com o formato da sessão na mesma origem e base. Manter os módulos antigos acessíveis durante a transição e restaurar o pacote inteiro, inclusive worker e inventário. Aguardar a conclusão das partidas e o fechamento de todas as abas. Conferir hashes, controlador, preferências, catálogo, privacidade e retomada offline. Nunca limpar os dados do site como procedimento de rollback. Uma reversão de domínio exigiria autorização e plano separado para Pages, DNS, certificado e a base correspondente.
+
+### Ensaio de rollback na raiz
+
+Cópias em `w5.local/rollback/`, servidor efêmero em loopback e perfis descartáveis. W4 recompilada a partir dos arquivos web de `git archive 6ef77fe`, sem consumir o candidato congelado. W5 copiada de `root-final`. Cada troca aguardou o novo worker em espera com o antigo ainda ativo. Fechou-se o Chrome e reabriu-se o perfil com servidor desligado e CDP offline. O cache anterior foi retirado após ativação e os quatro registros sintéticos de preferências, jogadores, favoritos e ranking foram preservados.
+
+- **Partida ativa** — W4 → W5 preservou o papel corrente. Após salvar o histórico parcial, W5 → W4 ativou a versão anterior, mas o leitor antigo recusou a fila de tamanho menor que o grupo. Os dados permaneceram intactos. Restaurar W5 antes de iniciar outra partida recuperou a sessão. Não autorizar downgrade direto para W4 com partidas parciais. Se houver esse risco, usar uma versão de recuperação que mantenha o leitor W5.
+- **Partida encerrada** — W5 → W4 abriu o mesmo placar final e preservou a sessão completa. A versão anterior reintroduz sorteios independentes nas partidas novas.
+- Logs `rollback-chrome.log` e `rollback-direct.log`. Foi ensaiada a troca da distribuição e do worker na mesma origem local. A reversão pública do domínio, DNS e certificado não foi executada.

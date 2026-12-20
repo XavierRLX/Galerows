@@ -52,6 +52,8 @@ export type ImpostorDaPalavraSession = {
   pendingFinalGuessCorrect?: boolean | null
   scores: Record<string, number>
   round: number
+  // Web stores only draws through the current round. Older rounds are immutable.
+  cycleFromRound?: number
   impostorQueue: string[]
   currentImpostorId: string
   currentCardId: string
