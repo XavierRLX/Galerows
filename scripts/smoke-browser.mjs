@@ -1,0 +1,129 @@
+// Chrome DevTools Protocol over a private pipe. Only this run's fresh profile is reused.
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { setTimeout as sleep } from 'node:timers/promises'
+
+const games = new Map([
+  ['adedonha', 'Adedonha'], ['cidade-dorme', 'Cidade Dorme'], ['impostor-da-palavra', 'Impostor da Palavra'],
+  ['mimica', 'Mímica'], ['nem-ferrando', 'Nem Ferrando'], ['pista-unica', 'Pista Única'],
+  ['quem-sou-eu', 'Quem Sou Eu'], ['taboo', 'Dica Proibida'], ['top-10', 'Top 10'], ['ultima-pista', 'Última Pista'],
+])
+const blocked = ['__lan-diagnostic', '__lan-core', '__lan-room-v2', '__lan-room', '__lan-lobby-v2',
+  '__lan-lobby-v2/criar', '__lan-lobby-v2/entrar', 'settings/multiplayer-help', 'experiments/qr-webrtc',
+  ...['impostor-room', 'impostor-game', 'impostor-result', 'cidade-dorme'].map(p => '__prototype/' + p)]
+
+export async function browserSmoke(pkg) {
+  await mkdir('w8.local', { recursive: true })
+  const profile = await mkdtemp(resolve('w8.local/chrome-'))
+  try {
+    await run(pkg, profile, false)
+    await run(pkg, profile, true)
+  } finally { await rm(profile, { recursive: true, force: true, maxRetries: 3 }) }
+}
+
+async function run(pkg, profile, offline) {
+  const bin = process.env.CHROME_BIN || (process.platform === 'darwin'
+    ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome')
+  const chrome = spawn(bin, ['--headless', '--no-first-run', '--no-default-browser-check', '--lang=pt-BR',
+    '--disable-background-networking', '--remote-debugging-pipe', '--user-data-dir=' + profile],
+  { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] })
+  await once(chrome, 'spawn')
+  const done = once(chrome, 'exit')
+  const pending = new Map()
+  let id = 0, buffer = '', sessionId, responses = 0, errors = 0
+  chrome.stdio[4].setEncoding('utf8').on('data', chunk => {
+    const lines = (buffer + chunk).split('\0')
+    buffer = lines.pop()
+    for (const line of lines) {
+      const msg = JSON.parse(line)
+      if (msg.id) pending.get(msg.id)?.(msg)
+      if (!sessionId || msg.sessionId !== sessionId) continue
+      const { method, params: p } = msg
+      if (method === 'Network.responseReceived') {
+        responses++
+        if (p.response.status >= 400 || (offline && !p.response.fromServiceWorker)) errors++
+      }
+      if ((method === 'Network.loadingFailed' && !p.canceled) || method === 'Runtime.exceptionThrown' ||
+        (method === 'Runtime.consoleAPICalled' && p.type === 'error') ||
+        (method === 'Log.entryAdded' && p.entry.level === 'error')) errors++
+    }
+  })
+  function send(method, params = {}) {
+    return new Promise((resolve, reject) => {
+      const key = ++id
+      const timeout = setTimeout(() => reject(new Error('CDP timeout')), 20000)
+      pending.set(key, msg => {
+        clearTimeout(timeout)
+        pending.delete(key)
+        if (msg.error) reject(new Error('CDP failed'))
+        else resolve(msg.result)
+      })
+      chrome.stdio[3].write(JSON.stringify({ method, params, id: key, sessionId }) + '\0')
+    })
+  }
+  async function js(expression) {
+    const reply = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true })
+    assert(!reply.exceptionDetails, 'browser evaluation failed')
+    return reply.result.value
+  }
+  async function wait(expression, label, seconds = 15) {
+    const end = Date.now() + seconds * 1000
+    while (Date.now() < end) {
+      if (await js(expression)) return
+      await sleep(120)
+    }
+    assert.fail('timeout ' + label)
+  }
+  const go = path => js('location.hash=' + JSON.stringify('#/jogar' + path))
+  const policy = `document.querySelector('a[href$="privacy.html"]')?.href===${JSON.stringify(pkg.scope + 'privacy.html')}`
+  const ready = 'document.querySelector("[data-offline]")?.dataset.offline==="ready"'
+  try {
+    const { targetId } = await send('Target.createTarget', { url: 'about:blank' })
+    sessionId = (await send('Target.attachToTarget', { targetId, flatten: true })).sessionId
+    for (const api of ['Network', 'Runtime', 'Log', 'Page']) await send(api + '.enable')
+    await send('Network.setCacheDisabled', { cacheDisabled: true })
+    await send('Network.emulateNetworkConditions', { offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
+    await send('Page.navigate', { url: pkg.scope + (offline ? '#/jogar' : '') })
+    if (!offline) {
+      await wait(policy, 'landing policy')
+      assert(await js('navigator.serviceWorker.getRegistrations().then(r=>!r.length)'), 'unexpected worker on landing')
+      await go('')
+      await wait('!!document.querySelector("[data-offline=idle] button")', 'catalog')
+      for (let i = 0; i < 3; i++) {
+        await js('document.querySelector("[role=dialog] button")?.click()')
+        await sleep(350)
+      }
+      await js('document.querySelector("[data-offline] button").click()')
+    }
+    await wait(ready, 'verified offline package', 180)
+    assert(await js(`navigator.serviceWorker.getRegistration().then(async r => r.scope===${JSON.stringify(pkg.scope)}
+      && r.active===navigator.serviceWorker.controller && !r.waiting && (await caches.keys()).includes(${JSON.stringify(pkg.name)}))`), 'worker identity')
+    await go('/settings/privacy')
+    await wait(policy, 'settings policy')
+    if (!offline) {
+      for (const path of blocked) {
+        await go('/' + path)
+        await wait('/^#\\/jogar\\/?$/.test(location.hash) && !!document.querySelector("[data-offline]")', path)
+      }
+      console.log('blocked routes', blocked.length)
+    } else {
+      assert(await js('!navigator.onLine'), 'offline mode')
+      for (const [id, title] of games) {
+        await go('/games/' + id)
+        await wait('document.querySelector("h1")?.innerText===' + JSON.stringify(title), id)
+        assert(!await js('/multiplayer local|criar sala|entrar em sala/i.test(document.body.innerText)'), 'LAN ' + id)
+        console.log('offline', id)
+      }
+    }
+    await sleep(300)
+    console.log(offline ? 'cold offline' : 'online', { responses, errors })
+    assert(responses && !errors, 'network, console or worker failure')
+  } finally {
+    sessionId = undefined
+    if (chrome.exitCode === null && !chrome.signalCode) await send('Browser.close')
+    await done
+  }
+}
