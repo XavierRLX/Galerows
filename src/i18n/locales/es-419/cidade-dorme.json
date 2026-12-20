@@ -50,6 +50,7 @@
   },
   "home": {
     "eyebrow": "Deducción social",
+    "webSummary": "El moderador sortea roles secretos y dirige la partida presencial.",
     "summary": "Un asistente sin conexión para que el moderador sortee roles secretos y dirija una partida presencial.",
     "objectiveTitle": "Objetivo",
     "objective": "La ciudad intenta descubrir a los asesinos. Los asesinos ganan cuando controlan la votación. Los roles especiales ayudan, confunden y crean engaños.",

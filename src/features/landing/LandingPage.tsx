@@ -1,5 +1,6 @@
 import { gameBase, publicAsset } from '../../app/appMode'
-import { useEffect, useState } from 'react'
+import { webInstall } from '../../app/webInstall'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Club, Heart, Menu, MessageCircle, Plus, Settings2, Smartphone, Sparkles, Spade, Users, X } from 'lucide-react'
 import { gamesRegistry } from '../games/games.registry'
 import type { GameModule } from '../games/games.types'
@@ -65,15 +66,15 @@ function HeroStage() {
       <div className="gl-phone-bottom"><span /><span /><span /></div>
     </div>
     <div className="gl-stage-sticker"><Sparkles size={21} aria-hidden="true" /><span>o rolê merece<br /><strong>mais uma rodada.</strong></span></div>
-    <span className="gl-stage-note">Uma prévia do que vem por aí</span>
+    <span className="gl-stage-note">Uma amostra dos jogos da galera</span>
   </div>
 }
 
 const faqs = [
-  ['O Galerows já está disponível para baixar?', 'Ainda não. Estamos preparando o lançamento para iPhone e Android. Os links oficiais serão liberados aqui quando o aplicativo estiver disponível na App Store e no Google Play.'],
+  ['O Galerows já está nas lojas?', 'As versões da App Store e do Google Play chegam em breve. Você já pode jogar na web. Para adicionar um ícone à tela de início, escolha “Instalar no celular” quando disponível.'],
   ['Dá para jogar pelo navegador ou computador?', 'Sim. Selecione Jogar agora para abrir os dez jogos no navegador, sem instalar nada.'],
   ['Cada pessoa precisa de um celular?', 'Depende do jogo. Mímica, Quem Sou Eu e os jogos com mediador podem reunir a turma em torno de um aparelho. Na Adedonha, cada pessoa preenche suas respostas no próprio celular.'],
-  ['Precisa de internet para jogar?', 'No navegador, mantenha a conexão para carregar as telas e o conteúdo dos jogos. As partidas são presenciais.'],
+  ['Precisa de internet para jogar?', 'Sim. Mesmo com o ícone na tela de início, mantenha a conexão para carregar os jogos.'],
   ['Com quantas pessoas dá para jogar?', 'Há jogos a partir de 2 pessoas, como Mímica e Nem Ferrando. Impostor da Palavra começa com 3 e Cidade Dorme com 4. Confira a quantidade indicada em cada jogo.'],
 ]
 
@@ -82,12 +83,36 @@ export function LandingPage() {
     // The target may not exist when the browser first follows a fragment.
     document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
   }, [])
+  const installStatus = useSyncExternalStore(webInstall.subscribe, webInstall.getStatus)
+  const instructions = useRef<HTMLDialogElement>(null)
+  const [feedback, setFeedback] = useState('')
   const [activeFilter, setActiveFilter] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const visibleGames = games.filter((game) => activeFilter === 0 || filters[activeFilter].tags.some((tag) => game.tags.includes(tag)))
-  const bothAvailable = Boolean(storeLinks.apple && storeLinks.google)
   const anyAvailable = Boolean(storeLinks.apple || storeLinks.google)
-  const releaseLabel = bothAvailable ? 'DISPONÍVEL PARA IOS E ANDROID' : anyAvailable ? 'O LANÇAMENTO COMEÇOU' : 'EM BREVE PARA IOS E ANDROID'
+  async function install() {
+    setMenuOpen(false)
+    setFeedback('')
+    const result = await webInstall.request()
+    const dialog = instructions.current
+    if (result === 'instructions' && dialog) {
+      if (dialog.showModal) dialog.showModal()
+      else dialog.setAttribute('open', '')
+    }
+    if (result === 'dismissed') setFeedback('Instalação cancelada. Você pode jogar no navegador.')
+    if (result === 'accepted') setFeedback('Pedido aceito. Confira a instalação no seu aparelho.')
+  }
+  function closeInstructions() {
+    const dialog = instructions.current
+    if (dialog?.close) dialog.close()
+    else dialog?.removeAttribute('open')
+  }
+  const installButton = (hero = false) => installStatus !== 'installed' && (
+    <button type="button" className={hero ? 'gl-store-button gl-install' : 'gl-install-link'}
+      disabled={installStatus === 'asking'} onClick={install}>
+      Instalar no celular
+    </button>
+  )
 
   return <div className="gl-landing" id="inicio">
     <a className="gl-skip" href="#conteudo">Pular para o conteúdo</a>
@@ -96,20 +121,22 @@ export function LandingPage() {
       <button className="gl-menu-toggle" type="button" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} aria-controls="landing-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
       <nav id="landing-nav" className={`gl-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Navegação principal">
         <a href="#jogos" onClick={() => setMenuOpen(false)}>Os jogos</a><a href="#como-funciona" onClick={() => setMenuOpen(false)}>Como funciona</a><a href="#duvidas" onClick={() => setMenuOpen(false)}>Dúvidas</a>
+        {installButton()}
         <a className="gl-nav-cta" href={`#${gameBase}`} onClick={() => setMenuOpen(false)}>Jogar agora<ArrowUpRight size={16} aria-hidden="true" /></a>
       </nav>
     </div></header>
 
     <main id="conteudo">
       <section className="gl-hero gl-container" aria-labelledby="hero-title">
-        <div className="gl-hero-copy"><p className="gl-eyebrow"><span className="gl-status-dot" />{releaseLabel}</p>
+        <div className="gl-hero-copy"><p className="gl-eyebrow"><span className="gl-status-dot" />10 JOGOS NO NAVEGADOR</p>
           <h1 id="hero-title">Junte a galera.<br />O jogo é <span>por<br className="gl-title-break" /> nossa conta<span className="gl-title-period">.</span></span></h1>
-          <p className="gl-hero-description">Blefes, mímicas e palpites que viram história. Seus próximos jogos em grupo, reunidos em um app para celular.</p>
+          <p className="gl-hero-description">Blefes, mímicas e palpites que viram história. Escolha um jogo e reúna os amigos.</p>
           <div className="gl-store-buttons">
             <a className="gl-store-button" href={`#${gameBase}`}><strong>Jogar agora</strong><ArrowRight aria-hidden="true" /></a>
-            <a className="gl-store-button" href="#baixar">App Store e Google Play</a>
+            {installButton(true)}
           </div>
-          <p className="gl-release-note">{anyAvailable ? 'Jogue no navegador ou baixe o app.' : 'Jogue no navegador. Downloads em breve.'}</p>
+          <p className="gl-release-note">Mantenha a conexão para jogar, mesmo após instalar.</p>
+          <p aria-live="polite">{installStatus !== 'installed' && feedback}</p>
           <a className="gl-discover" href="#jogos">Encontre o jogo da sua galera<ArrowDown size={17} aria-hidden="true" /></a>
         </div>
         <HeroStage />
@@ -137,9 +164,21 @@ export function LandingPage() {
 
       <section className="gl-faq gl-container gl-section" id="duvidas" aria-labelledby="faq-title"><div><p className="gl-eyebrow">ANTES DA PRIMEIRA RODADA</p><h2 id="faq-title">Tá, mas<br /><span>como funciona?</span></h2><p>As respostas antes de chamar o grupo.</p></div><div className="gl-faq-list">{faqs.map(([question, answer], index) => <details key={question}><summary><span><small>0{index + 1}</small>{question}</span><Plus size={19} aria-hidden="true" /></summary><p>{index === 0 && anyAvailable ? 'O lançamento começou. Confira as lojas disponíveis na seção de download desta página. As demais opções serão liberadas assim que forem publicadas.' : answer}</p></details>)}</div></section>
 
-      <section className="gl-download gl-container" id="baixar" aria-labelledby="download-title"><div className="gl-download-panel"><Spade className="gl-download-spade" aria-hidden="true" /><Club className="gl-download-club" aria-hidden="true" /><p className="gl-eyebrow"><span className="gl-status-dot" />{releaseLabel}</p><h2 id="download-title">O próximo “bora jogar?”<br /><span>já tem nome.</span></h2><p>Galerows. Jogos da galera, no seu celular.</p><StoreButtons /><p className="gl-download-note"><Check size={14} aria-hidden="true" />{anyAvailable ? 'Baixe pelos links oficiais das lojas.' : 'Em desenvolvimento. A gente se encontra na próxima rodada.'}</p></div></section>
+      <section className="gl-download gl-container" id="baixar" aria-labelledby="download-title"><div className="gl-download-panel"><Spade className="gl-download-spade" aria-hidden="true" /><Club className="gl-download-club" aria-hidden="true" /><p className="gl-eyebrow"><span className="gl-status-dot" />{anyAvailable ? 'NAS LOJAS' : 'EM BREVE NAS LOJAS'}</p><h2 id="download-title">O próximo “bora jogar?”<br /><span>já tem nome.</span></h2><p>Galerows. Jogos da galera, no seu celular.</p><StoreButtons /><p className="gl-download-note"><Check size={14} aria-hidden="true" />{anyAvailable ? 'Baixe pelos links oficiais das lojas.' : 'Enquanto isso, jogue pelo navegador.'}</p></div></section>
     </main>
+    {installStatus !== 'installed' && <dialog className="gl-install-dialog" ref={instructions} aria-labelledby="install-title">
+      <h2 id="install-title">Adicionar o Galerows</h2>
+      <p>Se o navegador não oferecer a instalação, você pode continuar jogando por aqui.</p>
+      <p><strong>iPhone ou iPad no Safari</strong><br />Compartilhar → Adicionar à Tela de Início → Abrir como App da Web (se disponível) → Adicionar.</p>
+      <p><strong>Android no Chrome</strong><br />Abra o menu ⋮ e procure “Adicionar à tela inicial” ou “Instalar aplicativo”. Confirme se a opção aparecer.</p>
+      <p><strong>Computador</strong><br />Procure o ícone de instalação na barra de endereço ou a opção de instalar no menu do navegador.</p>
+      <p>Mesmo após instalar, você precisa de conexão para carregar os jogos.</p>
+      <div className="gl-store-buttons">
+        <a className="gl-store-button" href={`#${gameBase}`} onClick={closeInstructions}>Jogar agora</a>
+        <button type="button" className="gl-store-button" onClick={closeInstructions}>Fechar</button>
+      </div>
+    </dialog>}
 
-    <footer className="gl-footer gl-container"><div className="gl-footer-top"><Brand /><p>Feito para reunir.<br /><strong>E render boas histórias.</strong></p><a href={publicAsset('/privacy.html')}>Política de privacidade<ArrowUpRight size={14} aria-hidden="true" /></a></div><div className="gl-footer-bottom"><span>© {new Date().getFullYear()} Galerows. Jogos da galera.</span><span>FEITO PARA JOGAR JUNTO <Heart size={12} aria-hidden="true" /></span><a href={`#${gameBase}`}>Jogar agora</a><a href="#inicio">Voltar ao topo<ChevronDown size={14} aria-hidden="true" /></a></div></footer>
+    <footer className="gl-footer gl-container"><div className="gl-footer-top"><Brand /><p>Feito para reunir.<br /><strong>E render boas histórias.</strong></p><a href={publicAsset('/privacy.html')}>Política de privacidade<ArrowUpRight size={14} aria-hidden="true" /></a></div><div className="gl-footer-bottom"><span>© {new Date().getFullYear()} Galerows. Jogos da galera.</span><span>FEITO PARA JOGAR JUNTO <Heart size={12} aria-hidden="true" /></span><a href={`#${gameBase}`}>Jogar agora</a>{installButton()}<a href="#inicio">Voltar ao topo<ChevronDown size={14} aria-hidden="true" /></a></div></footer>
   </div>
 }

@@ -4,7 +4,7 @@ Meta de lançamento em 28/12, com 29/12 reservado para correções. Escopo técn
 
 ## Retomada no próximo chat
 
-**Situação em 19/12/2026 — W0 revalidada e W1 implementada localmente, em homologação.** O orquestrador autorizou antecipar somente a prova isolada W2 durante a homologação de W1 pelo Executor A. O aceite final de W1 continua pendente. Ainda não há implementação da PWA, publicação web dos jogos ou validação física do multiplayer web.
+**Situação em 20/12/2026 — W1 aprovada com ressalvas para abertura e navegação. W2 aprovada somente como prova de transporte desktop. W3 implementada localmente, aguardando QA independente e instalações físicas.** As salas web permanecem ocultas. W4 não iniciada. Não houve publicação nem alterações de DNS ou Pages.
 
 Usar apenas a branch existente `feat/web-pwa-20261219` para todas as etapas. Não criar outra branch ou área de trabalho. Entrar diretamente na pasta abaixo, mesmo se o chat abrir na raiz original. Preservar as alterações locais da raiz e o trabalho iOS. A cópia de referência do plano fica nesta pasta web.
 
@@ -48,12 +48,12 @@ npm run build -- --base=/
 - W0 concluída em 19/12 na branch feat/web-pwa-20261219, criada a partir da main 3b35914. npm ci e npm run build -- --base=/Galerows/ passaram. Foram 26 testes de conteúdo e 11 de appMode, gameModes.registry e threeGamesRoomIntegration. A versão de referência ainda abre a landing em produção.
 - W2 começa com um resultado preliminar de Safari simulado e Chrome desktop no mesmo Mac, usando sinalização temporária local. Não comprova interoperabilidade física. Reservar dois aparelhos para 21/12 e quatro para 27/12, incluindo Android e iPhone. Desligar dados móveis e desconectar a internet do roteador mantendo o Wi-Fi. Repetir com PWA instalada após W3. Registrar modelo, sistema, navegador, anfitrião, tipo de rede e resultado sem salvar segredos.
 - Bloquear conexões fora da LAN. Testar redes diferentes com internet, VPN e troca de interface. Se faltar evidência de restrição local, paridade Android/iOS ou reconexão, não expor salas na versão pública. Sem servidor remoto de contingência.
-- Domínio sugerido pelo responsável galeros.com.br. Conferir também galerows.com.br pela grafia da marca antes da compra. Nenhuma disponibilidade presumida. Preferir uma única origem para site e jogo. Validar DNS, HTTPS, manifesto, escopo do cache, rotas, imagens e política de privacidade. Se o domínio atrasar, manter Pages para testes e avisar sobre nova instalação e dados separados se houver lançamento em endereço provisório.
+- O orquestrador confirmou o domínio `galerows.com.br` ativo no Registro.br. DNS e configuração do Pages seguem sem alteração. Validar HTTPS e origem definitiva antes de distribuir. Instalações e armazenamento de uma origem provisória podem ficar separados da origem definitiva.
 - Reversão de emergência. Suspender a oferta de salas em caso de falha de privacidade. Em caso de quebra da abertura, republicar versão estável com atualização do service worker e verificar em aparelho já instalado. Preservar os dados locais.
 
 ## W1 • Registro técnico de 19/12/2026
 
-**Escopo local em homologação.** Base `a113415`, referência `3b35914`, Galerows 1.0.9, Node v24.15.0 e npm 11.12.1. Worktree e branch conferidos, limpos no início. Na revalidação W0, 11/11 testes selecionados e 26/26 de conteúdo no build Pages. O preview confirmou que até `#/jogar` abria a landing.
+**Aprovada com ressalvas para abertura e navegação.** Base `a113415`, referência `3b35914`, Galerows 1.0.9, Node v24.15.0 e npm 11.12.1. Worktree e branch conferidos, limpos no início. Na revalidação W0, 11/11 testes selecionados e 26/26 de conteúdo no build Pages. O preview confirmou que até `#/jogar` abria a landing.
 
 ### Arquivos e decisões
 
@@ -87,7 +87,7 @@ npm run preview -- --outDir w1.local/root-final --base=/ --host 127.0.0.1 --port
 - Ambos nas duas bases abriram a landing sem os módulos App e I18n, seguiram Jogar agora, voltaram a `#jogos`, avançaram ao catálogo, recarregaram catálogo e jogo, abriram a configuração de Cidade Dorme, `#duvidas` e Minha Galera sem entrada LAN. Convite da Adedonha por URL com duas categorias e letra B sobreviveu ao reload e abriu a folha. Política local com HTTP 200.
 - No Chrome, zero erros de console ou HTTP ≥ 400 no fluxo final. As tentativas de acessar diagnóstico, core, lobby, ajuda de multiplayer e administração voltaram ao catálogo. Em ensaio separado, bloquear o módulo App mostrou o aviso e Tentar novamente recuperou os dez cartões após o desbloqueio. No primeiro ensaio houve aviso de basename ao voltar e bloqueio de vibração em clique sintético sem ativação do usuário. A captura de popstate corrigiu o primeiro. Repetir com gesto de usuário reconhecido pelo Chrome eliminou o segundo. Safari sem imagens quebradas ou erros HTTP identificados via Resource Timing, sem captura integral do console.
 - Evidências locais em `w1.local/evidence/`. Logs de build, testes, `{chrome,safari,failure,privacy}-{pages,root}-final.txt` e capturas `{galerows,root}-final-{landing,hub,game}.png` em viewport 390 × 844. Nas linhas de navegação, os campos são fragmento, título, cartões, selos LAN, imagens quebradas e recursos com erro ou fora da base.
-- Pendências de homologação pelo Executor A e aceite do orquestrador. Android e iOS verificados por inspeção e testes com plataforma simulada, sem executar binários. Validar aparelhos reais, permissão de câmera, QR físico, toque, persistência e partidas completas dos dez jogos. Alguns textos originais dos jogos ainda citam conteúdo offline. Abertura a frio sem rede não foi implementada nem validada. Revisar esses textos antes de publicar. Sem push, deploy ou início de W2.
+- Pendências registradas antes da homologação W1. Android e iOS verificados por inspeção e testes com plataforma simulada, sem executar binários. Validar aparelhos reais, permissão de câmera, QR físico, toque, persistência e partidas completas dos dez jogos. Alguns textos originais dos jogos ainda citam conteúdo offline. Abertura a frio sem rede não foi implementada nem validada. Revisar esses textos antes de publicar. Sem push, deploy ou início de W2.
 
 ### Proposta W2 registrada em W1
 
@@ -99,7 +99,7 @@ Arquivos previstos originalmente em `experiments/qr-webrtc/` fora de `public`, s
 
 ## W2 • Prova isolada de 19/12/2026
 
-**Transporte demonstrado em Chrome desktop. Restrição à LAN inconclusiva. Sem aprovação para lançamento ou integração.** Exceção autorizada pelo orquestrador sobre W1 `c86baab`. A homologação de W1 pelo Executor A segue independente. Nenhuma alteração em código do aplicativo, artefatos congelados, previews W1, dependências, plataforma nativa, DNS ou confiança do sistema.
+**Transporte demonstrado em Chrome desktop. Restrição à LAN inconclusiva. Sem aprovação para lançamento ou integração.** Exceção autorizada pelo orquestrador sobre W1 `c86baab`. A prova ocorreu em paralelo à homologação de W1 pelo Executor A. Nenhuma alteração em código do aplicativo, artefatos congelados, previews W1, dependências, plataforma nativa, DNS ou confiança do sistema.
 
 ### Entrega e reprodução
 
@@ -131,4 +131,54 @@ Medições de uma execução local, sem valor preditivo para leitura por câmera
 
 ### Próxima decisão
 
-Aguardar o orquestrador. Nenhum Safari compartilhado ou aparelho físico utilizado. Pendente infraestrutura HTTPS local já confiável nos aparelhos, sem instalar certificados nesta rodada. Inverter anfitrião entre Chrome Android e Safari iPhone, sem WAN e com dados móveis desligados. Medir câmera, legibilidade, suspensão e novo pareamento. Fazer controles negativos com redes distintas, VPN, isolamento de clientes e troca de interface. Sem evidência de restrição LAN, manter o multiplayer web desativado.
+O orquestrador aprovou a demonstração do transporte desktop. A restrição à LAN segue inconclusiva, sem integração com jogos. Nenhum Safari compartilhado ou aparelho físico utilizado pelo Executor B. Pendente infraestrutura HTTPS local já confiável nos aparelhos, sem instalar certificados nesta rodada. Inverter anfitrião entre Chrome Android e Safari iPhone, sem WAN e com dados móveis desligados. Medir câmera, legibilidade, suspensão e novo pareamento. Fazer controles negativos com redes distintas, VPN, isolamento de clientes e troca de interface. Sem evidência de restrição LAN, manter o multiplayer web desativado.
+
+## W3 • Instalação pelo navegador e ressalvas W1 em 19–20/12/2026
+
+**Entrega técnica local a partir de `da19b4c`. Aguardando QA independente e instalação física.** A aprovação de W1 comunicada pelo orquestrador cobre abertura e navegação. O Executor A registrou 40/40 aberturas, oito partidas de Adedonha e Quem Sou Eu em quatro combinações, persistência, dois viewports e salas ocultas. Foram 2.514 respostas no Chrome sem HTTP ≥ 400 ou erros de console. Os artefatos W1 permanecem congelados. A prova W2 continua isolada.
+
+### O que mudou
+
+- `public/site.webmanifest`, `vite.config.ts` e `index.html` definem identidade por base, escopo relativo, início em `./#/jogar`, modo standalone, metadados e os ícones existentes. O build emite o caminho da base como [id do manifesto](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/id), pois esse campo é resolvido a partir da origem. Um id literal `./` identificaria a raiz também no Pages.
+- `src/main.tsx` e `src/app/webInstall.ts` capturam o evento antes da landing sob demanda. O pedido depende de um clique e cada evento só pode ser usado uma vez. Aceitar o pedido não comprova instalação. A oferta é ocultada com `appinstalled`, `display-mode: standalone` ou `navigator.standalone`. Abertura standalone sem fragmento entra no catálogo. Links profundos são preservados. Capacitor e prévias explícitas não iniciam o controlador.
+- `LandingPage.tsx` e `landing.css` priorizam Jogar agora e Instalar no celular. Sem prompt ou em caso de erro, há instruções para Safari no iPhone, Chrome Android e computador. Recusar permite continuar no navegador. App Store e Google Play permanecem em breve sem links fictícios.
+- Ressalvas tratadas nas nove telas iniciais que anunciavam uso offline, na escolha do modo local, no Guia e em Minha Galera. O aviso, a tela de privacidade e `public/privacy.html` esclarecem que salas LAN estão indisponíveis na web e preservam as informações das versões nativas. O botão QR do cabeçalho de Adedonha ganhou nome acessível. Textos localizados em português, inglês e espanhol. Nenhuma alteração em dependências, binários, experiência W2 ou fluxo de publicação.
+
+### Validações
+
+Node 24.15.0, npm 11.12.1. TypeScript e ESLint dos arquivos TS/TSX alterados passaram. A seleção abaixo passou com **195/195 testes em 38 arquivos**, incluindo evento antecipado, aceite, cancelamento, falha, ausência de API, appinstalled, standalone e nativo, manifesto sob as duas bases, textos dos jogos e botão QR. Os builds finais executaram **26/26 testes de conteúdo cada**. As repetições não são testes distintos.
+
+```sh
+npm run typecheck
+npm test -- src/app src/main.test.tsx src/features/landing src/features/adedonha src/features/privacy src/features/settings src/features/onboarding src/features/hub src/features/games src/features/players src/features/multiplayer/lan/lanPlatform.test.ts src/features/multiplayer/threeGamesRoomIntegration.test.ts src/i18n
+npm run build -- --base=/Galerows/ --outDir w3.local/pages-final
+npm run build -- --base=/ --outDir w3.local/root-final
+```
+
+Os comandos de build registram a execução original. Para repetir, escolher novos diretórios vazios. Os dois diretórios finais foram protegidos contra escrita. Para servir as cópias existentes quando as portas estiverem livres, usar terminais separados.
+
+```sh
+npm run preview -- --outDir w3.local/pages-final --base=/Galerows/ --host 127.0.0.1 --port 4287 --strictPort
+npm run preview -- --outDir w3.local/root-final --base=/ --host 127.0.0.1 --port 4288 --strictPort
+```
+
+| Artefato | Preview e início | SHA-256 agregado |
+| --- | --- | --- |
+| `w3.local/pages-final` | [Landing Pages](http://127.0.0.1:4287/Galerows/) · [Catálogo Pages](http://127.0.0.1:4287/Galerows/#/jogar) | `52e066cbe8d15a2f7fc8b8cbf835efa1a334939ec2e8ef0f87de884ac6df364c` |
+| `w3.local/root-final` | [Landing raiz](http://127.0.0.1:4288/) · [Catálogo raiz](http://127.0.0.1:4288/#/jogar) | `d9885df48a753e488667f93fca833fb08c25f962af5e7e8d3eee8b251d4be874` |
+
+Hashes recalculados após os testes, dentro de cada diretório.
+
+```sh
+find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256
+```
+
+### Evidência no Chrome e limites
+
+- Chrome headless 159.0.8154.108 com perfil isolado por base. Em cada execução houve 310 respostas observadas, sem erros HTTP ou de console. Manifesto HTTP 200 com `application/manifest+json`, escopo, id e URL inicial confirmados pelo navegador. Ícones comuns 192 e 512, maskable 512 e Apple 180 retornaram 200 com `image/png` e dimensões decodificadas corretas. Política local HTTP 200.
+- Nenhum erro de instalabilidade indicado pelo Chrome. Evento real `beforeinstallprompt` observado e interceptado nas duas bases. Para verificar as instruções, o teste suprimiu o prompt na carga seguinte e abriu o catálogo pelo diálogo. A URL inicial real do manifesto também abriu os dez cartões. Conferidos os dez jogos, modo local, privacidade e abertura do diálogo pelo botão QR. Larguras verificadas de 320 a 1366 pixels.
+- O Chrome não aplicou a emulação de display-mode via protocolo. A verificação complementar no navegador usou `navigator.standalone` simulado, com abertura no catálogo e oferta oculta. Os resultados de aceitar e recusar foram simulados nos testes. Não houve instalação real nem uso do Safari compartilhado.
+- Em cada base, o teste do grafo público excluiu módulos de `experiments/`. A inspeção dos 216 arquivos finais de cada artefato não encontrou marcadores de W2 ou registro de service worker. Zero registros de service worker nos perfis de teste.
+- Logs e capturas locais em `w3.local/evidence/`, incluindo `tests.log`, `typecheck.log`, `lint.log`, `isolation.log`, `{pages,root}-build.log`, `{pages,root}-chrome.log`, arquivos `.sha256` e imagens de landing, instruções, catálogo, Mímica e privacidade. Resultados preliminares ficam em `w3.local/iterations/`.
+
+**Próxima decisão** — homologação independente, depois validação física via HTTPS no Android e iPhone, incluindo recusa, instalação, abertura pelo ícone e persistência. Instalar não prepara os jogos para uso sem rede. O navegador pode não oferecer um prompt. Preparo, cache, atualização e teste em modo avião permanecem pendentes para W4, sem autorização nesta rodada. Nenhum push, deploy ou mudança em DNS, Pages, certificados ou rede.

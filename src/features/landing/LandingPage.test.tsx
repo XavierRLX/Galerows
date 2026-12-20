@@ -1,10 +1,15 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { webInstall } from '../../app/webInstall'
 import { LandingPage } from './LandingPage'
 
 vi.mock('./landing.config', () => ({ storeLinks: { apple: undefined, google: undefined } }))
-afterEach(() => { cleanup(); vi.unstubAllEnvs() })
+afterEach(() => {
+  cleanup()
+  history.replaceState(null, '', '/')
+  vi.unstubAllEnvs()
+})
 
 describe('landing visitor experience', () => {
   it('keeps branding, catalog images and privacy within the Pages subpath', () => {
@@ -49,4 +54,46 @@ describe('landing visitor experience', () => {
     await user.click(screen.getByRole('link', { name: 'Os jogos' }))
     expect(screen.getByRole('button', { name: 'Abrir menu' })).toHaveAttribute('aria-expanded', 'false')
   })
+})
+
+it('explains installation on each platform and keeps browser play accessible', async () => {
+  const user = userEvent.setup()
+  render(<LandingPage />)
+  await user.click(screen.getAllByRole('button', { name: 'Instalar no celular' })[0])
+  const dialog = within(await screen.findByRole('dialog'))
+  expect(dialog.getByText(/Compartilhar → Adicionar à Tela de Início → Abrir como App da Web/)).toBeVisible()
+  expect(dialog.getByText('Android no Chrome')).toBeVisible()
+  expect(dialog.getByText('Computador')).toBeVisible()
+  expect(dialog.getByText(/precisa de conexão/)).toBeVisible()
+  expect(dialog.getByRole('link', { name: 'Jogar agora' })).toHaveAttribute('href', '#/jogar')
+  await user.click(dialog.getByRole('button', { name: 'Fechar' }))
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+it.each([
+  ['dismissed', 'Instalação cancelada. Você pode jogar no navegador.'],
+  ['accepted', 'Pedido aceito. Confira a instalação no seu aparelho.'],
+])('keeps play available after the prompt is %s', async (outcome, feedback) => {
+  const stop = webInstall.start()
+  try {
+    const prompt = vi.fn()
+    window.dispatchEvent(Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+      prompt, userChoice: Promise.resolve({ outcome }),
+    }))
+    render(<LandingPage />)
+    await userEvent.click(screen.getAllByRole('button', { name: 'Instalar no celular' })[0])
+    expect(prompt).toHaveBeenCalledOnce()
+    expect(await screen.findByText(feedback)).toBeVisible()
+    expect(screen.getAllByRole('link', { name: 'Jogar agora' })).toHaveLength(3)
+  } finally { stop?.() }
+})
+
+it('hides all installation buttons after confirmed installation', () => {
+  const stop = webInstall.start()
+  try {
+    window.dispatchEvent(new Event('appinstalled'))
+    render(<LandingPage />)
+    expect(screen.queryByRole('button', { name: 'Instalar no celular' })).toBeNull()
+    expect(screen.getAllByRole('link', { name: 'Jogar agora' })).toHaveLength(3)
+  } finally { stop?.() }
 })

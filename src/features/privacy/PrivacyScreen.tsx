@@ -34,15 +34,15 @@ export function PrivacyScreen() {
         <Card className="border-lime-300/20 bg-lime-300/[0.07] p-5">
           <div className="flex items-start gap-3">
             <ShieldCheck className="mt-1 shrink-0 text-lime-300" size={22} />
-            <div><h1 className="text-xl font-black">{t('privacy.summaryTitle')}</h1><p className="mt-2 text-sm leading-6 text-slate-300">{t('privacy.summary')}</p></div>
+            <div><h1 className="text-xl font-black">{t('privacy.summaryTitle')}</h1><p className="mt-2 text-sm leading-6 text-slate-300">{t(usesBrowserRoutes() ? 'privacy.summary' : 'privacyNotice.webDescription')}</p></div>
           </div>
         </Card>
 
         <h2 className="mt-7 text-sm font-bold uppercase tracking-wider text-slate-400">{t('privacy.storedTitle')}</h2>
-        <Card className="mt-3 p-5"><p className="text-sm leading-6 text-slate-300">{t('privacy.storedDescription')}</p></Card>
+        <Card className="mt-3 p-5"><p className="text-sm leading-6 text-slate-300">{t(usesBrowserRoutes() ? 'privacy.storedDescription' : 'privacy.webStoredDescription')}</p></Card>
 
         <h2 className="mt-7 text-sm font-bold uppercase tracking-wider text-slate-400">{t('privacy.lanTitle')}</h2>
-        <Card className="mt-3 border-[#B8A0FF]/20 p-5"><p className="text-sm leading-6 text-slate-300">{t('privacy.lanDescription')}</p></Card>
+        <Card className="mt-3 border-[#B8A0FF]/20 p-5"><p className="text-sm leading-6 text-slate-300">{!usesBrowserRoutes() && <strong>{t('privacy.webLanNote')} </strong>}{t('privacy.lanDescription')}</p></Card>
 
         <div className="mt-6 grid gap-3">
           <a className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/15" href={privacyPolicyUrl} rel="noopener noreferrer" target="_blank">

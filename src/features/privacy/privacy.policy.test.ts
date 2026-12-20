@@ -8,6 +8,15 @@ import { PRIVACY_NOTICE_VERSION } from './privacy.config'
 const policy = readFileSync('public/privacy.html', 'utf8')
 
 describe('LAN-aware privacy disclosures', () => {
+  it('distinguishes web limitations from native LAN disclosures in all languages', () => {
+    expect(policy).toContain('Na web, as salas de rede local (LAN) estão indisponíveis')
+    for (const strings of [pt, en, es]) {
+      expect(strings.privacyNotice.webDescription).toMatch(/indisponíveis|unavailable|no están disponibles/)
+      expect(strings.privacy.webLanNote).toMatch(/indisponíveis|unavailable|no están disponibles/)
+      expect(strings.guide.webGroupDescription).not.toMatch(/LAN/)
+    }
+  })
+
   it('explains peer-to-peer sharing, camera permissions and local deletion in public policy', () => {
     expect(policy).toMatch(/rede local|rede Wi-Fi/i)
     expect(policy).toMatch(/QR Codes? de (convites|salas)/i)

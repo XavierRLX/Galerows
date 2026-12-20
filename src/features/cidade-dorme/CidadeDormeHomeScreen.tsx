@@ -1,3 +1,4 @@
+import { usesBrowserRoutes } from '../../app/appMode'
 import { BookOpen, Eye, Moon, RotateCcw, Shield, Users, Vote } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -19,9 +20,9 @@ export function CidadeDormeHomeScreen() {
   useCidadeDormeInitialization()
 
   return <div className="game-entry-page game-entry-page--city"><Header action={<FavoriteGameButton gameId="cidade-dorme" />} backTo="/" title={t('name')} /><section className="game-entry-content">
-    <GameEntryHero title={t('name')} eyebrow={t('home.eyebrow')} summary={t('home.summary')} players={t('home.players')} icon={<Moon size={36} />} />
+    <GameEntryHero title={t('name')} eyebrow={t('home.eyebrow')} summary={t(usesBrowserRoutes() ? 'home.summary' : 'home.webSummary')} players={t('home.players')} icon={<Moon size={36} />} />
     <GameModeEntry gameId="cidade-dorme" localReady={initialized} continuingLocal={Boolean(session)} onLocal={() => navigate(session ? (session.phase === 'gameOver' ? '/games/cidade-dorme/result' : session.phase === 'setup' ? '/games/cidade-dorme/setup' : '/games/cidade-dorme/play') : '/games/cidade-dorme/setup')} />
-    <Card className="mx-auto mt-8 max-w-lg p-5"><h2 className="text-lg font-black">{t('home.objectiveTitle')}</h2><p className="mt-2 text-sm leading-6 text-slate-300">{t('home.objective')}</p><div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-bold text-blue-300"><span className="inline-flex items-center gap-2"><Users size={18} />{t('home.players')}</span><span>{t('common.offline')}</span></div></Card>
+    <Card className="mx-auto mt-8 max-w-lg p-5"><h2 className="text-lg font-black">{t('home.objectiveTitle')}</h2><p className="mt-2 text-sm leading-6 text-slate-300">{t('home.objective')}</p><div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-bold text-blue-300"><span className="inline-flex items-center gap-2"><Users size={18} />{t('home.players')}</span>{usesBrowserRoutes() && <span>{t('common.offline')}</span>}</div></Card>
     <div className="mx-auto mt-5 max-w-lg"><h2 className="text-xl font-black">{t('home.flowTitle')}</h2><div className="mt-3 grid gap-3">
       <RuleStep icon={<Eye size={20} />} number="1" text={t('home.flow.reveal')} />
       <RuleStep icon={<Moon size={20} />} number="2" text={t('home.flow.night')} />
