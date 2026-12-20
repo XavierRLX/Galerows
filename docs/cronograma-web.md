@@ -4,7 +4,7 @@ Meta de lançamento em 28/12, com 29/12 reservado para correções. Escopo técn
 
 ## Retomada no próximo chat
 
-**Situação em 20/12/2026 — W1 aprovada com ressalvas para abertura e navegação. W2 aprovada somente como prova de transporte desktop. W3 implementada localmente, aguardando QA independente e instalações físicas.** As salas web permanecem ocultas. W4 não iniciada. Não houve publicação nem alterações de DNS ou Pages.
+**Situação em 20/12/2026 — W1 aprovada com ressalvas para abertura e navegação. W2 aprovada somente como prova de transporte desktop. W3 implementada localmente, aguardando QA independente e instalações físicas.** As salas web permanecem ocultas. W4 implementada em paralelo, com ensaio offline no Chrome desktop e QA independente pendente. Não houve publicação nem alterações de DNS ou Pages.
 
 Usar apenas a branch existente `feat/web-pwa-20261219` para todas as etapas. Não criar outra branch ou área de trabalho. Entrar diretamente na pasta abaixo, mesmo se o chat abrir na raiz original. Preservar as alterações locais da raiz e o trabalho iOS. A cópia de referência do plano fica nesta pasta web.
 
@@ -181,4 +181,63 @@ find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 2
 - Em cada base, o teste do grafo público excluiu módulos de `experiments/`. A inspeção dos 216 arquivos finais de cada artefato não encontrou marcadores de W2 ou registro de service worker. Zero registros de service worker nos perfis de teste.
 - Logs e capturas locais em `w3.local/evidence/`, incluindo `tests.log`, `typecheck.log`, `lint.log`, `isolation.log`, `{pages,root}-build.log`, `{pages,root}-chrome.log`, arquivos `.sha256` e imagens de landing, instruções, catálogo, Mímica e privacidade. Resultados preliminares ficam em `w3.local/iterations/`.
 
-**Próxima decisão** — homologação independente, depois validação física via HTTPS no Android e iPhone, incluindo recusa, instalação, abertura pelo ícone e persistência. Instalar não prepara os jogos para uso sem rede. O navegador pode não oferecer um prompt. Preparo, cache, atualização e teste em modo avião permanecem pendentes para W4, sem autorização nesta rodada. Nenhum push, deploy ou mudança em DNS, Pages, certificados ou rede.
+**Próxima decisão** — homologação independente, depois validação física via HTTPS no Android e iPhone, incluindo recusa, instalação, abertura pelo ícone e persistência. Instalar não prepara os jogos para uso sem rede. O navegador pode não oferecer um prompt. A autorização posterior de W4 está registrada abaixo. Nenhum push, deploy ou mudança em DNS, Pages, certificados ou rede.
+
+## W4 • Preparo offline web em 20/12/2026
+
+Candidato técnico local sobre W3 `e0af247`, antecipado com autorização do orquestrador durante a homologação independente de W3 e W5 online. As compilações anteriores ficaram intocadas. W2 continua isolada, LAN inconclusiva e salas ocultas. Sem alterações nativas, novas dependências, backend, publicação ou mudança de infraestrutura.
+
+### Como usar e o que é verificado
+
+1. Abrir o catálogo com conexão e escolher **Preparar para jogar offline**. A landing inicial e a instalação do ícone não iniciam o preparo. Só a web de produção em contexto seguro pode registrar o worker. A confirmação vale para aquele navegador, origem e base. Conferir novamente ao abrir pelo ícone.
+2. Aguardar **10 jogos prontos para jogar offline**. Em caso de espaço insuficiente, liberar espaço e repetir. Se a aba ainda não estiver controlada, fechar todas as abas do Galerows e reabrir. Voltar ao catálogo e à janela dispara nova conferência. Arquivos removidos exigem conexão para reparo. Sem o registro do worker e sem rede, o próprio navegador pode exibir sua página de falha.
+3. **Verificar e atualizar** consulta a nova versão quando há rede. O navegador também pode procurar atualizações do worker já registrado. Após o aviso de atualização preparada, terminar as partidas e fechar todas as abas do Galerows. A próxima abertura usa a nova versão. Não há recarga automática.
+
+O plugin em `vite.config.ts` e `scripts/offlineBuild.ts` combina os arquivos públicos com a saída efetiva do Vite, inclusive módulos sob demanda, conteúdo, idiomas, mídia e manifesto específico da base. Gera `offline-inventory.json` e incorpora a lista em `sw.js`. A versão inclui a base, o inventário com tamanhos e SHA-256 e o código do worker. O worker é gerenciado pelo navegador e o inventário é o marcador de conclusão. Ambos ficam fora da lista de 216 recursos para evitar autorreferência.
+
+- `scripts/offline-worker.mjs` restringe o atendimento a GETs estáticos enumerados na mesma origem e ao documento de entrada exato. Mantém o hash no navegador, ignora queries, autorização e rotas externas ao pacote. Downloads de preparo omitem credenciais e referência, recusam redirecionamentos e têm limite de 20 s por arquivo. Verifica bytes, hashes e tipos essenciais, relê o cache e grava o marcador por último. Atende faixas de áudio. A navegação confere todo o pacote, com custo de leitura local. Ao faltar arquivo, tenta a rede sem incorporar respostas avulsas ao cache. Há página de recuperação 503 para navegação sem pacote completo nem rede.
+- `src/app/offline.ts` e `src/features/hub/{OfflinePanel.tsx,HubScreen.tsx,hub.css}` tratam progresso, verificação, nova tentativa, quota e versão em espera. A sessão aguarda até 180 s por operação de instalação ou resposta. O texto em `LandingPage.tsx`, `public/privacy.html` e `common.json` e `hub.json` dos três idiomas distingue instalar e preparar.
+- Sem `skipWaiting`. A adoção inicial depende de pedido explícito de uma aba sem controlador, módulo de entrada correspondente, cliente único no escopo e ausência de versão em espera. A nova versão prepara cache próprio. Só na ativação, após verificação, limpa versões antigas com prefixo reservado da mesma base. Não limpa preferências, partidas ou caches alheios. Uma atualização pode exigir espaço para dois pacotes.
+- **Rollback previsto** em eventual publicação autorizada. Restaurar o conjunto íntegro conhecido da mesma base, com seus arquivos e worker compatível no mesmo URL. Manter os módulos anteriores disponíveis durante a transição. Conferir o pacote, concluir partidas e fechar as abas antes de reabrir. Não retirar apenas o script nem limpar dados do site. A reversão operacional ainda não foi ensaiada.
+
+### Candidatos congelados e evidências locais
+
+| Diretório e catálogo | Bytes dos 216 recursos | SHA-256 agregado do diretório |
+| --- | ---: | --- |
+| [w4.local/pages-final](http://127.0.0.1:4387/Galerows/#/jogar) | 11.164.792 | `3b2e15ac2b5012ccccc86ac08340a60f66a93c4692e28a9bf0c4926b5c85f820` |
+| [w4.local/root-final](http://127.0.0.1:4388/#/jogar) | 11.164.612 | `50604369040fbf972aa06c170d8030c1bb59fe783a6e3a8a84bfcb681405a111` |
+
+Diretórios sem permissão de escrita, ignorados pelo Git. Mesmos hashes antes e depois dos ensaios, calculados dentro de cada diretório com `find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256`. Previews limitados a loopback. Manifestos, inventários, hashes, capturas e logs em `w4.local/evidence/`. Builds alternativos em `w4.local/{pages,root}-update` com `--minify false`. Usar novos destinos para recompilar.
+
+### Validação automatizada
+
+Node 24.15.0 e npm 11.12.1. Comandos executados na pasta web.
+
+```sh
+npm test -- src/app src/main.test.tsx src/features/landing src/features/adedonha src/features/privacy src/features/settings src/features/onboarding src/features/hub src/features/games src/features/players src/features/multiplayer/lan/lanPlatform.test.ts src/features/multiplayer/threeGamesRoomIntegration.test.ts src/i18n scripts/offline-worker.test.mjs
+npm run typecheck
+node_modules/.bin/eslint vite.config.ts scripts/offlineBuild.ts scripts/offline-worker*.mjs src/app/{manifest.test,offline,offline.test}.ts src/features/hub/{HubScreen,OfflinePanel}.tsx src/features/landing/LandingPage.tsx
+npm run build -- --base=/Galerows/ --outDir w4.local/pages-final
+npm run build -- --base=/ --outDir w4.local/root-final
+```
+
+- 220/220 em 40 arquivos, incluindo a regressão W1/W3. Recorte de 27/27 em `scripts/offline-worker.test.mjs`, `src/app/offline.test.ts` e `src/app/manifest.test.ts`, já incluído nos 220. Cobertura de escopo, inventário real, integridade, versão, quota simulada, falhas, remoção, reparo, ativação, áudio, estados e bloqueio em nativo e desenvolvimento.
+- TypeScript e ESLint passaram. Cada build passou 26/26 de conteúdo. O grafo não importou experimentos. Inspeção dos 218 arquivos por base sem marcadores de W2. GET 200 com MIME e bytes corretos para HTML, manifesto, inventário e worker nos previews. Ver `tests.log`, `unit.log`, `typecheck.log`, `lint.log`, `isolation.log` e `{pages,root}-build.log`.
+
+### Chrome desktop real e falhas induzidas
+
+Chrome headless 159.0.8154.108 com perfis isolados e cache HTTP desabilitado. Ensaios locais reproduzíveis com os auxiliares ignorados pelo Git.
+
+```sh
+node w4.local/smoke.mjs pages-final 4387
+node w4.local/smoke.mjs root-final 4388
+node w4.local/qa.mjs pages-final pages-update
+node w4.local/qa.mjs root-final root-update
+```
+
+- Nos previews Vite, 23 respostas na landing, zero registro ou cache inicial. Primeiro preparo em 367 ms e 368 ms respectivamente na repetição local, sem extrapolar para rede móvel. Escopo e URL do worker confirmados. Após reinício offline, catálogo e Mímica com 75/75 respostas pelo worker por base. Ver `{pages,root}-preview-check.log`.
+- Para injetar falhas, o ensaio completo serviu os mesmos arquivos em portas efêmeras de loopback. Forçou 404 no módulo de configuração da Mímica. O pacote parcial foi rejeitado, sem cache publicado. Nova tentativa em 461 ms e 758 ms, com 217 entradas incluindo o marcador. Na raiz houve um estado transitório de reabertura antes de o controlador ser confirmado.
+- Fechou o processo, desligou o servidor de ensaio e reabriu cada perfil com rede bloqueada por CDP antes da navegação a frio. Sem visitas individuais online, abriu 10/10 jogos por base e concluiu Adedonha e Quem Sou Eu. Foram 120 respostas por base nesse fluxo, mais 216 leituras verificadas por SHA-256 e uma faixa MP3 de 100 bytes. Total de 337/337 pelo worker em cada base, sem HTTP ≥400 ou erro de console no caminho positivo. Há 17 MP3 no pacote. Query de teste não foi atendida offline.
+- Exclusão de um módulo detectada, reparo sem rede rejeitado, resposta online e reparo confirmados. Exclusão integral do cache com registro preservado produziu a página 503 esperada e permitiu novo preparo online. Na atualização, uma versão incompleta preservou a antiga. A versão íntegra aguardou durante outra partida de Quem Sou Eu, concluída com o controlador original. Após reinício offline, 68/68 respostas pelo novo worker em cada base e apenas o novo cache do ensaio. Quatro registros sintéticos de jogadores, favoritos, ranking e idioma preservados. Ver `{pages,root}-chrome.log` e imagens `*-final-*.png`.
+
+**Pendências** — QA independente, validação nativa física, Safari/iPhone e Chrome/Android via HTTPS, instalação, início frio pelo ícone em modo avião, espaço reduzido, remoção, múltiplas abas e atualização em aparelhos reais. A [política de armazenamento do WebKit](https://webkit.org/blog/14403/updates-to-storage-policy/) prevê limites e remoção de dados. A confirmação reflete o último teste do pacote e não garante retenção permanente. Não houve alteração de rede do Mac, teste físico ou liberação de lançamento.

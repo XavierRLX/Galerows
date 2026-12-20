@@ -1,3 +1,4 @@
+import { offlineBuild } from './scripts/offlineBuild.ts'
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
@@ -8,6 +9,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    offlineBuild(),
     {
       name: 'galerows-manifest',
       apply: 'build',

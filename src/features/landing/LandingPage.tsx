@@ -74,7 +74,7 @@ const faqs = [
   ['O Galerows já está nas lojas?', 'As versões da App Store e do Google Play chegam em breve. Você já pode jogar na web. Para adicionar um ícone à tela de início, escolha “Instalar no celular” quando disponível.'],
   ['Dá para jogar pelo navegador ou computador?', 'Sim. Selecione Jogar agora para abrir os dez jogos no navegador, sem instalar nada.'],
   ['Cada pessoa precisa de um celular?', 'Depende do jogo. Mímica, Quem Sou Eu e os jogos com mediador podem reunir a turma em torno de um aparelho. Na Adedonha, cada pessoa preenche suas respostas no próprio celular.'],
-  ['Precisa de internet para jogar?', 'Sim. Mesmo com o ícone na tela de início, mantenha a conexão para carregar os jogos.'],
+  ['Precisa de internet para jogar?', 'Para começar, sim. No catálogo, escolha “Preparar para jogar offline” e aguarde a confirmação. Se o navegador remover os arquivos, conecte-se para repetir o preparo.'],
   ['Com quantas pessoas dá para jogar?', 'Há jogos a partir de 2 pessoas, como Mímica e Nem Ferrando. Impostor da Palavra começa com 3 e Cidade Dorme com 4. Confira a quantidade indicada em cada jogo.'],
 ]
 
@@ -135,7 +135,7 @@ export function LandingPage() {
             <a className="gl-store-button" href={`#${gameBase}`}><strong>Jogar agora</strong><ArrowRight aria-hidden="true" /></a>
             {installButton(true)}
           </div>
-          <p className="gl-release-note">Mantenha a conexão para jogar, mesmo após instalar.</p>
+          <p className="gl-release-note">Para jogar sem conexão, prepare os jogos no catálogo e aguarde a confirmação.</p>
           <p aria-live="polite">{installStatus !== 'installed' && feedback}</p>
           <a className="gl-discover" href="#jogos">Encontre o jogo da sua galera<ArrowDown size={17} aria-hidden="true" /></a>
         </div>
@@ -172,7 +172,7 @@ export function LandingPage() {
       <p><strong>iPhone ou iPad no Safari</strong><br />Compartilhar → Adicionar à Tela de Início → Abrir como App da Web (se disponível) → Adicionar.</p>
       <p><strong>Android no Chrome</strong><br />Abra o menu ⋮ e procure “Adicionar à tela inicial” ou “Instalar aplicativo”. Confirme se a opção aparecer.</p>
       <p><strong>Computador</strong><br />Procure o ícone de instalação na barra de endereço ou a opção de instalar no menu do navegador.</p>
-      <p>Mesmo após instalar, você precisa de conexão para carregar os jogos.</p>
+      <p>Mesmo após instalar, você precisa de conexão até confirmar o preparo dos jogos no catálogo.</p>
       <div className="gl-store-buttons">
         <a className="gl-store-button" href={`#${gameBase}`} onClick={closeInstructions}>Jogar agora</a>
         <button type="button" className="gl-store-button" onClick={closeInstructions}>Fechar</button>

@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { build } from 'vite'
 
@@ -11,6 +12,27 @@ it.each(['/', '/Galerows/'])('emits one base-specific identity and catalog launc
     return String(file.source)
   }
   expect(getAsset('index.html')).toContain('href="' + base + 'site.webmanifest"')
+  const inventory = JSON.parse(getAsset('offline-inventory.json'))
+  expect(inventory.base).toBe(base)
+  expect(getAsset('sw.js')).toContain(JSON.stringify(inventory))
+  const assets = new Map<string, string | Uint8Array>()
+  for (const path of readdirSync('public', { recursive: true, withFileTypes: true })) {
+    if (path.isFile()) {
+      const name = path.parentPath + '/' + path.name
+      assets.set(name.slice('public/'.length), readFileSync(name))
+    }
+  }
+  for (const file of result.output) {
+    if (!['sw.js', 'offline-inventory.json'].includes(file.fileName)) {
+      assets.set(file.fileName, file.type === 'chunk' ? file.code : file.source)
+    }
+  }
+  expect(inventory.files).toEqual([...assets.keys()].sort().map(path => ({
+    path, bytes: Buffer.byteLength(assets.get(path)!),
+    hash: createHash('sha256').update(assets.get(path)!).digest('hex'),
+  })))
+  const worker = createHash('sha256').update(readFileSync('scripts/offline-worker.mjs')).digest('hex')
+  expect(inventory.version).toBe(createHash('sha256').update(JSON.stringify({ base, files: inventory.files, worker })).digest('hex'))
   const manifest = JSON.parse(getAsset('site.webmanifest'))
   const url = 'https://example.org' + base + 'site.webmanifest'
   expect(new URL(manifest.id, new URL(url).origin).pathname).toBe(base)

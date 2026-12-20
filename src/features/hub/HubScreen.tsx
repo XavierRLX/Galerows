@@ -13,6 +13,7 @@ import { gamesRegistry } from '../games/games.registry'
 import { usePremiumStore } from '../premium/premium.store'
 import { GameCard } from './GameCard'
 import { GameCoverflow } from './GameCoverflow'
+import { OfflinePanel } from './OfflinePanel'
 import { HubHeader } from './HubHeader'
 import { HubNativeAdCard } from './HubNativeAdCard'
 import { orderHubGames } from './hubGames.model'
@@ -87,6 +88,7 @@ export function HubScreen() {
   return (
     <div className="hub-home">
       <HubHeader />
+      {isPublicWeb() && <OfflinePanel />}
       <section className="hub-catalog" aria-labelledby="hub-games-title">
         <div className="hub-section-heading">
           <h2 id="hub-games-title">{t('gamesTitle')}</h2>

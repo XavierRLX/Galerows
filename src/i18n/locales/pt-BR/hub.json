@@ -1,4 +1,20 @@
 {
+  "offlinePack": {
+    "idle": "10 jogos neste aparelho",
+    "unsupported": "Preparo indisponível. Use uma conexão para jogar.",
+    "checking": "Verificando arquivos…",
+    "saving": "Salvando jogos…",
+    "ready": "10 jogos prontos para jogar offline",
+    "missing": "Pacote incompleto. Conecte-se para reparar.",
+    "failed": "Preparo não confirmado. Confira a conexão e tente de novo.",
+    "quota": "Espaço insuficiente. Libere espaço e tente de novo.",
+    "reopen": "Arquivos verificados. Feche todas as abas do Galerows e reabra para usar o pacote.",
+    "waiting": "Atualização preparada. Termine a partida e feche todas as abas do Galerows para atualizar.",
+    "updateFailed": "Falha ao atualizar. Tente verificar novamente.",
+    "prepare": "Preparar para jogar offline",
+    "check": "Verificar e atualizar",
+    "retry": "Tentar novamente"
+  },
   "brand": "Galerows",
   "subtitle": "Jogos da Galera",
   "description": "Junte sua galera. Que vença o melhor.",

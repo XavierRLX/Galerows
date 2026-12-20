@@ -337,3 +337,23 @@ body:has(.hub-home) { min-width: 0; background: #101014; }
   .hub-group-card { min-height: 82px; padding-block: 10px; }
   .hub-catalog { padding-top: 18px; }
 }
+
+.hub-offline {
+  max-width: 680px;
+  margin: 12px auto 0;
+  padding-inline: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #dedbe6;
+}
+.hub-offline button {
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--hub-lime);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
