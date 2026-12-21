@@ -16,6 +16,11 @@ on:
         type: string
         required: false
         default: ''
+      expected_sha256:
+        description: Deixe vazio para validar. Para publicar, informe o SHA-256 agregado aprovado para a base.
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -28,13 +33,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     outputs:
-      publish: ${{ steps.destination.outputs.publish }}
+      publish: ${{ steps.integrity.outputs.publish }}
     steps:
       - name: Select allowed base and require explicit deployment confirmation
         id: destination
         env:
           TARGET: ${{ inputs.target || 'pages' }}
           PUBLISH_URL: ${{ inputs.publish_url }}
+          EXPECTED_SHA: ${{ inputs.expected_sha256 }}
         run: |
           case "$TARGET" in
             pages) base=/Galerows/; url=https://xavierrlx.github.io/Galerows/ ;;
@@ -42,8 +48,9 @@ jobs:
             *) exit 1 ;;
           esac
           echo "base=$base" >> "$GITHUB_OUTPUT"
-          if [[ -n "$PUBLISH_URL" ]]; then
+          if [[ -n "$PUBLISH_URL" || -n "$EXPECTED_SHA" ]]; then
             [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main && "$PUBLISH_URL" == "$url" ]] || exit 1
+            [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{64}$ ]] || exit 1
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -56,6 +63,7 @@ jobs:
           node-version: 22
           cache: npm
 
+      - run: node --test scripts/pages-guard.check.mjs
       - run: npm ci
       - run: npm test -- --maxWorkers=4
       - name: Build
@@ -64,12 +72,27 @@ jobs:
         run: |
           set -eo pipefail
           npm run build -- --base="$SITE_BASE"
+
+      - name: Verify aggregate before upload
+        id: integrity
+        env:
+          SITE_BASE: ${{ steps.destination.outputs.base }}
+          PUBLISH: ${{ steps.destination.outputs.publish }}
+          EXPECTED_SHA: ${{ inputs.expected_sha256 }}
+        run: |
+          set -eo pipefail
           cd dist
           echo "Aggregate SHA-256 for $SITE_BASE"
-          find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256
+          digest=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256)
+          actual=${digest%% *}
+          echo "$actual"
+          if [[ "$PUBLISH" == true ]]; then
+            [[ "$actual" == "$EXPECTED_SHA" ]] || exit 1
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Upload artifact
-        if: steps.destination.outputs.publish == 'true'
+        if: steps.integrity.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist

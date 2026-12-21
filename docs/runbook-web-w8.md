@@ -2,7 +2,9 @@
 
 ## Decisão de 20/12/2026
 
-O produto sob homologação é W7 `03f03720a4cd9d12ca6727bfd8eb8bcd7f0daaa1`, com dez jogos locais, preparo offline explícito e salas W6 desativadas. A aprovou W5 desktop e a correção W5-01. O aceite de W7 pelo Executor A segue pendente. **GO para preparação local. NO-GO público até aceite e autorização explícita.** Esta rodada acrescenta ferramentas e documentação sem novo build do produto.
+O Executor A aprovou W7 `03f03720a4cd9d12ca6727bfd8eb8bcd7f0daaa1` (122/122, 40/40 offline e 16/16 rollback) e W8 (16/16 fixtures, 2/2 smokes, 436 arquivos, 20 aberturas offline e 3/3 controles negativos). W5-01 resolvido. Mantemos dez jogos locais e salas web desativadas.
+
+O PO autorizou a integração e o lançamento em etapas. A fase 2 permite merge condicionado às verificações e CI sem publicação. **Aguardar ordem de corte separada** para deploy, domínio, DNS e HTTPS. O orquestrador confirmou GitHub Actions como fonte de Pages, domínio personalizado vazio e landing ativa. O desafio de titularidade foi criado no perfil. A inserção do TXT aguarda a transição do Registro.br.
 
 O PO adiou os testes em telefones. Eles não bloqueiam a preparação automatizada nem são pré-condição obrigatória do PO para a publicação. O aceite de release deve registrar esse risco. O smoke usa Chrome desktop com rede bloqueada pelo navegador. Não comprova instalação no sistema, modo avião físico, persistência no WebKit, retenção sob pressão de espaço ou comportamento ao trocar de aplicativo.
 
@@ -33,7 +35,7 @@ O smoke exige a URL exata, com barra final. Fora de loopback só aceita os dois 
 
 Em modo completo também verifica os links de privacidade, preparo, controlador e cache da versão, retorno ao catálogo em 13 caminhos restritos e dez telas iniciais a frio sem rede. Falhas HTTP, console, integridade e dependência de rede no fluxo offline encerram com código diferente de zero. Exigir `PASS HTTP + CHROME`. A opção `--http-only` limita o teste à distribuição e não substitui o ensaio completo. O roteiro não conclui partidas nem testa instalação pelo ícone.
 
-## 2. Estado observado e pontos de parada
+## 2. Histórico do preflight anterior ao PR #3
 
 Em 20/12/2026, o conector GitHub informou `main` em `3b359142c0a133fbe85bb2099f7934c2440652c5`, igual às referências locais main e origin/main. A comparação com W7 deu zero commits exclusivos em main e sete na candidata. O commit documental W8 é posterior a essa contagem. O blob remoto do workflow era `d65e49d7d69610a90650b806e2620c1cb594a478`, igual ao de main local. **Esse workflow antigo publica automaticamente no push para main**, fixa `/Galerows/` e a política antiga. Não integrar partes da versão antes da proteção de W7.
 
@@ -57,7 +59,7 @@ git push origin HEAD:refs/heads/feat/web-pwa-20261219
 ```
 
 4. No GitHub, abrir PR dessa branch para main. Revisar a alteração integral com o controle de publicação. Conferir proteções e checks e integrar pela interface apenas mediante aceite de merge. Se a política do repositório exigir outra sequência, suspender a integração até confirmação. Conferir que o workflow em main é o de W7 e que o push validou sem upload ou deploy.
-5. Em **Actions → Validate or deploy GitHub Pages → Run workflow**, selecionar `main`, destino `root` e deixar `publish_url` vazio. Repetir para `pages`. Conferir `npm ci`, suíte, build e hash agregado. O [disparo manual](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) depende da versão do workflow disponível na branch padrão. Não autorizar publicação de SHA diferente sem investigar, obter o artefato correspondente e repetir QA. O workflow recompila no disparo de publicação. Conferir que main não avançou, revisar o digest novamente e usar aprovação do ambiente, se configurada. A confirmação de URL no workflow não substitui a autorização humana.
+5. Em **Actions → Validate or deploy GitHub Pages → Run workflow**, selecionar `main`, destino `root` e deixar `publish_url` e `expected_sha256` vazios. Repetir para `pages`. Conferir `npm ci`, suíte, build e hash agregado. O [disparo manual](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) depende da versão do workflow disponível na branch padrão. Não autorizar publicação de SHA diferente sem investigar, obter o artefato correspondente e repetir QA. O workflow recompila no disparo de publicação. Conferir que main não avançou, revisar o digest novamente e usar aprovação do ambiente, se configurada. A confirmação de URL no workflow não substitui a autorização humana.
 
 ## 4. Domínio e continuidade — autorização separada para Pages, DNS e TLS
 
@@ -84,11 +86,13 @@ dig +short CNAME www.galerows.com.br
 
 A escolha de base muda o artefato servido no mesmo site GitHub Pages. **Não publicar os dois destinos em sequência.** Para domínio próprio, coordenar o deploy de raiz logo após o vínculo e antes de encaminhar tráfego ao novo destino. Para preservar a publicação de projeto sem domínio próprio, usar apenas a opção de projeto.
 
-| Modo | Branch | target | publish_url |
-| --- | --- | --- | --- |
-| Validação | main | root ou pages | vazio |
-| Domínio próprio | main | root | `https://galerows.com.br/` |
-| Projeto sem domínio personalizado | main | pages | `https://xavierrlx.github.io/Galerows/` |
+| Modo | Branch | target | publish_url | expected_sha256 |
+| --- | --- | --- | --- | --- |
+| Validação | main | root ou pages | vazio | vazio |
+| Domínio próprio | main | root | `https://galerows.com.br/` | valor de `ROOT_SHA` |
+| Projeto sem domínio personalizado | main | pages | `https://xavierrlx.github.io/Galerows/` | valor de `PAGES_SHA` |
+
+Executar `node --test scripts/pages-guard.check.mjs` antes da integração. Para publicação, inserir o digest homologado da base como 64 caracteres hexadecimais minúsculos. O workflow rejeita confirmação incompleta e só libera upload e deploy após comparar o pacote recompilado. Em validação, comparar manualmente o agregado impresso com a seção 1 e verificar que upload e deploy foram pulados. Uma divergência bloqueia o corte e exige investigação e nova homologação. Nunca substituir o valor aprovado pelo do log para destravar a publicação.
 
 Usar o mesmo menu de Actions da seção 3 e registrar SHA, hash e resultado. Após o sucesso, aplicar os registros aprovados, conferir os autoritativos e resolvedores independentes, aguardar emissão e [exigir HTTPS](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https). A opção pode levar até 24 horas. Validar nomes, cadeia, redirecionamentos, ausência de loops e conteúdo misto. Nunca ignorar erros TLS.
 
