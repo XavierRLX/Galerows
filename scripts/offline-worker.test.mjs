@@ -46,7 +46,7 @@ it('only handles allowlisted same-origin GETs and the exact navigation root', ()
   const nav = { method: 'GET', mode: 'navigate', headers: new Headers(), url: scope + '#/jogar' }
   expect(resource(pkg, nav)).toBe(pkg.index)
   expect(resource(pkg, new Request(pkg.index))).toBe(pkg.index)
-  for (const url of [pkg.index + '?test=1', scope + 'api', scope + 'elsewhere/', 'https://example.org/', 'https://other.org/Galerows/index.html']) {
+  for (const url of [scope + 'api', scope + 'elsewhere/', 'https://example.org/', 'https://other.org/Galerows/index.html']) {
     expect(resource(pkg, { ...nav, url })).toBeUndefined()
   }
   expect(resource(pkg, new Request(pkg.index, { headers: { Authorization: 'test' } }))).toBeUndefined()
@@ -110,7 +110,7 @@ it('serves audio ranges and rejects impossible bounds', async () => {
   expect((await audioRange(new Response('abcd'), 'bytes=5-')).status).toBe(416)
 })
 
-it.each(['/', '/Galerows/'])('accepts queries only for window messages on %s', async base => {
+it.each(['/', '/Galerows/'])('accepts queries for window messages on %s', async base => {
   const root = 'https://example.org' + base
   const db = storage()
   const listeners = {}
@@ -147,8 +147,24 @@ it.each(['/', '/Galerows/'])('accepts queries only for window messages on %s', a
     expect(client.postMessage).toHaveBeenCalled()
     expect(other.postMessage).not.toHaveBeenCalled()
     expect(fetchFile.mock.calls.map(([url]) => url).sort()).toEqual([...release.entries.keys()].sort())
-    for (const url of [client.url, release.index + '?utm_source=share', root + 'assets/lazy.js?q']) {
-      expect(resource(release, { url, method: 'GET', mode: 'navigate', headers: new Headers() })).toBeUndefined()
-    }
   } finally { vi.unstubAllGlobals() }
+})
+
+it.each(['/', '/Galerows/'])('maps only exact document navigations with a query on %s', base => {
+  const root = 'https://example.org' + base
+  const release = packageFor(root, { ...inventory, base })
+  const nav = { method: 'GET', mode: 'navigate', headers: new Headers() }
+  for (const path of ['', 'index.html']) {
+    const url = root + path + '?utm_source=share#/jogar'
+    expect(resource(release, { ...nav, url })).toBe(release.index)
+    expect(resource(release, { ...nav, url, method: 'POST' })).toBeUndefined()
+    expect(resource(release, { ...nav, url, headers: new Headers({ Authorization: 'fixture' }) })).toBeUndefined()
+    expect(resource(release, new Request(url))).toBeUndefined()
+  }
+  for (const path of ['assets/lazy.js', 'site.webmanifest', 'privacy.html', 'api', 'sibling/', 'other/index.html']) {
+    expect(resource(release, { ...nav, url: root + path + '?q' })).toBeUndefined()
+  }
+  for (const url of [root.replace('example.org', 'foreign.example'), root.replace('://', '://user@')]) {
+    expect(resource(release, { ...nav, url: url + '?q' })).toBeUndefined()
+  }
 })

@@ -1,4 +1,5 @@
-import { gameBase, usesBrowserRoutes } from './appMode'
+import { watchWebReset } from '../lib/capacitor/webPreferences'
+import { gameBase, isPublicWeb, usesBrowserRoutes } from './appMode'
 import { BrowserRouter, HashRouter } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
@@ -24,6 +25,13 @@ const ExperimentalRoomSessionProvider = import.meta.env.VITE_GAMES_FIRST_LAN_ENT
 
 export function App() {
   useNativeAppSetup()
+  useLayoutEffect(() => {
+    if (!isPublicWeb()) return
+    return watchWebReset(() => {
+      window.history.replaceState(null, '', import.meta.env.BASE_URL + '#' + gameBase)
+      window.location.reload()
+    })
+  }, [])
   const { i18n } = useTranslation()
   useLayoutEffect(() => {
     document.documentElement.lang = i18n.language

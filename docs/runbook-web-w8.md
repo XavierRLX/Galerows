@@ -1,8 +1,10 @@
 # W8 • Publicação do Galerows Web
 
-## Fase 3 em 21/12/2026 — merge e publicação suspensos
+## Fase 4 em 21/12/2026 — merge e publicação suspensos
 
-**NO-GO.** A aprovação anterior não cobre a RC2. Exigir correção e revisão do risco de regravação após exclusão entre abas, homologação independente de A e nova autorização explícita. O PR #3 continua aberto. Não executar os passos externos nesta fase.
+**GO para QA independente da RC3. NO-GO para merge e publicação.** A aprovação anterior não cobre esta candidata. Aguardar o parecer de A e a autorização explícita do orquestrador. O PR #3 continua aberto. O orquestrador informou que a titularidade de galerows.com.br foi verificada no GitHub e o TXT propagou. Manter o registro. O apontamento final cabe ao orquestrador após o aceite.
+
+Na homologação, conferir em dois perfis separados, um para cada base. Dentro de cada perfil, abrir duas abas da mesma origem. Preparar o pacote e iniciar Impostor na primeira aba. Apagar os dados na segunda e iniciar outra partida. A primeira deve voltar ao catálogo. Recarregar e retomar a segunda partida sem ressuscitar a anterior. Repetir com a rede bloqueada após o preparo. Verificar limpeza parcial e total, inclusive preservação de idioma e avisos apenas na parcial. Testar também a entrada a frio com query pelo smoke abaixo.
 
 ### Histórico de 20/12/2026
 
@@ -21,36 +23,36 @@ Executar na raiz do worktree web com Node 22 atualizado e Chrome ou Chromium ins
 test "$(git branch --show-current)" = feat/web-pwa-20261219 || exit 1
 git status --short --branch
 git log -1 --oneline
-export ROOT_SHA=5ca1d91a585dc0879f451fe0500557d96d88ca190c4c37ca09e4c4dfdf135c19
-export PAGES_SHA=f4c2aeab6751cea3c7b667c5b85f90d74562a15a0a768d357e8dfdccca08bf2e
+export ROOT_SHA=b3ee62d0a45b995e4e7a2182b32184b2f9e57367308ce32c73abe2dfe474909d
+export PAGES_SHA=f1057ca8aac913845cce13971643e582f859f79a2169dac64c71b6da1aa27ec6
 node --test scripts/smoke-web.check.mjs
 ```
 
-Os hashes acima são da RC2 para ensaio. Recuperar os dois diretórios congelados da seção RC2 do cronograma, ausentes em um checkout novo. Verificar os hashes antes do uso. Se os previews ainda não estiverem ativos, iniciar cada comando em um terminal separado no worktree com as dependências instaladas. Não substituir servidores existentes.
+Os hashes acima são da RC3 para ensaio. Recuperar os dois diretórios congelados da seção RC3 do cronograma, ausentes em um checkout novo. Verificar os hashes antes do uso. Se os previews ainda não estiverem ativos, iniciar cada comando em um terminal separado no worktree com as dependências instaladas. Não substituir servidores existentes.
 
 ```sh
-node_modules/.bin/vite preview --host 127.0.0.1 --strictPort --port 4788 --base=/ --outDir w8.local/rc2/root-final
-node_modules/.bin/vite preview --host 127.0.0.1 --strictPort --port 4787 --base=/Galerows/ --outDir w8.local/rc2/pages-final
+node_modules/.bin/vite preview --host 127.0.0.1 --strictPort --port 4888 --base=/ --outDir w8.local/rc3/root-final
+node_modules/.bin/vite preview --host 127.0.0.1 --strictPort --port 4887 --base=/Galerows/ --outDir w8.local/rc3/pages-final
 ```
 
 No terminal com as variáveis exportadas acima, executar após confirmar os dois endereços.
 
 ```sh
-node scripts/smoke-web.mjs http://127.0.0.1:4788/ "$ROOT_SHA"
-node scripts/smoke-web.mjs http://127.0.0.1:4787/Galerows/ "$PAGES_SHA"
+node scripts/smoke-web.mjs http://127.0.0.1:4888/ "$ROOT_SHA"
+node scripts/smoke-web.mjs http://127.0.0.1:4887/Galerows/ "$PAGES_SHA"
 ```
 
 Para conferir os diretórios congelados sem escrever neles, comparar o resultado abaixo com os valores aprovados.
 
 ```sh
 for v in root pages; do
-  (cd "w8.local/rc2/$v-final" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256)
+  (cd "w8.local/rc3/$v-final" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256)
 done
 ```
 
 O smoke exige a URL exata, com barra final. Fora de loopback só aceita os dois destinos HTTPS abaixo e exige redirecionamento direto de HTTP para HTTPS no mesmo host e caminho. Não segue redirecionamentos de recursos. Verifica entrada, política, canonical, manifesto, identidade, escopo, ícones, worker, inventário, tipos essenciais, bytes e digest dos 216 recursos e o agregado dos 218 arquivos esperados. Não enumera arquivos extras no servidor. O SHA aprovado deve vir da homologação, nunca do próprio site testado.
 
-Em modo completo também verifica os links de privacidade, preparo, controlador e cache da versão, retorno ao catálogo em 13 caminhos restritos e dez telas iniciais a frio sem rede. Falhas HTTP, console, integridade e dependência de rede no fluxo offline encerram com código diferente de zero. Exigir `PASS HTTP + CHROME`. A opção `--http-only` limita o teste à distribuição e não substitui o ensaio completo. O roteiro não conclui partidas nem testa instalação pelo ícone.
+Em modo completo também verifica os links de privacidade, preparo, controlador e cache da versão, retorno ao catálogo em 13 caminhos restritos e dez telas iniciais a frio sem rede. Também reinicia o Chrome offline na base e em index.html com `?utm_source=share#/jogar` e confere que não existem chaves com query no cache. Falhas HTTP, console, integridade e dependência de rede no fluxo offline encerram com código diferente de zero. Exigir `PASS HTTP + CHROME`. A opção `--http-only` limita o teste à distribuição e não substitui o ensaio completo. O roteiro não conclui partidas nem testa instalação pelo ícone.
 
 ## 2. Histórico do preflight anterior ao PR #3
 
@@ -63,7 +65,7 @@ Não houve diferença direta entre main e W7 em android, ios, capacitor.config.t
 ## 3. Integração e validação remota — somente após autorização
 
 1. Obter o aceite de A para o SHA candidato, a decisão do orquestrador e autorização do responsável para push, PR, integração e CI. Revalidar no GitHub o proprietário, a proteção de main, a fonte de Pages e todos os gatilhos de publicação. Se não for possível confirmar a preservação da landing, parar antes de integrar.
-2. Identificar e preservar a **distribuição efetivamente publicada** da landing anterior, seu commit, configuração e hashes. Se o artefato tiver expirado, reconstruir e homologar separadamente antes do corte. Guardar também os conjuntos completos W5, W7 e RC2 de ambas as bases fora da máquina de ensaio, com acesso aprovado. Não depender de um endereço Pages que poderá redirecionar.
+2. Identificar e preservar a **distribuição efetivamente publicada** da landing anterior, seu commit, configuração e hashes. Se o artefato tiver expirado, reconstruir e homologar separadamente antes do corte. Guardar também os conjuntos completos W5, W7, RC2 e RC3 de ambas as bases fora da máquina de ensaio, com acesso aprovado. Não depender de um endereço Pages que poderá redirecionar.
 3. Com a autorização acima, usar estes comandos no worktree web. Se o SHA remoto mudar, parar, atualizar a comparação e repetir a revisão. Não forçar envio nem buscar conteúdo das outras árvores.
 
 ```sh
@@ -81,7 +83,7 @@ git push origin HEAD:refs/heads/feat/web-pwa-20261219
 ## 4. Domínio e continuidade — autorização separada para Pages, DNS e TLS
 
 1. Registrar os valores e TTL existentes, o destino anterior e o procedimento de retorno. Se houver uma origem ativa, manter o serviço durante a propagação e planejar com pelo menos um TTL de antecedência. Uma alteração do domínio em Pages pode redirecionar a URL antiga antes do certificado novo. Para continuidade estrita, garantir uma landing independente previamente validada. Sem essa alternativa, adiar ou obter aceite explícito da janela.
-2. Em Settings → Pages do proprietário correto, iniciar a [verificação de titularidade](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages). Usar **exatamente** o nome e o conteúdo TXT fornecidos pelo GitHub, sem copiá-los para logs. Com autorização do titular, criar o TXT, confirmar na interface e mantê-lo. Substituir a variável abaixo somente pelo nome completo fornecido. A consulta conta respostas sem imprimir o desafio.
+2. Em Settings → Pages do proprietário correto, conferir a [verificação de titularidade](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages). Usar **exatamente** o nome e o conteúdo TXT fornecidos pelo GitHub, sem copiá-los para logs. Com autorização do titular, criar o TXT, confirmar na interface e mantê-lo. Substituir a variável abaixo somente pelo nome completo fornecido. A consulta conta respostas sem imprimir o desafio.
 
 ```sh
 dig +short NS galerows.com.br
@@ -130,17 +132,19 @@ Não anunciar antes do smoke completo. Repetir após um TTL e em 24 e 48 horas. 
 **NO-GO ou interrupção imediata** diante de autorização ausente, base trocada, hash divergente, perda de sessão, worker errado, sala LAN exposta, falha de certificado, recurso faltante ou smoke reprovado. Preservar a versão corrente se o erro ocorrer antes do deploy.
 
 - Se apenas a landing anterior esteve em uso, restaurar distribuição, base e configurações arquivadas. Se for necessário desfazer o domínio, coordenar retorno da origem e do DNS com o titular e evitar apontamento órfão. Não remover a vinculação enquanto o DNS continuar apontando para Pages sem proteção.
-- Se a PWA já atingiu clientes, restaurar W5 `4768ca0` íntegra na mesma origem, mesmo escopo e base, incluindo inventário, worker e módulos. **Não restaurar o workflow W5 nem fazer downgrade para W4.** W4 rejeita partidas parciais W5. Para uma reversão por código, preparar PR de recuperação preservando o workflow protegido, os scripts de guarda e o smoke. Restaurar o produto **e seus testes** a partir de W5, conforme o procedimento abaixo. A W5 raiz restaura temporariamente o canonical antigo da política.
+- Se a PWA já atingiu clientes, preferir o último pacote íntegro com a proteção RC3 homologada na mesma origem, mesmo escopo e base, incluindo inventário, worker e módulos. **Não restaurar o workflow W5 nem fazer downgrade para W4.** W4 rejeita partidas parciais W5. Para uma reversão por código, preparar PR de recuperação preservando o workflow protegido, os scripts de guarda e o smoke. Preservar a proteção de privacidade e os testes associados. A receita histórica abaixo serve para simular compatibilidade com W5. A W5 raiz restaura temporariamente o canonical antigo da política.
 
 ### Ensaio e PR de recuperação
+
+**Limite da reversão.** As versões até RC2 não verificam a geração da limpeza. Um cliente antigo aberto pode regravar informações. A RC3 não altera código já carregado em outras versões. Não aprovar downgrade em produção para esses pacotes só porque os formatos são compatíveis. Usar os passos de W5 apenas no ensaio isolado. Para recuperação real, manter a proteção da RC3, revalidar navegação com query e limpeza em duas abas, gerar e homologar os novos hashes e obter autorização de recuperação.
 
 1. Comparar `git diff --name-status 4768ca0..HEAD -- src public vite.config.ts scripts/offline-worker.mjs scripts/offline-worker.test.mjs` e conferir a lista com o responsável. Usar cópia isolada para o ensaio. Nunca executar restauração sobre o candidato congelado.
 2. Para W7 → W5, restaurar de `4768ca0` os arquivos `vite.config.ts`, `public/privacy.html`, `src/features/privacy/privacy.config.ts` e **`src/app/manifest.test.ts`**. O teste de manifesto W7 exige canonical e metadados que W5 não emite. Restaurar também o conjunto de testes de privacidade da W5. O arquivo `src/features/privacy/privacy.config.test.ts` surgiu na W7 e deve sair do PR de recuperação ou ser adaptado à precedência da configuração W5. Não desativar a suíte nem ignorar as falhas.
 3. Para RC2 → W5 incluir ainda `scripts/offline-worker.mjs`, `scripts/offline-worker.test.mjs`, `src/app/App.tsx`, `src/i18n/index.ts`, `src/features/players/PlayersScreen.tsx` e `src/main.test.tsx` da W5. Se a base avançou, revisar o delta completo. W5 e W7 anteriores à RC2 têm a limitação de preparo em URLs com query. Avaliar esse risco e a privacidade entre abas antes de qualquer reversão.
-4. Rodar `node --test scripts/pages-guard.check.mjs`, `npm test -- --maxWorkers=4`, `npm run typecheck`, `npm run lint` e ambos os builds em diretórios novos. Validar também os dois destinos na CI sem publicar. Comparar com os hashes **W5** do cronograma, nunca com os da RC2. Se divergirem, interromper e investigar inclusive os limites da varredura de CSS. Repetir o ensaio de sessão parcial, sessão encerrada, cache e preferências em cada base antes da decisão de recuperação.
+4. Rodar `node --test scripts/pages-guard.check.mjs`, `npm test -- --maxWorkers=4`, `npm run typecheck`, `npm run lint` e ambos os builds em diretórios novos. Validar também os dois destinos na CI sem publicar. Comparar com os hashes **W5** do cronograma, nunca com os da RC3. Se divergirem, interromper e investigar inclusive os limites da varredura de CSS. Repetir o ensaio de sessão parcial, sessão encerrada, cache e preferências em cada base antes da decisão de recuperação.
 5. Somente após revisão e autorização de recuperação, informar a URL exata e o SHA-256 homologado do artefato de recuperação da mesma base. Uma URL sem digest é rejeitada.
 
-- Antes da recuperação, conferir os hashes W5 na [tabela W5](cronograma-web.md). Concluir partidas abertas, fechar as abas e reabrir. Conferir cache ativo, sessão parcial, resultado, preferências e início offline. Não apagar dados nem forçar recarga de partidas. O smoke W7 rejeita deliberadamente a metadata antiga da W5. Para W5, usar o ensaio compatível descrito no cronograma e conferir localmente os artefatos completos. Se necessário, restaurar W7 validada antes de iniciar outra partida.
+- Antes da recuperação, conferir os hashes W5 na [tabela W5](cronograma-web.md). Concluir partidas abertas, fechar as abas e reabrir. Conferir cache ativo, sessão parcial, resultado, preferências e início offline. Não apagar dados nem forçar recarga de partidas. O smoke atual rejeita deliberadamente a metadata antiga da W5. Para W5, usar o ensaio compatível descrito no cronograma e conferir localmente os artefatos completos. Se necessário, restaurar a versão validada com a proteção da RC3 antes de iniciar outra partida.
 
 ## 7. Checklist físico posterior definido pelo PO
 

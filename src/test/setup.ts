@@ -24,3 +24,19 @@ Object.defineProperty(window, 'matchMedia', {
     dispatchEvent: () => false,
   }),
 })
+
+// jsdom has neither Web Locks nor IndexedDB. Serialize the same exclusive
+// callbacks here. Browser QA also exercises the real IndexedDB fallback.
+if (!navigator.locks) {
+  let previous: Promise<unknown> = Promise.resolve()
+  Object.defineProperty(navigator, 'locks', {
+    configurable: true,
+    value: {
+      request: (_name: string, run: () => unknown) => {
+        const next = previous.then(run)
+        previous = next.catch(() => {})
+        return next
+      },
+    },
+  })
+}

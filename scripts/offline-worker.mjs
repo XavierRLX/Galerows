@@ -32,9 +32,14 @@ export function resource(pkg, request) {
   if (request.method !== 'GET' || request.headers.has('authorization')) return
   const url = new URL(request.url)
   url.hash = ''
-  if (url.search || url.username || url.password) return
-  const key = url.href === pkg.scope && request.mode === 'navigate' ? pkg.index : url.href
-  return pkg.entries.has(key) ? key : undefined
+  if (url.username || url.password) return
+  // Only the two app documents have a query-independent representation.
+  if (request.mode === 'navigate') {
+    const document = new URL(url)
+    document.search = ''
+    if (document.href === pkg.scope || document.href === pkg.index) return pkg.index
+  }
+  if (!url.search && pkg.entries.has(url.href)) return url.href
 }
 
 export async function valid(response, file) {
@@ -141,7 +146,7 @@ export function startWorker(sw, inventory) {
   const appWindow = client => {
     if (client.type !== 'window') return false
     const url = new URL(client.url)
-    // Only identify the document here. Fetch and cache keys still reject queries.
+    // Only identify the document here. No query is stored in the cache.
     url.search = ''
     url.hash = ''
     return url.href === pkg.scope || url.href === pkg.index

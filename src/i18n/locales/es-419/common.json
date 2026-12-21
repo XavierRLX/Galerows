@@ -94,6 +94,7 @@
     "confirmAllDescription": "Se eliminarán todos los datos locales de Galerows, incluidos el idioma y las preferencias. Esta acción no se puede deshacer.",
     "cancel": "Cancelar",
     "confirm": "Eliminar",
+    "clearFailed": "No se pudo completar la eliminación. Comprueba el espacio disponible e inténtalo de nuevo.",
     "clearing": "Eliminando..."
   },
   "updates": {

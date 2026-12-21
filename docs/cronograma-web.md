@@ -4,7 +4,7 @@ Meta de lançamento em 28/12, com 29/12 reservado para correções. Escopo técn
 
 ## Retomada no próximo chat
 
-**Situação em 21/12/2026 — W5 e W7 desktop aprovadas por A. W8 inicial aprovada localmente. [RC2 em revisão](runbook-web-w8.md), merge e publicação suspensos. Bloqueio de privacidade entre abas.** O PO adiou os testes físicos, mantidos como risco residual com checklist posterior. W6 permanece bloqueada, salas web desativadas. Nenhuma integração, alteração de DNS, Pages ou publicação nesta rodada.
+**Situação em 21/12/2026 — W5 e W7 desktop aprovadas por A. W8 inicial aprovada localmente. [RC3 em revisão](runbook-web-w8.md), merge e publicação suspensos. Correções de privacidade entre abas e abertura offline com query pendentes de QA independente.** O PO adiou os testes físicos, mantidos como risco residual com checklist posterior. W6 permanece bloqueada, salas web desativadas. Nenhuma integração, alteração de DNS, Pages ou publicação nesta rodada.
 
 Usar apenas a branch existente `feat/web-pwa-20261219` para todas as etapas. Não criar outra branch ou área de trabalho. Entrar diretamente na pasta abaixo, mesmo se o chat abrir na raiz original. Preservar as alterações locais da raiz e o trabalho iOS. A cópia de referência do plano fica nesta pasta web.
 
@@ -402,3 +402,28 @@ Evidências locais em `w8.local/rc2/evidence/`. Node 22.24.0, npm 10.9.9, Chrome
 - **Bloqueio de privacidade** reproduzido em `privacy-probe.log` na raiz. Em um perfil descartável, abrir Impostor, iniciar partida com três nomes fictícios e apagar dados dos jogos pela tela de privacidade em outra aba. A sessão some do armazenamento e reaparece ao revelar e passar na primeira aba. A correção exige invalidar gravações obsoletas, inclusive durante concorrência e retomada, com regressão dos dez jogos e preservação nativa. Fora dos ajustes adicionais de baixo risco desta rodada. Não liberar antes de resolver e homologar.
 - Continuidade de módulos antigos para abas sem pacote preparado permanece sem comprovação em Pages. O teste de atualização cobre clientes preparados. Antes do corte, validar uma estratégia para clientes online antigos. Não copiar scripts da produção para dentro do pacote homologado nem modificar seu hash durante o deploy.
 - W2 continua isolada. Serializar o primeiro pulso com a verificação de abertura e revisar o encerramento do CDP experimental em rodada própria antes de qualquer retomada. Sem integração LAN.
+
+## W8 • RC3 em 21/12/2026
+
+**GO para homologação independente por A. NO-GO para merge e publicação.** A revisão incremental do CodeRabbit sobre `2e4d836` não acrescentou comentários acionáveis. O resumo manteve o risco de regravação entre abas e a ressalva sobre continuidade de clientes antigos. O orquestrador informou TXT propagado e titularidade verificada no GitHub. A configuração final do domínio permanece com o orquestrador.
+
+| Base | Diretório congelado | Preview | SHA-256 |
+| --- | --- | --- | --- |
+| Raiz | `w8.local/rc3/root-final` | [4888](http://127.0.0.1:4888/) | `b3ee62d0a45b995e4e7a2182b32184b2f9e57367308ce32c73abe2dfe474909d` |
+| Projeto | `w8.local/rc3/pages-final` | [4887](http://127.0.0.1:4887/Galerows/) | `f1057ca8aac913845cce13971643e582f859f79a2169dac64c71b6da1aa27ec6` |
+
+### Correções e limites
+
+- Na web de produção, os dez jogos passam pela mesma camada de preferências. A limpeza gira um identificador local aleatório sem dados de jogador, fora do grupo de preferências. Cada documento mantém a geração em que iniciou o acesso. A operação verifica a geração dentro da seção exclusiva, inclusive para remoção e nova limpeza. Uma aba antiga volta ao catálogo. Eventos de armazenamento, visibilidade, foco e retorno de página antecipam a invalidação. Perder o evento não permite gravar.
+- A exclusão e os acessos usam Web Locks ou uma transação exclusiva de IndexedDB sem dados de partida quando Web Locks está ausente. O formato de armazenamento web do Capacitor permanece igual. A coordenação acompanha o armazenamento compartilhado na origem. O worker e o cache continuam limitados à própria base. Não apagar caches nem dados de outros aplicativos. Se o marcador não puder ser salvo, a limpeza falha antes da remoção e a tela oferece nova tentativa. O nativo continua usando o plugin.
+- Somente navegação GET sem Authorization para a base exata ou index.html pode usar o documento canônico com query. O callback de fetch não grava URLs recebidas. Assets, política, API, caminhos alheios e buscas programáticas com query continuam excluídos.
+- RC2, W7 e W5 continuam imutáveis. Uma aba que execute código anterior à RC3 não tem essa proteção. O ensaio de rollback abaixo comprova compatibilidade de dados entre sessões encerradas para troca de versão. Não autoriza downgrade público. Permanecem pendentes QA independente, decisão de corte, validações remotas e testes físicos adiados pelo PO.
+
+### Evidências locais
+
+Node 22.24.0, npm 10.9.9 e Chrome 159 em perfis exclusivos. Logs em `w8.local/rc3/evidence/`.
+
+- `red.log` confirmou 14 falhas antes da correção (dez chaves de sessão ou progresso, duas corridas de exclusão e duas bases de navegação). `rc2-*-red.log` registrou timeout de navegação a frio na RC2. `focal2.log` passou 57/57. `npm test -- --maxWorkers=4` passou 1.116/1.116 em 175 arquivos. TypeScript, ESLint, 14 guardas de publicação e 16 fixtures do smoke passaram. Dois builds com 26/26 testes de conteúdo por base e reprodução byte a byte por nova compilação.
+- `privacy-*.log` e `race-*.log` registram seis ensaios de duas abas com Impostor, usando contas inexistentes e nomes fictícios. Limpeza parcial e total, online e offline, incluindo execução sem Web Locks. Duas corridas com servidor desligado, CDP offline e notificações suprimidas enfileiraram a exclusão e o avanço antigo sob o mesmo bloqueio. A partida nova sobreviveu à recarga e à retomada. O restante do catálogo teve cobertura de persistência automatizada e abertura em navegador.
+- `*-smoke-final.log` e `*-query.log` confirmaram 436 arquivos, 20 aberturas offline, quatro entradas a frio com query, 14 controles negativos e nenhuma chave de cache com query. Sem erro HTTP ou de console nos fluxos positivos. `isolation.log` confirmou ausência de marcadores W2 e manutenção da identidade e escopo.
+- `*-rollback.log` registrou W5 → W7 → RC2 → RC3 → RC2 → RC3 → W5 em duas bases com partida parcial e terminada, 24 transições. Preferências, placar, sessão, espera do worker e ativação offline conferidos. `digests.log` confirmou em shell local os hashes RC3, rejeição dos hashes RC2 e ausência de sinal para upload em validação. Backups verificados em `archives.log`. Nenhum deploy ou disparo manual.

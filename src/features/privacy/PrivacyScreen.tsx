@@ -16,11 +16,19 @@ export function PrivacyScreen() {
   const [clearMode, setClearMode] = useState<ClearMode>(null)
   const [clearing, setClearing] = useState(false)
 
+  const [clearFailed, setClearFailed] = useState(false)
   const confirmClear = async () => {
     if (!clearMode) return
     setClearing(true)
-    if (clearMode === 'gameplay') await clearGameplayData()
-    else await clearAllLocalData()
+    setClearFailed(false)
+    try {
+      if (clearMode === 'gameplay') await clearGameplayData()
+      else await clearAllLocalData()
+    } catch {
+      setClearing(false)
+      setClearFailed(true)
+      return
+    }
     if (usesBrowserRoutes()) return window.location.replace('/')
     // A hash change alone leaves the previous in-memory game stores alive.
     window.history.replaceState(null, '', '#' + gameBase)
@@ -61,10 +69,11 @@ export function PrivacyScreen() {
         </div>
       </section>
 
-      <Modal open={clearMode !== null} title={t(clearMode === 'all' ? 'privacy.confirmAllTitle' : 'privacy.confirmGameplayTitle')} onClose={() => { if (!clearing) setClearMode(null) }}>
+      <Modal open={clearMode !== null} title={t(clearMode === 'all' ? 'privacy.confirmAllTitle' : 'privacy.confirmGameplayTitle')} onClose={() => { if (!clearing) { setClearMode(null); setClearFailed(false) } }}>
         <p className="text-sm leading-6 text-slate-300">{t(clearMode === 'all' ? 'privacy.confirmAllDescription' : 'privacy.confirmGameplayDescription')}</p>
+        {clearFailed && <p role="alert" className="mt-3 text-sm">{t('privacy.clearFailed')}</p>}
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <Button disabled={clearing} variant="secondary" onClick={() => setClearMode(null)}>{t('privacy.cancel')}</Button>
+          <Button disabled={clearing} variant="secondary" onClick={() => { setClearMode(null); setClearFailed(false) }}>{t('privacy.cancel')}</Button>
           <Button disabled={clearing} variant="danger" onClick={() => void confirmClear()}>{clearing ? t('privacy.clearing') : t('privacy.confirm')}</Button>
         </div>
       </Modal>

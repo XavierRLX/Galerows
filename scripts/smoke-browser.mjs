@@ -21,10 +21,13 @@ export async function browserSmoke(pkg) {
   try {
     await run(pkg, profile, false)
     await run(pkg, profile, true)
+    for (const path of ['?utm_source=share', 'index.html?utm_source=share']) {
+      await run(pkg, profile, true, path)
+    }
   } finally { await rm(profile, { recursive: true, force: true, maxRetries: 3 }) }
 }
 
-async function run(pkg, profile, offline) {
+async function run(pkg, profile, offline, path = '') {
   const bin = process.env.CHROME_BIN || (process.platform === 'darwin'
     ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome')
   const chrome = spawn(bin, ['--headless', '--no-first-run', '--no-default-browser-check', '--lang=pt-BR',
@@ -99,7 +102,9 @@ async function run(pkg, profile, offline) {
     for (const api of ['Network', 'Runtime', 'Log', 'Page']) await send(api + '.enable')
     await send('Network.setCacheDisabled', { cacheDisabled: true })
     await send('Network.emulateNetworkConditions', { offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
-    await send('Page.navigate', { url: pkg.scope + (offline ? '#/jogar' : '') })
+    const entry = pkg.scope + (offline ? path + '#/jogar' : '')
+    const navigation = await send('Page.navigate', { url: entry })
+    assert(!navigation.errorText, 'document navigation failed')
     if (!offline) {
       await wait(policy, 'landing policy')
       assert(await js('navigator.serviceWorker.getRegistrations().then(r=>!r.length)'), 'unexpected worker on landing')
@@ -114,6 +119,14 @@ async function run(pkg, profile, offline) {
     await wait(ready, 'verified offline package', 180)
     assert(await js(`navigator.serviceWorker.getRegistration().then(async r => r.scope===${JSON.stringify(pkg.scope)}
       && r.active===navigator.serviceWorker.controller && !r.waiting && (await caches.keys()).includes(${JSON.stringify(pkg.name)}))`), 'worker identity')
+    if (path) {
+      assert(await js('!navigator.onLine && location.href===' + JSON.stringify(entry)), 'cold query navigation')
+      assert(await js(`caches.open(${JSON.stringify(pkg.name)}).then(async cache =>
+        (await cache.keys()).every(request => !new URL(request.url).search))`), 'query cached')
+      assert(responses && !errors, 'cold query response failure')
+      console.log('cold offline query', path.startsWith('index') ? 'index' : 'base', { responses, errors })
+      return
+    }
     await go('/settings/privacy')
     await wait(policy, 'settings policy')
     if (!offline) {

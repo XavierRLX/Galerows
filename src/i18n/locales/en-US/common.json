@@ -94,6 +94,7 @@
     "confirmAllDescription": "All local Galerows data will be removed, including language and preferences. This action cannot be undone.",
     "cancel": "Cancel",
     "confirm": "Delete",
+    "clearFailed": "Could not finish deleting data. Check available storage and try again.",
     "clearing": "Deleting..."
   },
   "updates": {
