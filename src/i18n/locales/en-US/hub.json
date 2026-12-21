@@ -1,4 +1,20 @@
 {
+  "offlinePack": {
+    "idle": "10 games on this device",
+    "unsupported": "Setup unavailable. Stay connected to play.",
+    "checking": "Checking files…",
+    "saving": "Saving games…",
+    "ready": "10 games ready to play offline",
+    "missing": "Incomplete package. Connect to repair.",
+    "failed": "Setup not confirmed. Check your connection and try again.",
+    "quota": "Not enough storage. Free up space and try again.",
+    "reopen": "Files verified. Close all Galerows tabs and reopen to use them.",
+    "waiting": "Update prepared. Finish your game and close all Galerows tabs to update.",
+    "updateFailed": "Update failed. Try checking again.",
+    "prepare": "Prepare for offline play",
+    "check": "Check and update",
+    "retry": "Try again"
+  },
   "brand": "Galerows",
   "subtitle": "Party Games",
   "description": "Gather your crew. May the best player win.",

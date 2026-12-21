@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { Capacitor } from '@capacitor/core'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppRoutes } from '../../app/routes'
 import { initializeI18n } from '../../i18n'
 import { LocalPreferences } from '../../lib/capacitor/preferences'
@@ -12,6 +13,12 @@ import { useImpostorDaPalavraStore } from './impostorDaPalavra.store'
 beforeAll(async () => { await initializeI18n() })
 
 describe('Impostor da Palavra complete flow', () => {
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
+  })
+
   beforeEach(async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
     await LocalPreferences.remove(STORAGE_KEYS.playerGroup)
@@ -21,7 +28,9 @@ describe('Impostor da Palavra complete flow', () => {
     useImpostorDaPalavraStore.setState({ deck: null, session: null, initialized: false, loading: false, resumeError: null })
   })
 
-  it('creates guests and plays a full game with independent impostor draws', async () => {
+  it.each(['web', 'native'])('plays a full local game with the %s draw policy', async platform => {
+    vi.stubEnv('DEV', false)
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(platform === 'native')
     const user = userEvent.setup()
     render(<MemoryRouter initialEntries={['/games/impostor-da-palavra']}><AppRoutes /></MemoryRouter>)
     await user.click(await screen.findByRole('button', { name: /^1 celular/i }))
@@ -48,6 +57,11 @@ describe('Impostor da Palavra complete flow', () => {
       await user.click(screen.getByRole('button', { name: round === 2 ? /ver resultado/i : /próxima rodada/i }))
     }
 
+    if (platform === 'web') {
+      expect(await screen.findByRole('heading', { name: /temos um empate/i })).toBeInTheDocument()
+      expect(screen.getAllByText(/2 pontos/i)).toHaveLength(3)
+      return
+    }
     expect(await screen.findByRole('heading', { name: /bia venceu/i })).toBeInTheDocument()
     expect(screen.getByText(/6 pontos/i)).toBeInTheDocument()
     expect(screen.getAllByText(/0 pontos/i)).toHaveLength(2)
@@ -56,7 +70,9 @@ describe('Impostor da Palavra complete flow', () => {
 
 async function passSecretInfo(user: ReturnType<typeof userEvent.setup>, count: number) {
   for (let index = 0; index < count; index += 1) {
-    await user.click(await screen.findByRole('button', { name: /mostrar minha informação/i }))
+    const reveal = await screen.findByRole('button', { name: /mostrar minha informação/i })
+    expect(screen.queryByText(/você é o impostor|sua palavra/i)).toBeNull()
+    await user.click(reveal)
     await user.click(screen.getByRole('button', { name: /esconder e passar/i }))
   }
 }

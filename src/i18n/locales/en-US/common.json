@@ -14,10 +14,12 @@
     "title": "How to play",
     "intro": "Choose how your group wants to play. You can start a game anytime.",
     "sharedTitle": "1 phone",
+    "webSharedDescription": "Play together on one device. Stay connected until setup is confirmed in the catalog.",
     "sharedDescription": "Everyone plays together, sharing a single device.",
     "lanTitle": "Local multiplayer",
     "lanDescription": "Each person uses their phone on the same Wi-Fi or hotspot, with no internet required.",
     "groupTitle": "My Group",
+    "webGroupDescription": "Save player names in this browser for future games.",
     "groupDescription": "Save player names for single-phone games. Saving names does not create a LAN room.",
     "skip": "Skip",
     "gotIt": "Got it",
@@ -66,14 +68,17 @@
   "privacyNotice": {
     "title": "Privacy at Galerows",
     "description": "Names, games, and preferences may be stored on this device. In LAN multiplayer, nicknames and game information travel directly between phones on the same network, without Galerows servers. No account or ads are required.",
+    "webDescription": "Names, games and preferences may be saved in this browser. Local network (LAN) rooms are unavailable on the web. There are no accounts, ads or subscriptions.",
     "continue": "Got it, continue",
     "readPolicy": "View privacy and data"
   },
   "privacy": {
     "title": "Privacy and data",
+    "webLanNote": "LAN rooms are unavailable on the web. This information applies to apps that support them.",
     "summaryTitle": "Your data stays with you",
     "summary": "Galerows requires no account or hosted database. Saved information remains on this device, but LAN participants exchange game information directly between their devices. This version has no ads or subscriptions.",
     "storedTitle": "What stays on the device",
+    "webStoredDescription": "The browser may store names, groups, games, scores, favorites, language and preferences. The camera reads Adedonha topic QR codes. Images are processed on your device without being recorded or sent to servers.",
     "storedDescription": "Player names, groups, active games, scores, favorites, language, and preferences may be saved. The camera scans QR Codes for content and room invites; camera images are neither recorded nor sent to Galerows servers.",
     "lanTitle": "What travels over the local network",
     "lanDescription": "In LAN rooms, the host and participants exchange information needed for play, including nicknames, actions, votes, and scores. Private secrets are intended only for authorized players. Galerows does not relay the game through its own servers.",
@@ -89,6 +94,7 @@
     "confirmAllDescription": "All local Galerows data will be removed, including language and preferences. This action cannot be undone.",
     "cancel": "Cancel",
     "confirm": "Delete",
+    "clearFailed": "Could not finish deleting data. Check available storage and try again.",
     "clearing": "Deleting..."
   },
   "updates": {

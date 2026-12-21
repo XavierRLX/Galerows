@@ -24,7 +24,7 @@ describe('app navigation', () => {
     expect(await screen.findByRole('heading', { name: /seus dados ficam com você/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /política de privacidade completa/i })).toHaveAttribute(
       'href',
-      'https://xavierrlx.github.io/Galerows/privacy.html',
+      '/privacy.html',
     )
     expect(screen.getByRole('button', { name: /apagar todos os dados/i })).toBeInTheDocument()
   })

@@ -14,10 +14,12 @@
     "title": "Cómo jugar",
     "intro": "Elige cómo quiere jugar tu grupo. Puedes iniciar un juego en cualquier momento.",
     "sharedTitle": "1 celular",
+    "webSharedDescription": "Jueguen juntos en un dispositivo. Mantengan la conexión hasta confirmar la preparación en el catálogo.",
     "sharedDescription": "Todos juegan juntos compartiendo un solo dispositivo.",
     "lanTitle": "Multijugador local",
     "lanDescription": "Cada persona usa su celular en la misma red Wi-Fi o punto de acceso, sin internet.",
     "groupTitle": "Mi Grupo",
+    "webGroupDescription": "Guarda los nombres en este navegador para usarlos en otras partidas.",
     "groupDescription": "Guarda nombres para juegos de un celular. Guardar nombres no crea una sala LAN.",
     "skip": "Omitir",
     "gotIt": "Entendido",
@@ -66,14 +68,17 @@
   "privacyNotice": {
     "title": "Privacidad en Galerows",
     "description": "Los nombres, partidas y preferencias pueden guardarse en este dispositivo. En multijugador por red local (LAN), los apodos y datos del juego viajan directamente entre teléfonos de la misma red, sin servidores de Galerows. No se requiere cuenta ni hay anuncios.",
+    "webDescription": "Los nombres, las partidas y las preferencias pueden guardarse en este navegador. Las salas de red local (LAN) no están disponibles en la web. No hay cuentas, anuncios ni suscripciones.",
     "continue": "Entendido, continuar",
     "readPolicy": "Ver privacidad y datos"
   },
   "privacy": {
     "title": "Privacidad y datos",
+    "webLanNote": "Las salas LAN no están disponibles en la web. Esta información se aplica a las aplicaciones con esa función.",
     "summaryTitle": "Tus datos se quedan contigo",
     "summary": "Galerows no requiere cuenta ni base de datos propia. Los datos guardados permanecen en el dispositivo, pero los participantes LAN intercambian información del juego directamente entre dispositivos. No hay anuncios ni suscripciones.",
     "storedTitle": "Qué queda en el dispositivo",
+    "webStoredDescription": "El navegador puede guardar nombres, grupos, partidas, puntajes, favoritos, idioma y preferencias. La cámara lee los códigos QR de temas de Adedonha. Las imágenes se procesan en el dispositivo sin grabarse ni enviarse a servidores.",
     "storedDescription": "Pueden guardarse nombres, grupos, partidas, puntajes, favoritos, idioma y preferencias. La cámara lee códigos QR de contenido e invitaciones de sala; las imágenes no se guardan ni se envían a servidores de Galerows.",
     "lanTitle": "Qué viaja por la red local",
     "lanDescription": "En salas LAN, el anfitrión y los participantes intercambian apodos, acciones, votos, puntajes y datos necesarios para jugar. Los secretos privados se destinan solo a jugadores autorizados. No hay servidores propios de Galerows intermediando la partida.",
@@ -89,6 +94,7 @@
     "confirmAllDescription": "Se eliminarán todos los datos locales de Galerows, incluidos el idioma y las preferencias. Esta acción no se puede deshacer.",
     "cancel": "Cancelar",
     "confirm": "Eliminar",
+    "clearFailed": "No se pudo completar la eliminación. Comprueba el espacio disponible e inténtalo de nuevo.",
     "clearing": "Eliminando..."
   },
   "updates": {

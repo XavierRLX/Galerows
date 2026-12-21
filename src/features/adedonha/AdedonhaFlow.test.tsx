@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { AppRoutes } from '../../app/routes'
 import { initializeI18n } from '../../i18n'
 import { LocalPreferences } from '../../lib/capacitor/preferences'
@@ -9,10 +9,19 @@ import { useAdedonhaStore } from './adedonha.store'
 
 beforeAll(async () => { await initializeI18n() })
 
+afterEach(cleanup)
+
 describe('Adedonha flow', () => {
   beforeEach(async () => {
     await LocalPreferences.remove(STORAGE_KEYS.adedonhaSession)
     useAdedonhaStore.setState({ session: null, initialized: false, loading: false })
+  })
+
+  it('opens topic sharing from the named QR icon in the game header', async () => {
+    await useAdedonhaStore.getState().start(['Nome', 'Cor'], 'B')
+    render(<MemoryRouter initialEntries={['/games/adedonha/play']}><AppRoutes /></MemoryRouter>)
+    fireEvent.click(await screen.findByRole('button', { name: 'Mostrar QR Code dos temas' }))
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Compartilhar temas')
   })
 
   it('creates categories and lets the player fill answers', async () => {

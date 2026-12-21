@@ -1,11 +1,12 @@
 import { create } from 'zustand'
+import { isPublicWeb } from '../../app/appMode'
 import type { SupportedLocale } from '../../i18n'
 import { LocalPreferences } from '../../lib/capacitor/preferences'
 import { STORAGE_KEYS } from '../../lib/storage/storage.keys'
 import type { GameParticipant } from '../players/players.types'
 import { loadImpostorDaPalavraDeck } from './content/impostorDaPalavraContent.service'
 import type { ImpostorDaPalavraDeck } from './content/impostorDaPalavraContent.types'
-import { advanceClueTurn, advanceRolePass, beginAccusation, beginConversation, confirmAccusation, continueAfterRound, createImpostorDaPalavraSession, isOpeningHistory, isSessionCompatible, participantIdentity, recordFinalGuess, recordManualVoteWinners, nextSharedQuestion, drawFirstSpeaker, selectAccusedParticipant } from './impostorDaPalavra.session'
+import { advanceClueTurn, advanceRolePass, beginAccusation, beginConversation, confirmAccusation, continueAfterRound, createImpostorDaPalavraSession, isOpeningHistory, isSessionCompatible, participantIdentity, recordFinalGuess, recordManualVoteWinners, resumeCycle, nextSharedQuestion, drawFirstSpeaker, selectAccusedParticipant } from './impostorDaPalavra.session'
 import type { ImpostorDaPalavraConfig, ImpostorDaPalavraOpeningHistory, ImpostorDaPalavraSession } from './impostorDaPalavra.types'
 
 type ImpostorDaPalavraState = {
@@ -50,7 +51,7 @@ export const useImpostorDaPalavraStore = create<ImpostorDaPalavraState>((set, ge
       set({ deck, session: null, initialized: true, loading: false, resumeError: 'A partida salva usa outro idioma ou outra versão do baralho e precisa ser reiniciada.' })
       return
     }
-    set({ deck, session: saved, initialized: true, loading: false, resumeError: null })
+    set({ deck, session: isPublicWeb() ? resumeCycle(saved) : saved, initialized: true, loading: false, resumeError: null })
   },
   start: async (participants, config) => {
     const deck = requireDeck(get())
@@ -88,7 +89,7 @@ export const useImpostorDaPalavraStore = create<ImpostorDaPalavraState>((set, ge
 async function createAndPersistSession(participants: GameParticipant[], config: ImpostorDaPalavraConfig, deck: ImpostorDaPalavraDeck) {
   const savedHistory = await LocalPreferences.getJson<unknown>(STORAGE_KEYS.impostorDaPalavraOpeningHistory)
   const history = isOpeningHistory(savedHistory) ? savedHistory : null
-  const session = createImpostorDaPalavraSession(participants, config, deck, Math.random, history)
+  const session = createImpostorDaPalavraSession(participants, config, deck, Math.random, history, isPublicWeb() ? 'cycle' : 'independent')
   await persistSession(session)
   await persistOpeningHistory(session)
   return session

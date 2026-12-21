@@ -1,5 +1,8 @@
-import { BrowserRouter } from 'react-router-dom'
-import { lazy, Suspense, useEffect } from 'react'
+import { watchWebReset } from '../lib/capacitor/webPreferences'
+import { gameBase, isPublicWeb, usesBrowserRoutes } from './appMode'
+import { BrowserRouter, HashRouter } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { lanNativeMvpAvailable } from '../features/multiplayer/lan/lanPlatform'
 import { FakeAdProvider } from '../features/ads/FakeAdProvider'
 import { canDisplayAds } from '../features/ads/ads.visibility'
@@ -22,6 +25,18 @@ const ExperimentalRoomSessionProvider = import.meta.env.VITE_GAMES_FIRST_LAN_ENT
 
 export function App() {
   useNativeAppSetup()
+  useLayoutEffect(() => {
+    if (!isPublicWeb()) return
+    return watchWebReset(() => {
+      window.history.replaceState(null, '', import.meta.env.BASE_URL + '#' + gameBase)
+      window.location.reload()
+    })
+  }, [])
+  const { i18n } = useTranslation()
+  useLayoutEffect(() => {
+    document.documentElement.lang = i18n.language
+    return () => { document.documentElement.lang = 'pt-BR' }
+  }, [i18n.language])
   const initializePremium = usePremiumStore((state) => state.initializePremium)
   useEffect(() => {
     if (!canDisplayAds()) return
@@ -30,7 +45,9 @@ export function App() {
   useEffect(() => {
     void initializeReviewPromptState()
   }, [])
-  return <BrowserRouter><FakeAdProvider><ScrollToTop /><PrivacyNotice /><FirstRunGuide /><AsyncErrorNotice />
+  const browser = usesBrowserRoutes()
+  const Router = browser ? BrowserRouter : HashRouter
+  return <Router basename={browser ? undefined : gameBase}><FakeAdProvider><ScrollToTop /><PrivacyNotice /><FirstRunGuide /><AsyncErrorNotice />
     {ExperimentalRoomSessionProvider
       ? <Suspense fallback={<div className="min-h-dvh bg-[#101014]" role="status" aria-label="Preparando jogos" />}>
           <ExperimentalRoomSessionProvider>
@@ -39,5 +56,5 @@ export function App() {
           </ExperimentalRoomSessionProvider>
         </Suspense>
       : <><ActiveGameAwakeManager /><GlobalErrorBoundary><AppRoutes /></GlobalErrorBoundary></>}
-  </FakeAdProvider></BrowserRouter>
+  </FakeAdProvider></Router>
 }

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Galerows · Ensaio QR</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./main.ts"></script>
+</head>
+<body>
+<main>
+<header><strong>galerows. / W2</strong><button id="reset">Reiniciar</button></header>
+<h1>Teste entre aparelhos</h1>
+<p class="warning">LAN inconclusiva · Partidas bloqueadas</p>
+<p>Somente pulsos de teste. Use uma rede de laboratório e outro aparelho de confiança. Os códigos contêm dados de conexão. Não os salve nem compartilhe.</p>
+<section aria-live="polite">
+<h2 id="state">Escolha o papel deste aparelho</h2>
+<p id="metrics"></p><p id="pair"></p><p id="counts"></p>
+</section>
+<div id="roles"><button id="host">Criar oferta</button> <button id="guest">Receber oferta</button></div>
+<section id="show" hidden>
+<h2 id="part"></h2>
+<canvas id="qr" aria-label="Código QR desta parte"></canvas>
+<div><button id="prev">Anterior</button> <button id="next">Próxima</button></div>
+<details><summary>Código manual desta parte</summary>
+<textarea id="output" readonly autocomplete="off" spellcheck="false" aria-label="Código de saída"></textarea>
+</details>
+</section>
+<section id="receive" hidden>
+<h2 id="prompt"></h2>
+<p id="progress"></p>
+<button id="scan">Ler pela câmera</button>
+<video id="video" muted autoplay playsinline hidden></video>
+<p id="camera" role="status"></p>
+<label for="input">Ou insira uma parte por vez</label>
+<textarea id="input" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="781"></textarea>
+<button id="apply">Usar parte</button>
+</section>
+<button id="ping" hidden>Enviar pulso de teste</button>
+<p id="clock"></p>
+</main>
+</body>
+</html>

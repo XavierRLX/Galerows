@@ -1,3 +1,4 @@
+import { isPublicWeb, usesBrowserRoutes } from '../../app/appMode'
 import { ArrowRight, Check, Smartphone, Users, Wifi } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -49,7 +50,7 @@ type Props = {
 export function GameModeEntry({ gameId, localReady, continuingLocal, onLocal }: Props) {
   const [mode, setMode] = useState<'local' | 'lan' | null>(null)
   const id = useId()
-  const { i18n } = useTranslation()
+  const { i18n, t } = useTranslation('common')
   const text = copy[i18n.resolvedLanguage as keyof typeof copy] ?? copy['pt-BR']
   const room = useRoomSessionOptional()
   const navigate = useNavigate()
@@ -63,14 +64,14 @@ export function GameModeEntry({ gameId, localReady, continuingLocal, onLocal }: 
         <Smartphone aria-hidden="true" size={23} /><span><strong>{text.single}</strong><small>{text.singleHint}</small></span>
         {mode === 'local' && <Check className="game-mode-entry__check" aria-hidden="true" size={19} />}
       </button>
-      <button type="button" className="game-mode-entry__choice" aria-pressed={mode === 'lan'} aria-controls={`${id}-panel`} onClick={() => setMode('lan')}>
+      {!isPublicWeb() && <button type="button" className="game-mode-entry__choice" aria-pressed={mode === 'lan'} aria-controls={`${id}-panel`} onClick={() => setMode('lan')}>
         <Wifi aria-hidden="true" size={23} /><span><strong>{text.multi}</strong><small>{text.multiHint}</small></span>
         {mode === 'lan' && <Check className="game-mode-entry__check" aria-hidden="true" size={19} />}
-      </button>
+      </button>}
     </div>
     <div id={`${id}-panel`} className={mode ? 'game-mode-entry__panel' : undefined}>
       {mode === 'local' && <>
-        <p>{text.localDescription}</p>
+        <p>{usesBrowserRoutes() ? text.localDescription : t('guide.webSharedDescription')}</p>
         <Button className="game-mode-entry__primary" disabled={!localReady} size="lg" onClick={onLocal}>{continuingLocal ? text.resume : text.start}<ArrowRight aria-hidden="true" size={19} /></Button>
         <p className="game-mode-entry__note">{text.group}</p>
       </>}

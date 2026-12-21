@@ -1,6 +1,12 @@
 {
   "name": "Galerows",
   "short_name": "Galerows",
+  "id": "/",
+  "scope": "./",
+  "start_url": "./#/jogar",
+  "lang": "pt-BR",
+  "description": "Dez jogos presenciais de palavras, mímica, blefe e mistério para jogar em grupo.",
+  "categories": ["games", "entertainment"],
   "icons": [
     {
       "src": "./assets/brand/galerows-app-icon-512.png",

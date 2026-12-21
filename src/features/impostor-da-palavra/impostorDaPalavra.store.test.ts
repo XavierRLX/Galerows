@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { Capacitor } from '@capacitor/core'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LocalPreferences } from '../../lib/capacitor/preferences'
 import { STORAGE_KEYS } from '../../lib/storage/storage.keys'
 import type { GameParticipant } from '../players/players.types'
@@ -32,6 +33,11 @@ const participants: GameParticipant[] = [
 ]
 
 describe('Impostor da Palavra store', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
+  })
+
   beforeEach(async () => {
     await LocalPreferences.remove(STORAGE_KEYS.impostorDaPalavraSession)
     await LocalPreferences.remove(STORAGE_KEYS.impostorDaPalavraOpeningHistory)
@@ -81,5 +87,50 @@ describe('Impostor da Palavra store', () => {
     expect(await LocalPreferences.getJson(STORAGE_KEYS.impostorDaPalavraSession)).toBeNull()
     expect(await LocalPreferences.getJson(STORAGE_KEYS.impostorDaPalavraOpeningHistory)).not.toBeNull()
     expect(useImpostorDaPalavraStore.getState().session).toBeNull()
+  })
+
+  it('preserves the independent native draws in production, including restart', async () => {
+    vi.stubEnv('DEV', false)
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true)
+    vi.spyOn(Math, 'random').mockReturnValue(0.999999)
+    const state = useImpostorDaPalavraStore.getState
+    await state().initialize('pt-BR')
+    await state().start(participants, { impostorMode: 'no-word', conversationMode: 'one-word' })
+    expect(state().session?.impostorQueue).toEqual(['ana', 'ana', 'ana'])
+    await state().initialize('pt-BR')
+    expect(state().session).not.toHaveProperty('cycleFromRound')
+    await state().restart()
+    expect(state().session?.impostorQueue).toEqual(['ana', 'ana', 'ana'])
+  })
+
+  it('resumes a web cycle at each round without revealing future draws and resets on replay', async () => {
+    vi.stubEnv('DEV', false)
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    const state = useImpostorDaPalavraStore.getState
+    await state().initialize('pt-BR')
+    await state().start(participants, { impostorMode: 'hint', conversationMode: 'guided-questions' })
+    for (let game = 0; game < 2; game++) {
+      if (game) await state().restart()
+      expect(Object.values(state().session!.scores)).toEqual([0, 0, 0])
+      for (let i = 0; i < participants.length; i++) {
+        await state().advanceRole()
+        const saved = await LocalPreferences.getJson<ImpostorDaPalavraSession>(STORAGE_KEYS.impostorDaPalavraSession)
+        expect(saved?.impostorQueue).toEqual(participants.slice(0, i + 1).map(person => person.id))
+        expect(saved?.currentImpostorId).toBe(participants[i].id)
+        useImpostorDaPalavraStore.setState({ session: null, initialized: false })
+        await state().initialize('pt-BR')
+        expect(state().session).toEqual(saved)
+        for (let j = 1; j < participants.length; j++) await state().advanceRole()
+        await state().beginConversation()
+        for (let j = 0; j < participants.length; j++) await state().advanceClue()
+        await state().beginAccusation()
+        await state().selectAccused(participants[i].id)
+        await state().confirmAccusation()
+        await state().recordFinalGuess(true)
+        expect(await state().continueSummary()).toBe(i === participants.length - 1)
+      }
+      expect(state().session?.phase).toBe('finished')
+      expect(Object.values(state().session!.scores)).toEqual([2, 2, 2])
+    }
   })
 })

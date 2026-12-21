@@ -1,3 +1,4 @@
+import { usesBrowserRoutes } from '../../app/appMode'
 import { BookKey, CheckCircle2, Eye, EyeOff, HelpCircle, MessagesSquare, Play, RotateCcw, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -29,7 +30,7 @@ export function UltimaPistaHomeScreen() {
     <Card className="mx-auto mt-8 max-w-lg border-[#8b5cf6]/25 bg-[radial-gradient(circle_at_top_right,rgba(109,40,217,0.16),transparent_34%),linear-gradient(145deg,rgba(38,19,65,0.72),rgba(15,23,42,0.86))] p-5 shadow-2xl shadow-[#2e1065]/20">
       <h2 className="text-xl font-black">{t('rules.title')}</h2>
       <p className="mt-2 text-sm leading-6 text-slate-300">{t('objective')}</p>
-      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-bold text-[#c4b5fd]"><span className="inline-flex items-center gap-2"><Users size={18} />2+ · offline</span><span className="inline-flex items-center gap-2"><HelpCircle size={18} />{t('cards', { count: total })}</span></div>
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-bold text-[#c4b5fd]"><span className="inline-flex items-center gap-2"><Users size={18} />2+{usesBrowserRoutes() && ' · offline'}</span><span className="inline-flex items-center gap-2"><HelpCircle size={18} />{t('cards', { count: total })}</span></div>
       <div className="mt-6 grid gap-3 border-t border-white/10 pt-5">
         <Rule icon={<EyeOff size={19} />} text={t('rules.compactSecret')} />
         <Rule icon={<MessagesSquare size={19} />} text={t('rules.compactQuestions')} />

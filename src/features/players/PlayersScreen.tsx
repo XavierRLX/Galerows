@@ -1,8 +1,10 @@
+import { isPublicWeb } from '../../app/appMode'
 import type { PointerEvent } from 'react'
 import { lazy, Suspense } from 'react'
 import { lanNativeMvpAvailable } from '../multiplayer/lan/lanPlatform'
 import { GripVertical, Pencil, Plus, Smartphone, Trash2, Trophy, Users, Wifi } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Header } from '../../components/layout/Header'
 import { Button } from '../../components/ui/Button'
@@ -19,6 +21,7 @@ const PlayersLanRoomActions = import.meta.env.VITE_GAMES_FIRST_LAN_ENTRY === '1'
   : null
 
 export function PlayersScreen() {
+  const { t } = useTranslation('common')
   const navigate = useNavigate()
   const { group, hydrated, error, load, setGroupName, add, rename, remove, moveTo } = usePlayersStore()
   const [playMode, setPlayMode] = useState<'local' | 'lan'>('local')
@@ -79,6 +82,7 @@ export function PlayersScreen() {
     <div className="min-h-dvh pb-10">
       <Header action={<Button aria-label="Abrir ranking" size="icon" variant="secondary" onClick={() => navigate('/players/ranking')}><Trophy size={18} /></Button>} backTo="/" title="Minha Galera" />
       <section className="px-5 py-7">
+        {isPublicWeb() ? <h1 className="text-2xl font-black">Minha Galera</h1> : <>
         <div className="flex items-center gap-3">
           <div className="rounded-2xl bg-[#B8A0FF] p-3 text-[#101014]"><Users aria-hidden="true" /></div>
           <div><h1 className="text-2xl font-black">Como vocês vão jogar?</h1>
@@ -100,6 +104,7 @@ export function PlayersScreen() {
             <span className="mt-1 block text-xs text-slate-300">Um celular por pessoa</span>
           </button>
         </div>
+        </>}
         {playMode === 'lan' ? (PlayersLanRoomActions
           ? <Suspense fallback={<p role="status" className="mt-5 text-sm text-slate-300">Carregando salas…</p>}><PlayersLanRoomActions /></Suspense>
           : <section aria-label="Sala multiplayer" className="mt-5 rounded-2xl border border-[#B8A0FF]/25 bg-white/5 p-4">
@@ -109,7 +114,7 @@ export function PlayersScreen() {
             </section>
         ) : <section aria-label="Jogadores salvos para 1 celular" className="mt-6">
           <h2 className="text-lg font-black">Jogadores salvos</h2>
-          <p className="mt-1 text-sm text-slate-300">Cadastre os nomes aqui e escolha um jogo no catálogo. Não precisa criar sala.</p>
+          <p className="mt-1 text-sm text-slate-300">{isPublicWeb() ? t('guide.webGroupDescription') : 'Cadastre os nomes aqui e escolha um jogo no catálogo. Não precisa criar sala.'}</p>
         <label className="mt-7 block text-sm font-bold text-slate-300" htmlFor="group-name">Nome da galera</label>
         <div className="mt-2 flex gap-2">
           <input id="group-name" className="min-h-12 min-w-0 flex-1 rounded-2xl border border-white/15 bg-white/5 px-4 outline-none focus:border-lime-400" maxLength={40} value={groupNameDraft ?? group.name} onChange={(event) => setGroupNameDraft(event.target.value)} />

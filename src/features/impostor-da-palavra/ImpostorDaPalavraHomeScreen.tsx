@@ -1,3 +1,4 @@
+import { usesBrowserRoutes } from '../../app/appMode'
 import { BookOpen, Eye, MessageCircle, RotateCcw, Search, Trophy, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -21,7 +22,7 @@ export function ImpostorDaPalavraHomeScreen() {
   return <div className="game-entry-page game-entry-page--impostor"><Header action={<FavoriteGameButton gameId="impostor-da-palavra" />} backTo="/" title={t('name')} /><section className="game-entry-content">
     <GameEntryHero title={t('name')} eyebrow={t('eyebrow')} summary={t('summary')} players={'3–12'} icon={<Search size={36} />} />
     <GameModeEntry gameId="impostor-da-palavra" localReady={initialized} continuingLocal={Boolean(session)} onLocal={() => navigate(session ? (session.phase === 'finished' ? '/games/impostor-da-palavra/result' : '/games/impostor-da-palavra/play') : '/games/impostor-da-palavra/setup')} />
-    <Card className="mx-auto mt-8 max-w-lg p-5"><h2 className="text-lg font-black">{t('objectiveTitle')}</h2><p className="mt-2 text-sm leading-6 text-slate-300">{t('objective')}</p><div className="mt-4 flex flex-wrap gap-3 text-sm font-bold text-violet-300"><span className="inline-flex items-center gap-2"><Users size={18} />3–12</span>{deck ? <span>{deck.cards.length} palavras · offline</span> : null}</div></Card>
+    <Card className="mx-auto mt-8 max-w-lg p-5"><h2 className="text-lg font-black">{t('objectiveTitle')}</h2><p className="mt-2 text-sm leading-6 text-slate-300">{t('objective')}</p><div className="mt-4 flex flex-wrap gap-3 text-sm font-bold text-violet-300"><span className="inline-flex items-center gap-2"><Users size={18} />3–12</span>{deck ? <span>{deck.cards.length} palavras{usesBrowserRoutes() && ' · offline'}</span> : null}</div></Card>
     <div className="mx-auto mt-5 max-w-lg"><h2 className="text-xl font-black">{t('flowTitle')}</h2><div className="mt-3 grid gap-3">
       <RuleStep icon={<Eye size={20} />} number="1" text={t('flow.reveal')} />
       <RuleStep icon={<MessageCircle size={20} />} number="2" text={t('flow.talk')} />

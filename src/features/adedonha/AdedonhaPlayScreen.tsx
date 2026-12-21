@@ -1,3 +1,4 @@
+import { gameUrl } from '../../app/appMode'
 import QRCode from 'qrcode'
 import { Check, Copy, Home, QrCode, RotateCcw, Send, Shuffle } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -22,7 +23,7 @@ export function AdedonhaPlayScreen() {
   useAdedonhaInitialization()
   useEffect(() => { if (initialized && !session) navigate('/games/adedonha', { replace: true }) }, [initialized, navigate, session])
   const shareCode = useMemo(() => session ? encodeAdedonhaShare(session.categories, session.letter) : '', [session])
-  const shareUrl = useMemo(() => shareCode ? `${window.location.origin}/games/adedonha/setup?code=${encodeURIComponent(shareCode)}` : '', [shareCode])
+  const shareUrl = useMemo(() => shareCode ? gameUrl(`/games/adedonha/setup?code=${encodeURIComponent(shareCode)}`) : '', [shareCode])
   useEffect(() => {
     if (!shareOpen || !shareUrl) return
     QRCode.toDataURL(shareUrl, { margin: 1, width: 280 }).then(setQrDataUrl).catch(() => setQrDataUrl(''))
@@ -32,7 +33,7 @@ export function AdedonhaPlayScreen() {
   const roundTotal = getAdedonhaRoundTotal(session)
   const matchTotal = getAdedonhaMatchTotal(session)
 
-  return <div className="min-h-dvh pb-10"><Header backTo="/games/adedonha" title={t('name')} action={<Button size="icon" variant="secondary" onClick={() => setShareOpen(true)}><QrCode size={18} /></Button>} /><section className="px-5 py-6">
+  return <div className="min-h-dvh pb-10"><Header backTo="/games/adedonha" title={t('name')} action={<Button aria-label={t('play.showQr')} size="icon" variant="secondary" onClick={() => setShareOpen(true)}><QrCode size={18} /></Button>} /><section className="px-5 py-6">
     <Card className="border-yellow-300/40 bg-yellow-400/10 p-5 text-center"><p className="text-sm font-black uppercase tracking-[0.2em] text-yellow-200">{t('play.roundLetter')}</p><div className="mx-auto mt-3 flex size-28 items-center justify-center rounded-[2rem] bg-yellow-400 text-6xl font-black text-slate-950 shadow-2xl shadow-yellow-500/20">{session.letter}</div><p className="mt-3 text-sm text-slate-300">{session.phase === 'summary' ? t('play.roundPoints', { roundTotal, matchTotal }) : session.phase === 'finished' ? t('play.finalPoints', { matchTotal }) : t('play.answeredCount', { answered, total: session.categories.length })}</p>{session.phase !== 'summary' && session.phase !== 'finished' ? <div className="mt-5 grid grid-cols-2 gap-3"><Button variant="secondary" onClick={() => void drawLetter()}><Shuffle size={18} />{t('play.newLetter')}</Button><Button variant="secondary" onClick={() => void clearAnswers()}><RotateCcw size={18} />{t('play.clear')}</Button></div> : null}</Card>
     {session.phase === 'choosing-letter' ? <section className="mt-5"><Card className="p-5"><h2 className="text-xl font-black">{t('play.chooseLetter')}</h2><p className="mt-2 text-sm leading-6 text-slate-400">{t('play.chooseLetterDescription')}</p><div className="mt-4 grid grid-cols-6 gap-2">{adedonhaLetters.map((letter) => <button className={letter === session.letter ? 'min-h-11 rounded-2xl bg-yellow-400 font-black text-slate-950' : 'min-h-11 rounded-2xl border border-white/15 bg-white/5 font-black text-slate-200'} key={letter} onClick={() => void selectLetter(letter)} type="button">{letter}</button>)}</div><Button className="mt-5 w-full bg-yellow-400 text-slate-950 hover:bg-yellow-300" size="lg" onClick={() => void beginAnswers()}><Send size={18} />{t('play.startAnswers')}</Button></Card></section> : null}
     {session.phase === 'answering' ? <section className="mt-5 grid gap-3">{session.categories.map((category) => <label className="block rounded-2xl border border-white/10 bg-white/[0.07] p-4" key={category.id}><span className="text-xs font-black uppercase tracking-wider text-yellow-200">{category.title}</span><input className="mt-2 min-h-12 w-full bg-transparent text-lg font-bold outline-none placeholder:text-slate-600" placeholder={t('play.answerPlaceholder', { letter: session.letter })} value={session.answers[category.id] ?? ''} onChange={(event) => void setAnswer(category.id, event.target.value)} /></label>)}<Button className="mt-3 bg-yellow-400 text-slate-950 hover:bg-yellow-300" size="lg" onClick={() => void beginScoring()}><Check size={18} />{t('play.finishAndScore')}</Button></section> : null}

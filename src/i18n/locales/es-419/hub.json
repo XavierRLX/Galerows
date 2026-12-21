@@ -1,4 +1,20 @@
 {
+  "offlinePack": {
+    "idle": "10 juegos en este dispositivo",
+    "unsupported": "Preparación no disponible. Conéctate para jugar.",
+    "checking": "Verificando archivos…",
+    "saving": "Guardando juegos…",
+    "ready": "10 juegos listos para jugar sin conexión",
+    "missing": "Paquete incompleto. Conéctate para repararlo.",
+    "failed": "Preparación sin confirmar. Revisa tu conexión y vuelve a intentarlo.",
+    "quota": "Espacio insuficiente. Libera espacio e inténtalo de nuevo.",
+    "reopen": "Archivos verificados. Cierra todas las pestañas de Galerows y vuelve a abrir para usarlos.",
+    "waiting": "Actualización preparada. Termina la partida y cierra todas las pestañas de Galerows para actualizar.",
+    "updateFailed": "No se pudo actualizar. Vuelve a verificar.",
+    "prepare": "Preparar para jugar sin conexión",
+    "check": "Verificar y actualizar",
+    "retry": "Reintentar"
+  },
   "brand": "Galerows",
   "subtitle": "Juegos para Grupos",
   "description": "Reúne al grupo. Que gane el mejor.",

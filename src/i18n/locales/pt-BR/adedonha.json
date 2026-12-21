@@ -72,6 +72,7 @@
     "finishAndScore": "Finalizar e pontuar",
     "scoring": "Pontuação",
     "scoringDescription": "Marque 10 para resposta única, 5 se alguém repetiu a mesma resposta, ou 0 para vazia/inválida.",
+    "showQr": "Mostrar QR Code dos temas",
     "viewSummary": "Ver resumo",
     "roundSummary": "Resumo da rodada",
     "yourName": "Seu nome",

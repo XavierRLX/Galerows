@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { GameParticipant } from '../players/players.types'
 import type { ImpostorDaPalavraDeck } from './content/impostorDaPalavraContent.types'
-import { advanceClueTurn, advanceRolePass, beginAccusation, beginConversation, confirmAccusation, continueAfterRound, createImpostorDaPalavraSession, getParticipantBriefing, getWinners, isSessionCompatible, rankParticipants, recordFinalGuess, selectAccusedParticipant } from './impostorDaPalavra.session'
+import { advanceClueTurn, advanceRolePass, beginAccusation, beginConversation, confirmAccusation, continueAfterRound, createImpostorDaPalavraSession, getParticipantBriefing, getWinners, isSessionCompatible, rankParticipants, recordFinalGuess, resumeCycle, selectAccusedParticipant } from './impostorDaPalavra.session'
 import type { ImpostorDaPalavraConfig, ImpostorDaPalavraSession } from './impostorDaPalavra.types'
 
 const participants: GameParticipant[] = [
@@ -64,10 +64,10 @@ describe('Impostor da Palavra session', () => {
   it('moves only through the expected phases and ignores invalid transitions', () => {
     let session = createImpostorDaPalavraSession(participants, defaultConfig, deck, noShuffle)
     expect(beginConversation(session)).toBe(session)
-    for (let index = 0; index < participants.length; index += 1) session = advanceRolePass(session)
+    for (let index = 0; index < session.participants.length; index += 1) session = advanceRolePass(session)
     expect(session.phase).toBe('conversation-intro')
     session = beginConversation(session)
-    for (let index = 0; index < participants.length; index += 1) session = advanceClueTurn(session)
+    for (let index = 0; index < session.participants.length; index += 1) session = advanceClueTurn(session)
     expect(session.phase).toBe('discussion')
     session = beginAccusation(session)
     expect(session.phase).toBe('accusation')
@@ -137,9 +137,9 @@ describe('Impostor da Palavra session', () => {
 
 function reachAccusation(initial: ImpostorDaPalavraSession) {
   let session = initial
-  for (let index = 0; index < participants.length; index += 1) session = advanceRolePass(session)
+  for (let index = 0; index < session.participants.length; index += 1) session = advanceRolePass(session)
   session = beginConversation(session)
-  for (let index = 0; index < participants.length; index += 1) session = advanceClueTurn(session)
+  for (let index = 0; index < session.participants.length; index += 1) session = advanceClueTurn(session)
   return beginAccusation(session)
 }
 
@@ -151,3 +151,57 @@ function participantAfter(participantId: string) {
   const index = participants.findIndex((participant) => participant.id === participantId)
   return participants[(index + 1) % participants.length].id
 }
+
+describe('web cycle', () => {
+  const group = (size: number) => Array.from({ length: size }, (_, i) => ({
+    id: String(i), name: 'Player ' + i, isGuest: true,
+  }))
+
+  it.each(Array.from({ length: 10 }, (_, i) => i + 3))('draws each of %i players exactly once, only when needed', size => {
+    const people = group(size)
+    for (const random of [() => 0, () => 0.45, noShuffle]) {
+      let session = createImpostorDaPalavraSession(people, defaultConfig, deck, random, null, 'cycle')
+      const seen: string[] = []
+      for (let round = 1; round <= size; round++) {
+        expect(session.phase).toBe('role-pass')
+        expect(session.round).toBe(round)
+        seen.push(session.currentImpostorId)
+        expect(session.impostorQueue).toEqual(seen)
+        expect(new Set(seen).size).toBe(round)
+        expect(isSessionCompatible(session, deck)).toBe(true)
+        const summary = recordFinalGuess(confirmCorrectAccusation(reachAccusation(session)), false)
+        session = continueAfterRound(summary, deck, random)
+      }
+      expect(session.phase).toBe('finished')
+      expect(continueAfterRound(session, deck, random)).toBe(session)
+      expect(seen.sort()).toEqual(people.map(person => person.id).sort())
+    }
+  })
+
+  it.each([2, 13])('rejects unsupported group size %i', size => {
+    expect(() => createImpostorDaPalavraSession(group(size), defaultConfig, deck, noShuffle, null, 'cycle')).toThrow(/3 e 12/)
+  })
+
+  it('rejects duplicate, inconsistent, premature or foreign draws on resume', () => {
+    const session = createImpostorDaPalavraSession(group(3), defaultConfig, deck, () => 0, null, 'cycle')
+    for (const patch of [
+      { round: 2, impostorQueue: ['0', '0'] }, { impostorQueue: ['0', '1'] },
+      { currentImpostorId: '1' }, { cycleFromRound: 0 }, { cycleFromRound: 3 },
+      { round: 2, impostorQueue: ['unknown', '0'] },
+    ]) expect(isSessionCompatible({ ...session, ...patch }, deck)).toBe(false)
+  })
+
+  it('preserves legacy repeats and scores but only draws unused roles from then on', () => {
+    const old = createImpostorDaPalavraSession(participants, defaultConfig, deck, noShuffle)
+    const second = continueAfterRound(recordFinalGuess(confirmCorrectAccusation(reachAccusation(old)), false), deck, noShuffle)
+    const migrated = resumeCycle(second)
+    expect(migrated.impostorQueue).toEqual(second.impostorQueue.slice(0, 2))
+    expect(migrated.scores).toEqual(second.scores)
+    expect(migrated.currentImpostorId).toBe(second.currentImpostorId)
+    expect(isSessionCompatible(migrated, deck)).toBe(true)
+    const third = continueAfterRound(recordFinalGuess(confirmCorrectAccusation(reachAccusation(migrated)), false), deck, noShuffle)
+    expect(third.currentImpostorId).not.toBe(second.currentImpostorId)
+    expect(isSessionCompatible(third, deck)).toBe(true)
+    expect(resumeCycle(third)).toBe(third)
+  })
+})

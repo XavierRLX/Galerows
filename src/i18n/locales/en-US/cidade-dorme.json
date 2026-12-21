@@ -50,6 +50,7 @@
   },
   "home": {
     "eyebrow": "Social deduction",
+    "webSummary": "The moderator assigns secret roles and guides the game in person.",
     "summary": "An offline assistant for the moderator to draw secret roles and run an in-person match.",
     "objectiveTitle": "Objective",
     "objective": "The town tries to find the killers. The killers win when they control the vote. Special roles help, confuse, and create bluffs.",

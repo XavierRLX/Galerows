@@ -1,3 +1,4 @@
+import { gameUrl } from '../../app/appMode'
 import QRCode from 'qrcode'
 import { Camera, Copy, Plus, QrCode, RotateCcw, Share2, Shuffle, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -35,7 +36,7 @@ export function AdedonhaSetupScreen() {
   const [suggestionRefresh, setSuggestionRefresh] = useState(0)
   const cleanCategories = normalizeAdedonhaCategories(categories)
   const setupShareCode = useMemo(() => encodeAdedonhaShare(cleanCategories.map((title) => ({ id: title, title })), shareLetter), [cleanCategories, shareLetter])
-  const setupShareUrl = useMemo(() => `${window.location.origin}/games/adedonha/setup?code=${encodeURIComponent(setupShareCode)}`, [setupShareCode])
+  const setupShareUrl = useMemo(() => gameUrl(`/games/adedonha/setup?code=${encodeURIComponent(setupShareCode)}`), [setupShareCode])
   const suggestions = useMemo(() => {
     void suggestionRefresh
     return shuffle(funCategories).slice(0, 8)
@@ -105,7 +106,8 @@ function extractAdedonhaCode(value: string) {
   const trimmed = value.trim()
   try {
     const url = new URL(trimmed)
-    return url.searchParams.get('code') ?? trimmed
+    const query = url.hash.split('?')[1]
+    return new URLSearchParams(query).get('code') ?? url.searchParams.get('code') ?? trimmed
   } catch {
     return trimmed
   }

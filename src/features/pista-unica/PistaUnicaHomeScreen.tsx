@@ -1,3 +1,4 @@
+import { usesBrowserRoutes } from '../../app/appMode'
 import { BookOpen, Lightbulb, RotateCcw, Trophy, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -24,7 +25,7 @@ export function PistaUnicaHomeScreen() {
   return <div className="game-entry-page game-entry-page--clue"><Header action={<FavoriteGameButton gameId="pista-unica" />} backTo="/" title={t('name')} /><section className="game-entry-content">
     <GameEntryHero title={t('name')} eyebrow={t('eyebrow')} summary={t('summary')} players={'3–12'} icon={<Lightbulb size={36} />} />
     <GameModeEntry gameId="pista-unica" localReady={initialized} continuingLocal={Boolean(session)} onLocal={() => navigate(session ? destination : '/games/pista-unica/setup')} />
-    <Card className="mx-auto mt-8 max-w-lg border-emerald-500/25 bg-emerald-950/30 p-5"><h2 className="text-lg font-black">{t('objectiveTitle')}</h2><p className="mt-2 text-sm leading-6 text-slate-300">{t('objective')}</p><div className="mt-4 flex flex-wrap gap-4 text-sm font-bold text-emerald-300"><span className="inline-flex items-center gap-2"><Users size={18} />3–12</span><span>{t('offline')}</span></div></Card>
+    <Card className="mx-auto mt-8 max-w-lg border-emerald-500/25 bg-emerald-950/30 p-5"><h2 className="text-lg font-black">{t('objectiveTitle')}</h2><p className="mt-2 text-sm leading-6 text-slate-300">{t('objective')}</p><div className="mt-4 flex flex-wrap gap-4 text-sm font-bold text-emerald-300"><span className="inline-flex items-center gap-2"><Users size={18} />3–12</span>{usesBrowserRoutes() && <span>{t('offline')}</span>}</div></Card>
     <div className="mx-auto mt-5 max-w-lg"><h2 className="text-xl font-black">{t('flowTitle')}</h2><div className="mt-3 grid gap-3"><Step icon={<Lightbulb size={20} />} number="1" text={t('flow.secret')} /><Step icon={<Users size={20} />} number="2" text={t('flow.clues')} /><Step icon={<Trophy size={20} />} number="3" text={t('flow.score')} /></div></div>
     <Card className="mx-auto mt-5 max-w-lg border-emerald-300/15 bg-emerald-400/10 p-5 text-sm leading-6 text-emerald-50"><strong>{t('tipTitle')}</strong> {t('tip')}</Card>
     <div className="mx-auto mt-6 grid max-w-lg gap-3">{session ? <Button size="lg" variant="danger" onClick={() => void discard()}><RotateCcw size={19} />{t('discard')}</Button> : null}<Button size="lg" variant="secondary" onClick={() => setRulesOpen(true)}><BookOpen size={19} />{t('rulesTitle')}</Button></div>

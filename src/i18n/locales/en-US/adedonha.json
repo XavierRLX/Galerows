@@ -72,6 +72,7 @@
     "finishAndScore": "Finish and score",
     "scoring": "Scoring",
     "scoringDescription": "Mark 10 for a unique answer, 5 if someone repeated the same answer, or 0 for blank/invalid.",
+    "showQr": "Show QR code for topics",
     "viewSummary": "View summary",
     "roundSummary": "Round summary",
     "yourName": "Your name",
