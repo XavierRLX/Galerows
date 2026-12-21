@@ -31,8 +31,17 @@ async function run(pkg, profile, offline) {
     '--disable-background-networking', '--remote-debugging-pipe', '--user-data-dir=' + profile],
   { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] })
   await once(chrome, 'spawn')
-  const done = once(chrome, 'exit')
+  const done = new Promise(resolve => chrome.once('exit', resolve))
   const pending = new Map()
+  let stopped = false
+  function disconnect() {
+    stopped = true
+    for (const settle of pending.values()) settle({ error: true })
+  }
+  chrome.once('exit', disconnect)
+  chrome.once('error', disconnect)
+  chrome.stdio[3].on('error', disconnect)
+  chrome.stdio[4].on('error', disconnect)
   let id = 0, buffer = '', sessionId, responses = 0, errors = 0
   chrome.stdio[4].setEncoding('utf8').on('data', chunk => {
     const lines = (buffer + chunk).split('\0')
@@ -53,8 +62,12 @@ async function run(pkg, profile, offline) {
   })
   function send(method, params = {}) {
     return new Promise((resolve, reject) => {
+      if (stopped) return reject(new Error('Chrome disconnected'))
       const key = ++id
-      const timeout = setTimeout(() => reject(new Error('CDP timeout')), 20000)
+      const timeout = setTimeout(() => {
+        pending.delete(key)
+        reject(new Error('CDP timeout'))
+      }, 20000)
       pending.set(key, msg => {
         clearTimeout(timeout)
         pending.delete(key)
@@ -123,7 +136,14 @@ async function run(pkg, profile, offline) {
     assert(responses && !errors, 'network, console or worker failure')
   } finally {
     sessionId = undefined
-    if (chrome.exitCode === null && !chrome.signalCode) await send('Browser.close')
-    await done
+    try {
+      if (!stopped) await send('Browser.close')
+    } finally {
+      if (chrome.exitCode === null && !chrome.signalCode) {
+        const timer = setTimeout(() => chrome.kill('SIGKILL'), 5000)
+        await done
+        clearTimeout(timer)
+      }
+    }
   }
 }

@@ -1,6 +1,7 @@
 import { gameBase, usesBrowserRoutes } from './appMode'
 import { BrowserRouter, HashRouter } from 'react-router-dom'
-import { lazy, Suspense, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { lanNativeMvpAvailable } from '../features/multiplayer/lan/lanPlatform'
 import { FakeAdProvider } from '../features/ads/FakeAdProvider'
 import { canDisplayAds } from '../features/ads/ads.visibility'
@@ -23,6 +24,11 @@ const ExperimentalRoomSessionProvider = import.meta.env.VITE_GAMES_FIRST_LAN_ENT
 
 export function App() {
   useNativeAppSetup()
+  const { i18n } = useTranslation()
+  useLayoutEffect(() => {
+    document.documentElement.lang = i18n.language
+    return () => { document.documentElement.lang = 'pt-BR' }
+  }, [i18n.language])
   const initializePremium = usePremiumStore((state) => state.initializePremium)
   useEffect(() => {
     if (!canDisplayAds()) return

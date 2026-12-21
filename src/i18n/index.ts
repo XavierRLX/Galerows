@@ -51,7 +51,6 @@ export async function initializeI18n() {
   const savedLocale = await LocalPreferences.getJson<SupportedLocale>(STORAGE_KEYS.locale)
   const locale = isSupportedLocale(savedLocale) ? savedLocale : 'pt-BR'
   await i18n.use(initReactI18next).init({ resources, lng: locale, fallbackLng: 'pt-BR', defaultNS: 'common', interpolation: { escapeValue: false } })
-  document.documentElement.lang = locale
   return i18n
 }
 export default i18n

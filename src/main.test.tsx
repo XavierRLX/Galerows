@@ -24,6 +24,17 @@ it('switches between the lazy landing and the real hash router on history change
     expect(await screen.findByRole('heading', { name: 'Mímica', level: 1 })).toBeInTheDocument()
     visit('#/jogar/__lan-diagnostic')
     await waitFor(() => expect(window.location.hash).toBe('#/jogar'))
+    const { default: i18n } = await import('./i18n')
+    for (const locale of ['en-US', 'es-419', 'pt-BR']) {
+      await act(async () => { await i18n.changeLanguage(locale) })
+      visit('#/jogar/players')
+      expect(await screen.findByText(i18n.t('guide.webGroupDescription'))).toBeInTheDocument()
+      await waitFor(() => expect(document.documentElement.lang).toBe(locale))
+      visit('')
+      await waitFor(() => expect(document.documentElement.lang).toBe('pt-BR'))
+      visit('#/jogar')
+      await waitFor(() => expect(document.documentElement.lang).toBe(locale))
+    }
     visit('')
     expect(await screen.findByRole('link', { name: 'Os jogos' })).toBeInTheDocument()
   } finally {

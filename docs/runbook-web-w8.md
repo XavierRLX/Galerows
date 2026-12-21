@@ -1,10 +1,14 @@
 # W8 • Publicação do Galerows Web
 
-## Decisão de 20/12/2026
+## Fase 3 em 21/12/2026 — merge e publicação suspensos
+
+**NO-GO.** A aprovação anterior não cobre a RC2. Exigir correção e revisão do risco de regravação após exclusão entre abas, homologação independente de A e nova autorização explícita. O PR #3 continua aberto. Não executar os passos externos nesta fase.
+
+### Histórico de 20/12/2026
 
 O Executor A aprovou W7 `03f03720a4cd9d12ca6727bfd8eb8bcd7f0daaa1` (122/122, 40/40 offline e 16/16 rollback) e W8 (16/16 fixtures, 2/2 smokes, 436 arquivos, 20 aberturas offline e 3/3 controles negativos). W5-01 resolvido. Mantemos dez jogos locais e salas web desativadas.
 
-O PO autorizou a integração e o lançamento em etapas. A fase 2 permite merge condicionado às verificações e CI sem publicação. **Aguardar ordem de corte separada** para deploy, domínio, DNS e HTTPS. O orquestrador confirmou GitHub Actions como fonte de Pages, domínio personalizado vazio e landing ativa. O desafio de titularidade foi criado no perfil. A inserção do TXT aguarda a transição do Registro.br.
+O PO autorizou a integração e o lançamento em etapas. O orquestrador suspendeu merge e publicação na fase 3. O orquestrador confirmou GitHub Actions como fonte de Pages, domínio personalizado vazio e landing ativa. O desafio de titularidade foi criado no perfil. A inserção do TXT aguarda a transição do Registro.br.
 
 O PO adiou os testes em telefones. Eles não bloqueiam a preparação automatizada nem são pré-condição obrigatória do PO para a publicação. O aceite de release deve registrar esse risco. O smoke usa Chrome desktop com rede bloqueada pelo navegador. Não comprova instalação no sistema, modo avião físico, persistência no WebKit, retenção sob pressão de espaço ou comportamento ao trocar de aplicativo.
 
@@ -13,21 +17,34 @@ O PO adiou os testes em telefones. Eles não bloqueiam a preparação automatiza
 Executar na raiz do worktree web com Node 22 atualizado e Chrome ou Chromium instalado. Aponte `CHROME_BIN` ao executável caso esteja fora do caminho padrão. O smoke usa um perfil novo em `w8.local/`, encerra e reabre o processo e remove somente o perfil criado pela própria execução. Não requer login, dependências npm novas ou Safari.
 
 ```sh
-cd /Users/renanxavier/Documents/GitHub/galerows/.worktrees/web-pwa-20261219
+# Entre no worktree web existente antes de executar.
+test "$(git branch --show-current)" = feat/web-pwa-20261219 || exit 1
 git status --short --branch
 git log -1 --oneline
-export ROOT_SHA=a7e7bbe956d371297300dfb9e45eb145e1cf3e22d4c2b792d761c68b92f23974
-export PAGES_SHA=ad95992075ca5102c031070d136f33269badd0c7f24136f59ec4c817ee28d4a0
+export ROOT_SHA=5ca1d91a585dc0879f451fe0500557d96d88ca190c4c37ca09e4c4dfdf135c19
+export PAGES_SHA=f4c2aeab6751cea3c7b667c5b85f90d74562a15a0a768d357e8dfdccca08bf2e
 node --test scripts/smoke-web.check.mjs
-node scripts/smoke-web.mjs http://127.0.0.1:4688/ "$ROOT_SHA"
-node scripts/smoke-web.mjs http://127.0.0.1:4687/Galerows/ "$PAGES_SHA"
+```
+
+Os hashes acima são da RC2 para ensaio. Recuperar os dois diretórios congelados da seção RC2 do cronograma, ausentes em um checkout novo. Verificar os hashes antes do uso. Se os previews ainda não estiverem ativos, iniciar cada comando em um terminal separado no worktree com as dependências instaladas. Não substituir servidores existentes.
+
+```sh
+node_modules/.bin/vite preview --host 127.0.0.1 --strictPort --port 4788 --base=/ --outDir w8.local/rc2/root-final
+node_modules/.bin/vite preview --host 127.0.0.1 --strictPort --port 4787 --base=/Galerows/ --outDir w8.local/rc2/pages-final
+```
+
+No terminal com as variáveis exportadas acima, executar após confirmar os dois endereços.
+
+```sh
+node scripts/smoke-web.mjs http://127.0.0.1:4788/ "$ROOT_SHA"
+node scripts/smoke-web.mjs http://127.0.0.1:4787/Galerows/ "$PAGES_SHA"
 ```
 
 Para conferir os diretórios congelados sem escrever neles, comparar o resultado abaixo com os valores aprovados.
 
 ```sh
 for v in root pages; do
-  (cd "w7.local/$v-final" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256)
+  (cd "w8.local/rc2/$v-final" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256)
 done
 ```
 
@@ -45,8 +62,8 @@ Não houve diferença direta entre main e W7 em android, ios, capacitor.config.t
 
 ## 3. Integração e validação remota — somente após autorização
 
-1. Obter o aceite W7 de A, a decisão do orquestrador e autorização do responsável para push, PR, integração e CI. Revalidar no GitHub o proprietário, a proteção de main, a fonte de Pages e todos os gatilhos de publicação. Se não for possível confirmar a preservação da landing, parar antes de integrar.
-2. Identificar e preservar a **distribuição efetivamente publicada** da landing anterior, seu commit, configuração e hashes. Se o artefato tiver expirado, reconstruir e homologar separadamente antes do corte. Guardar também os conjuntos completos W5 e W7 de ambas as bases fora da máquina de ensaio, com acesso aprovado. Não depender de um endereço Pages que poderá redirecionar.
+1. Obter o aceite de A para o SHA candidato, a decisão do orquestrador e autorização do responsável para push, PR, integração e CI. Revalidar no GitHub o proprietário, a proteção de main, a fonte de Pages e todos os gatilhos de publicação. Se não for possível confirmar a preservação da landing, parar antes de integrar.
+2. Identificar e preservar a **distribuição efetivamente publicada** da landing anterior, seu commit, configuração e hashes. Se o artefato tiver expirado, reconstruir e homologar separadamente antes do corte. Guardar também os conjuntos completos W5, W7 e RC2 de ambas as bases fora da máquina de ensaio, com acesso aprovado. Não depender de um endereço Pages que poderá redirecionar.
 3. Com a autorização acima, usar estes comandos no worktree web. Se o SHA remoto mudar, parar, atualizar a comparação e repetir a revisão. Não forçar envio nem buscar conteúdo das outras árvores.
 
 ```sh
@@ -58,7 +75,7 @@ git diff 3b35914..HEAD -- .github/workflows/deploy-pages.yml
 git push origin HEAD:refs/heads/feat/web-pwa-20261219
 ```
 
-4. No GitHub, abrir PR dessa branch para main. Revisar a alteração integral com o controle de publicação. Conferir proteções e checks e integrar pela interface apenas mediante aceite de merge. Se a política do repositório exigir outra sequência, suspender a integração até confirmação. Conferir que o workflow em main é o de W7 e que o push validou sem upload ou deploy.
+4. No GitHub, revisar o PR #3 dessa branch para main. Revisar a alteração integral com o controle de publicação. Conferir proteções e checks e integrar pela interface apenas mediante aceite de merge. Se a política do repositório exigir outra sequência, suspender a integração até confirmação. Conferir que o workflow em main contém a guarda de SHA-256 da W8 e que o push validou sem upload ou deploy.
 5. Em **Actions → Validate or deploy GitHub Pages → Run workflow**, selecionar `main`, destino `root` e deixar `publish_url` e `expected_sha256` vazios. Repetir para `pages`. Conferir `npm ci`, suíte, build e hash agregado. O [disparo manual](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) depende da versão do workflow disponível na branch padrão. Não autorizar publicação de SHA diferente sem investigar, obter o artefato correspondente e repetir QA. O workflow recompila no disparo de publicação. Conferir que main não avançou, revisar o digest novamente e usar aprovação do ambiente, se configurada. A confirmação de URL no workflow não substitui a autorização humana.
 
 ## 4. Domínio e continuidade — autorização separada para Pages, DNS e TLS
@@ -113,7 +130,16 @@ Não anunciar antes do smoke completo. Repetir após um TTL e em 24 e 48 horas. 
 **NO-GO ou interrupção imediata** diante de autorização ausente, base trocada, hash divergente, perda de sessão, worker errado, sala LAN exposta, falha de certificado, recurso faltante ou smoke reprovado. Preservar a versão corrente se o erro ocorrer antes do deploy.
 
 - Se apenas a landing anterior esteve em uso, restaurar distribuição, base e configurações arquivadas. Se for necessário desfazer o domínio, coordenar retorno da origem e do DNS com o titular e evitar apontamento órfão. Não remover a vinculação enquanto o DNS continuar apontando para Pages sem proteção.
-- Se a PWA já atingiu clientes, restaurar W5 `4768ca0` íntegra na mesma origem, mesmo escopo e base, incluindo inventário, worker e módulos. **Não restaurar o workflow W5 nem fazer downgrade para W4.** W4 rejeita partidas parciais W5. Para uma reversão por código, preparar PR de recuperação que preserve o workflow protegido e reverta só o delta de produto da W7. Validar novamente e publicar pelo fluxo manual autorizado. A W5 raiz restaura temporariamente o canonical antigo da política.
+- Se a PWA já atingiu clientes, restaurar W5 `4768ca0` íntegra na mesma origem, mesmo escopo e base, incluindo inventário, worker e módulos. **Não restaurar o workflow W5 nem fazer downgrade para W4.** W4 rejeita partidas parciais W5. Para uma reversão por código, preparar PR de recuperação preservando o workflow protegido, os scripts de guarda e o smoke. Restaurar o produto **e seus testes** a partir de W5, conforme o procedimento abaixo. A W5 raiz restaura temporariamente o canonical antigo da política.
+
+### Ensaio e PR de recuperação
+
+1. Comparar `git diff --name-status 4768ca0..HEAD -- src public vite.config.ts scripts/offline-worker.mjs scripts/offline-worker.test.mjs` e conferir a lista com o responsável. Usar cópia isolada para o ensaio. Nunca executar restauração sobre o candidato congelado.
+2. Para W7 → W5, restaurar de `4768ca0` os arquivos `vite.config.ts`, `public/privacy.html`, `src/features/privacy/privacy.config.ts` e **`src/app/manifest.test.ts`**. O teste de manifesto W7 exige canonical e metadados que W5 não emite. Restaurar também o conjunto de testes de privacidade da W5. O arquivo `src/features/privacy/privacy.config.test.ts` surgiu na W7 e deve sair do PR de recuperação ou ser adaptado à precedência da configuração W5. Não desativar a suíte nem ignorar as falhas.
+3. Para RC2 → W5 incluir ainda `scripts/offline-worker.mjs`, `scripts/offline-worker.test.mjs`, `src/app/App.tsx`, `src/i18n/index.ts`, `src/features/players/PlayersScreen.tsx` e `src/main.test.tsx` da W5. Se a base avançou, revisar o delta completo. W5 e W7 anteriores à RC2 têm a limitação de preparo em URLs com query. Avaliar esse risco e a privacidade entre abas antes de qualquer reversão.
+4. Rodar `node --test scripts/pages-guard.check.mjs`, `npm test -- --maxWorkers=4`, `npm run typecheck`, `npm run lint` e ambos os builds em diretórios novos. Validar também os dois destinos na CI sem publicar. Comparar com os hashes **W5** do cronograma, nunca com os da RC2. Se divergirem, interromper e investigar inclusive os limites da varredura de CSS. Repetir o ensaio de sessão parcial, sessão encerrada, cache e preferências em cada base antes da decisão de recuperação.
+5. Somente após revisão e autorização de recuperação, informar a URL exata e o SHA-256 homologado do artefato de recuperação da mesma base. Uma URL sem digest é rejeitada.
+
 - Antes da recuperação, conferir os hashes W5 na [tabela W5](cronograma-web.md). Concluir partidas abertas, fechar as abas e reabrir. Conferir cache ativo, sessão parcial, resultado, preferências e início offline. Não apagar dados nem forçar recarga de partidas. O smoke W7 rejeita deliberadamente a metadata antiga da W5. Para W5, usar o ensaio compatível descrito no cronograma e conferir localmente os artefatos completos. Se necessário, restaurar W7 validada antes de iniciar outra partida.
 
 ## 7. Checklist físico posterior definido pelo PO

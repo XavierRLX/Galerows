@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { expect, it, vi } from 'vitest'
-import { audioRange, cleanOld, packageFor, prepare, resource, verify } from './offline-worker.mjs'
+import { audioRange, cleanOld, packageFor, prepare, resource, startWorker, verify } from './offline-worker.mjs'
 
 const scope = 'https://example.org/Galerows/'
 const files = ['index.html', 'site.webmanifest', 'assets/lazy.js', 'assets/style.css', 'assets/song.mp3']
@@ -108,4 +108,47 @@ it('serves audio ranges and rejects impossible bounds', async () => {
   expect(await response.text()).toBe('bc')
   expect(await (await audioRange(new Response('abcd'), 'bytes=-2')).text()).toBe('cd')
   expect((await audioRange(new Response('abcd'), 'bytes=5-')).status).toBe(416)
+})
+
+it.each(['/', '/Galerows/'])('accepts queries only for window messages on %s', async base => {
+  const root = 'https://example.org' + base
+  const db = storage()
+  const listeners = {}
+  const client = { type: 'window', url: root + '?utm_source=share#/jogar', postMessage: vi.fn() }
+  const other = { ...client, url: root + 'other/?utm_source=share', postMessage: vi.fn() }
+  const build = { ...inventory, base }
+  const release = packageFor(root, build)
+  startWorker({
+    registration: { scope: root }, caches: db,
+    clients: { matchAll: async () => [client, other] },
+    addEventListener: (type, handler) => { listeners[type] = handler },
+  }, build)
+  async function message(source, action, state) {
+    const port = { postMessage: vi.fn() }
+    const waitUntil = vi.fn()
+    listeners.message({ source, data: { type: 'galerows:offline', action }, ports: [port], waitUntil })
+    if (!state) return expect(waitUntil).not.toHaveBeenCalled()
+    expect(waitUntil).toHaveBeenCalledOnce()
+    await waitUntil.mock.calls[0][0]
+    expect(port.postMessage).toHaveBeenCalledWith({ state, version: build.version })
+  }
+  for (const url of [other.url, root + 'privacy.html?q', root + 'assets/lazy.js?q',
+    root.replace('example.org', 'example.org.invalid'), root.replace('https://', 'https://user@')]) {
+    await message({ ...client, url }, 'repair')
+  }
+  await message({ ...client, type: 'worker', url: root }, 'check')
+  await message(client, 'unknown')
+  await message(client, 'check', 'missing')
+  const fetchFile = vi.fn(url => load(url, release.entries.get(url)))
+  vi.stubGlobal('fetch', fetchFile)
+  try {
+    await message(client, 'repair', 'ready')
+    await message({ ...client, url: release.index + '?utm_source=share#/jogar' }, 'check', 'ready')
+    expect(client.postMessage).toHaveBeenCalled()
+    expect(other.postMessage).not.toHaveBeenCalled()
+    expect(fetchFile.mock.calls.map(([url]) => url).sort()).toEqual([...release.entries.keys()].sort())
+    for (const url of [client.url, release.index + '?utm_source=share', root + 'assets/lazy.js?q']) {
+      expect(resource(release, { url, method: 'GET', mode: 'navigate', headers: new Headers() })).toBeUndefined()
+    }
+  } finally { vi.unstubAllGlobals() }
 })

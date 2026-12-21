@@ -139,7 +139,10 @@ export function startWorker(sw, inventory) {
   const total = pkg.entries.size
   const windows = () => sw.clients.matchAll({ type: 'window', includeUncontrolled: true })
   const appWindow = client => {
+    if (client.type !== 'window') return false
     const url = new URL(client.url)
+    // Only identify the document here. Fetch and cache keys still reject queries.
+    url.search = ''
     url.hash = ''
     return url.href === pkg.scope || url.href === pkg.index
   }

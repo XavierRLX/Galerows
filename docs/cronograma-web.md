@@ -4,7 +4,7 @@ Meta de lançamento em 28/12, com 29/12 reservado para correções. Escopo técn
 
 ## Retomada no próximo chat
 
-**Situação em 20/12/2026 — W5 desktop aprovada por A, W5-01 resolvida. W7 em homologação independente. [W8 preparada localmente](runbook-web-w8.md), sem autorização de publicação.** O PO adiou os testes físicos, mantidos como risco residual com checklist posterior. W6 permanece bloqueada, salas web desativadas. Nenhuma integração, alteração de DNS, Pages ou publicação nesta rodada.
+**Situação em 21/12/2026 — W5 e W7 desktop aprovadas por A. W8 inicial aprovada localmente. [RC2 em revisão](runbook-web-w8.md), merge e publicação suspensos. Bloqueio de privacidade entre abas.** O PO adiou os testes físicos, mantidos como risco residual com checklist posterior. W6 permanece bloqueada, salas web desativadas. Nenhuma integração, alteração de DNS, Pages ou publicação nesta rodada.
 
 Usar apenas a branch existente `feat/web-pwa-20261219` para todas as etapas. Não criar outra branch ou área de trabalho. Entrar diretamente na pasta abaixo, mesmo se o chat abrir na raiz original. Preservar as alterações locais da raiz e o trabalho iOS. A cópia de referência do plano fica nesta pasta web.
 
@@ -372,9 +372,33 @@ As oito trocas conservaram o controlador antigo e dois caches enquanto a outra v
 
 ## W8 • Preparação automatizada local em 20/12/2026
 
-O orquestrador comunicou o aceite W5 desktop por A, incluindo a solução W5-01, com 74 fluxos e 80 aberturas. O PO adiou a homologação em telefones. Essa decisão permite avançar com a validação automatizada sem declarar instalação ou modo avião físicos. A W7 permanece em QA por A. A versão analisada é `03f0372`, sem novo build. O [runbook W8](runbook-web-w8.md) registra condições de corte, autorizações, domínio, comandos de validação, monitoramento, rollback compatível e checklist físico posterior. A decisão atual prevalece sobre o calendário físico das etapas anteriores.
+O orquestrador comunicou o aceite W5 desktop por A, incluindo a solução W5-01, com 74 fluxos e 80 aberturas. O PO adiou a homologação em telefones. Essa decisão permite avançar com a validação automatizada sem declarar instalação ou modo avião físicos. Naquele momento a W7 ainda estava em QA por A. A versão analisada é `03f0372`, sem novo build. O [runbook W8](runbook-web-w8.md) registra condições de corte, autorizações, domínio, comandos de validação, monitoramento, rollback compatível e checklist físico posterior. A decisão atual prevalece sobre o calendário físico das etapas anteriores.
 
 - `scripts/smoke-web.mjs` verifica a distribuição por GET com SHA-256 aprovado. `scripts/smoke-browser.mjs` usa um perfil temporário exclusivo do Chrome. `node --test scripts/smoke-web.check.mjs` passou 16/16 casos locais de sucesso e falha, incluindo rejeição de redirecionamento incorreto, 404, corrupção de mesmo tamanho, MIME incorreto e identidade divergente. Sessões de teste sem contas ou dados reais.
 - Nos previews W7 em 4687 e 4688, 218 arquivos conferidos por base, 13 caminhos restritos por base retornaram ao catálogo, 91 respostas online e 116 pelo worker após reinício offline por base. Zero falhas HTTP ou de console. Vinte aberturas dos dez jogos em dois perfis. Hashes agregados W7 iguais aos registrados na rodada 6 antes e depois da leitura. O teste local não comprova DNS, HTTPS ou redirecionamentos públicos.
 - Em consulta somente leitura, main remota e local em `3b35914`, sete commits até W7. Workflow remoto ainda com publicação automática. Landing antiga em Pages respondeu 200. API pública de Pages retornou 404, sem acesso administrativo confirmado. Resolvedor local sem A ou AAAA para o domínio raiz. Evidências ignoradas em `w8.local/evidence/` — `git.log`, `dns.log`, `pages.log`, `fixtures.log`, `lint.log`, `{root,pages}-smoke.log` e `*-{before,after}.sha256`.
 - **NO-GO público.** Aguardar homologação de A, autorização explícita e verificação dos controles externos. Nenhum push, merge, CI remoto, mudança de infraestrutura ou publicação. O endereço de projeto continua servindo a landing anterior.
+
+## W8 • RC2 em 21/12/2026
+
+A aprovou W7 (122/122, 40/40 offline, 16/16 rollback) e W8 inicial (16/16 fixtures, 2/2 smokes, 436 arquivos, 20 aberturas offline, 3/3 negativos). O PO adiou os testes físicos. O [PR #3](https://github.com/XavierRLX/Galerows/pull/3) recebeu a guarda de SHA-256 em `167af58`. Após a revisão, **merge e publicação suspensos**. A RC2 requer novo parecer independente de A, tratamento do bloqueio de privacidade e GO explícito.
+
+| Base | Diretório congelado | Preview | SHA-256 |
+| --- | --- | --- | --- |
+| Raiz | `w8.local/rc2/root-final` | [4788](http://127.0.0.1:4788/) | `5ca1d91a585dc0879f451fe0500557d96d88ca190c4c37ca09e4c4dfdf135c19` |
+| Projeto | `w8.local/rc2/pages-final` | [4787](http://127.0.0.1:4787/Galerows/) | `f4c2aeab6751cea3c7b667c5b85f90d74562a15a0a768d357e8dfdccca08bf2e` |
+
+Evidências locais em `w8.local/rc2/evidence/`. Node 22.24.0, npm 10.9.9, Chrome 159 em perfis isolados.
+
+- `worker-red.log` registrou duas falhas de mensagens descartadas antes da correção. O worker reconhece apenas janelas na entrada exata da base ou em index.html, ignorando query e fragmento só na identificação do documento. Requisições com query continuam fora do cache. Em `*-query.log`, entrada por `?utm_source=share`, clique no CTA, preparo, remoção simulada da política no cache, detecção, reparo e reabertura offline pela entrada limpa funcionaram nas duas bases. Não há garantia de navegar diretamente offline para URL com query.
+- `rollback-red.log` registrou quatro falhas ao restaurar apenas o produto W5 (dois testes de manifesto e dois de privacidade). Com o conjunto de testes correspondente da W5, `rollback-green.log` registrou 1.091/1.091. A primeira cópia isolada incluiu classes extras de CSS na varredura de dependências. A repetição sem o link de dependências local e com regras de exclusão explícitas reproduziu os dois hashes W5 (`recheck-*.sha256`). Preservar o workflow W8 conforme o runbook.
+- `npm test -- --maxWorkers=4` passou 1.097/1.097 em 174 arquivos. `npm run typecheck`, `npm run lint` e `node --test scripts/pages-guard.check.mjs scripts/smoke-web.check.mjs` passaram (14 guardas e 16 fixtures). Builds com `npm run build -- --base=/ --outDir w8.local/rc2/root-final` e equivalente para `/Galerows/` em `pages-final`, 26/26 testes de conteúdo por base. Não executar sobre os candidatos existentes.
+- `*-smoke.log` e `isolation.log` confirmaram 218 arquivos por base, 13 rotas restritas por base, dez jogos a frio por base, 91 respostas online e 116 offline por base sem erro. Nenhum marcador W2. CDP rejeita operações pendentes na desconexão e limpa o perfil no teste de saída antecipada. O ensaio local não comprova instalação física, DNS, HTTPS ou CI remota.
+- `*-rollback.log` registrou W5 → W7 → RC2 → W7 → RC2 → W5 em cada base, com partida parcial e encerrada, dez transições por base. Controlador antigo durante a partida, dois caches enquanto aguarda, um cache após reabertura sem servidor e com rede bloqueada por CDP. Sessões, placares e quatro preferências preservados. W7 original permanece congelada.
+- Idioma da landing restaurado ao sair do catálogo. Descrição de armazenamento da Minha Galera usa a tradução existente. Teste de navegação cobre inglês, espanhol e português. Runbook atualizado com caminhos portáveis, previews e recuperação.
+
+### Pendências da revisão
+
+- **Bloqueio de privacidade** reproduzido em `privacy-probe.log` na raiz. Em um perfil descartável, abrir Impostor, iniciar partida com três nomes fictícios e apagar dados dos jogos pela tela de privacidade em outra aba. A sessão some do armazenamento e reaparece ao revelar e passar na primeira aba. A correção exige invalidar gravações obsoletas, inclusive durante concorrência e retomada, com regressão dos dez jogos e preservação nativa. Fora dos ajustes adicionais de baixo risco desta rodada. Não liberar antes de resolver e homologar.
+- Continuidade de módulos antigos para abas sem pacote preparado permanece sem comprovação em Pages. O teste de atualização cobre clientes preparados. Antes do corte, validar uma estratégia para clientes online antigos. Não copiar scripts da produção para dentro do pacote homologado nem modificar seu hash durante o deploy.
+- W2 continua isolada. Serializar o primeiro pulso com a verificação de abertura e revisar o encerramento do CDP experimental em rodada própria antes de qualquer retomada. Sem integração LAN.
