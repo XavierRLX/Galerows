@@ -146,9 +146,20 @@ for (const game of games) describe(`${game.id} unified mode entry`, () => {
     expect(screen.getByText(`Destino: /games/${game.id}/setup`)).toBeInTheDocument()
   })
 
-  for (const platform of ['web', 'ios']) it(`explains unavailable multiplayer on ${platform} without dead route actions`, async () => {
+  it('opens a web room independently of native flags', async () => {
+    vi.stubEnv('VITE_LAN_PERSISTENT_LOBBY_UI', '0')
+    vi.mocked(Capacitor.isNativePlatform).mockReturnValue(false)
+    vi.mocked(Capacitor.getPlatform).mockReturnValue('web')
+    openGame(game)
+    await userEvent.click(screen.getByRole('button', { name: /^multiplayer local/i }))
+    await userEvent.click(screen.getByRole('button', { name: /^criar sala/i }))
+    expect(screen.getByText(`Destino: /__lan-lobby-v2/criar?game=${game.id}`)).toBeInTheDocument()
+  })
+
+  it('explains unavailable multiplayer on native iOS without dead route actions', async () => {
+    const platform = 'ios'
     vi.mocked(Capacitor.getPlatform).mockReturnValue(platform)
-    vi.mocked(Capacitor.isNativePlatform).mockReturnValue(platform !== 'web')
+    vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true)
     openGame(game)
     await userEvent.click(screen.getByRole('button', { name: /^multiplayer local/i }))
     expect(screen.getByText(/disponível no Android.*multiplayer LAN/i)).toBeInTheDocument()
