@@ -1,5 +1,6 @@
 import { usesBrowserRoutes } from './appMode'
 import { lazy, Suspense } from 'react'
+import { Capacitor } from '@capacitor/core'
 import { lanNativeMvpAvailable } from '../features/multiplayer/lan/lanPlatform'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from '../components/layout/AppShell'
@@ -58,7 +59,9 @@ const LanDiagnosticScreen = usesBrowserRoutes() && import.meta.env.VITE_LAN_DIAG
 const LanCoreProbeScreen = usesBrowserRoutes() && import.meta.env.VITE_LAN_CORE_PROBE === '1'
   ? lazy(() => import('../features/multiplayer/lan/LanCoreProbeScreen').then((module) => ({ default: module.LanCoreProbeScreen })))
   : null
-const LanPersistentLobbyScreen = import.meta.env.VITE_LAN_PERSISTENT_LOBBY_UI === '1' && lanNativeMvpAvailable()
+const LanPersistentLobbyScreen = !Capacitor.isNativePlatform()
+  ? lazy(() => import('../features/multiplayer/web/WebLobby'))
+  : import.meta.env.VITE_LAN_PERSISTENT_LOBBY_UI === '1' && lanNativeMvpAvailable()
   ? lazy(() => import('../features/multiplayer/lan/lobby/LanPersistentLobbyScreen').then(module => ({ default: module.LanPersistentLobbyScreen })))
   : null
 const LanPersistentRoomProbeScreen = import.meta.env.VITE_LAN_ROOM_V2_PROBE === '1' && lanNativeMvpAvailable()

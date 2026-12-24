@@ -1,4 +1,5 @@
-import { isPublicWeb, usesBrowserRoutes } from '../../app/appMode'
+import { Capacitor } from '@capacitor/core'
+import { usesBrowserRoutes } from '../../app/appMode'
 import { ArrowRight, Check, Smartphone, Users, Wifi } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -17,7 +18,7 @@ const copy = {
     start: 'Configurar partida · 1 celular', resume: 'Continuar partida · 1 celular',
     multiDescription: 'Todo mundo junto, na mesma rede Wi-Fi. O anfitrião configura as regras uma vez na sala.',
     create: 'Criar sala', join: 'Entrar em sala', back: 'Voltar à sala', active: 'Sua sala continua ativa. Volte para jogar com a galera.',
-    unavailable: 'Disponível no Android com multiplayer LAN habilitado. Na web e no iOS, joguem com 1 celular.',
+    unavailable: 'Disponível no Android com multiplayer LAN habilitado. No app iOS, joguem com 1 celular.',
   },
   'en-US': {
     title: 'How will you play?', single: '1 phone', singleHint: 'One screen for the group',
@@ -26,7 +27,7 @@ const copy = {
     group: 'My Group saves names for games on this phone.', start: 'Set up game · 1 phone', resume: 'Continue game · 1 phone',
     multiDescription: 'Together on the same Wi-Fi network. The host sets the rules once in the room.',
     create: 'Create room', join: 'Join room', back: 'Back to room', active: 'Your room is still active. Return to play with your group.',
-    unavailable: 'Available on Android with LAN multiplayer enabled. On the web and iOS, play with 1 phone.',
+    unavailable: 'Available on Android with LAN multiplayer enabled. In the iOS app, play with 1 phone.',
   },
   'es-419': {
     title: '¿Cómo van a jugar?', single: '1 celular', singleHint: 'Una pantalla para el grupo',
@@ -35,7 +36,7 @@ const copy = {
     group: 'Mi Grupo guarda los nombres para jugar en este celular.', start: 'Configurar partida · 1 celular', resume: 'Continuar partida · 1 celular',
     multiDescription: 'Juntos en la misma red Wi-Fi. El anfitrión configura las reglas una vez en la sala.',
     create: 'Crear sala', join: 'Entrar a una sala', back: 'Volver a la sala', active: 'Tu sala sigue activa. Vuelve para jugar con tu grupo.',
-    unavailable: 'Disponible en Android con multijugador LAN habilitado. En la web y en iOS, jueguen con 1 celular.',
+    unavailable: 'Disponible en Android con multijugador LAN habilitado. En la app de iOS, jueguen con 1 celular.',
   },
 } as const
 
@@ -54,7 +55,7 @@ export function GameModeEntry({ gameId, localReady, continuingLocal, onLocal }: 
   const text = copy[i18n.resolvedLanguage as keyof typeof copy] ?? copy['pt-BR']
   const room = useRoomSessionOptional()
   const navigate = useNavigate()
-  const lanAvailable = import.meta.env.VITE_GAMES_FIRST_LAN_ENTRY === '1'
+  const lanAvailable = !Capacitor.isNativePlatform() || import.meta.env.VITE_GAMES_FIRST_LAN_ENTRY === '1'
     && import.meta.env.VITE_LAN_PERSISTENT_LOBBY_UI === '1' && lanNativeMvpAvailable()
 
   return <section className="game-mode-entry" aria-labelledby={`${id}-title`}>
@@ -64,10 +65,10 @@ export function GameModeEntry({ gameId, localReady, continuingLocal, onLocal }: 
         <Smartphone aria-hidden="true" size={23} /><span><strong>{text.single}</strong><small>{text.singleHint}</small></span>
         {mode === 'local' && <Check className="game-mode-entry__check" aria-hidden="true" size={19} />}
       </button>
-      {!isPublicWeb() && <button type="button" className="game-mode-entry__choice" aria-pressed={mode === 'lan'} aria-controls={`${id}-panel`} onClick={() => setMode('lan')}>
+      <button type="button" className="game-mode-entry__choice" aria-pressed={mode === 'lan'} aria-controls={`${id}-panel`} onClick={() => setMode('lan')}>
         <Wifi aria-hidden="true" size={23} /><span><strong>{text.multi}</strong><small>{text.multiHint}</small></span>
         {mode === 'lan' && <Check className="game-mode-entry__check" aria-hidden="true" size={19} />}
-      </button>}
+      </button>
     </div>
     <div id={`${id}-panel`} className={mode ? 'game-mode-entry__panel' : undefined}>
       {mode === 'local' && <>

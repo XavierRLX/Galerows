@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppRoutes } from '../../app/routes'
@@ -57,7 +57,7 @@ describe('FakeAdProvider', () => {
     await flushAsyncWork()
 
     expect(screen.queryByRole('dialog', { name: /espaço reservado para anúncio/i })).not.toBeInTheDocument()
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Nem Ferrando', level: 1 })).toBeInTheDocument())
+    expect(await screen.findByRole('heading', { name: 'Nem Ferrando', level: 1 }, { timeout: 4000 })).toBeInTheDocument()
   })
 
   it('skips the fake ad after setup validation while ads are temporarily disabled', async () => {

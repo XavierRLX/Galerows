@@ -1,0 +1,12 @@
+.web-invite { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.web-invite img { justify-self: center; height: auto; }
+.web-invite textarea {
+  width: 100%; min-height: 64px; padding: 10px; background: var(--bg);
+  border: 1px solid var(--purple); border-radius: 12px; font-size: 16px;
+}
+.web-invite strong { text-align: center; font-size: 22px; letter-spacing: .12em; }
+.web-room-error {
+  position: fixed; inset: env(safe-area-inset-top, 0) 0 auto; z-index: 200;
+  background: #301634; color: white; padding: 12px;
+}
+.web-room-error button { text-decoration: underline; }

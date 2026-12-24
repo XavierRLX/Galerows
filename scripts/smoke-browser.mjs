@@ -11,8 +11,17 @@ const games = new Map([
   ['mimica', 'Mímica'], ['nem-ferrando', 'Nem Ferrando'], ['pista-unica', 'Pista Única'],
   ['quem-sou-eu', 'Quem Sou Eu'], ['taboo', 'Dica Proibida'], ['top-10', 'Top 10'], ['ultima-pista', 'Última Pista'],
 ])
-const blocked = ['__lan-diagnostic', '__lan-core', '__lan-room-v2', '__lan-room', '__lan-lobby-v2',
-  '__lan-lobby-v2/criar', '__lan-lobby-v2/entrar', 'settings/multiplayer-help', 'experiments/qr-webrtc',
+// Require route-specific rendered content, not just a changed hash.
+const localContent = new Map([
+  ['adedonha', 'Monte a folha da galera'], ['cidade-dorme', 'Quem está na cidade?'],
+  ['impostor-da-palavra', 'Quem vai jogar?'], ['mimica', 'Cada jogador ou equipe faz uma mímica por rodada.'],
+  ['nem-ferrando', 'Limite de Ferros'], ['pista-unica', 'Quem vai jogar?'],
+  ['quem-sou-eu', 'Passe o celular para a galera'], ['taboo', 'Permitir pulos'],
+  ['top-10', 'Quem começa mediando?'],
+])
+const multiplayer = new Set(['pista-unica', 'impostor-da-palavra', 'cidade-dorme'])
+const blocked = ['__lan-diagnostic', '__lan-core', '__lan-room-v2', '__lan-room',
+  'settings/multiplayer-help', 'experiments/qr-webrtc',
   ...['impostor-room', 'impostor-game', 'impostor-result', 'cidade-dorme'].map(p => '__prototype/' + p)]
 
 export async function browserSmoke(pkg) {
@@ -93,6 +102,11 @@ async function run(pkg, profile, offline, path = '') {
     }
     assert.fail('timeout ' + label)
   }
+  async function clickButton(pattern, label) {
+    const button = `[...document.querySelectorAll('button')].find(b => !b.disabled && b.offsetWidth && ${pattern}.test(b.innerText.trim()))`
+    await wait('!!' + button, label)
+    await js(button + '.click()')
+  }
   const go = path => js('location.hash=' + JSON.stringify('#/jogar' + path))
   const policy = `document.querySelector('a[href$="privacy.html"]')?.href===${JSON.stringify(pkg.scope + 'privacy.html')}`
   const ready = 'document.querySelector("[data-offline]")?.dataset.offline==="ready"'
@@ -135,13 +149,38 @@ async function run(pkg, profile, offline, path = '') {
         await wait('/^#\\/jogar\\/?$/.test(location.hash) && !!document.querySelector("[data-offline]")', path)
       }
       console.log('blocked routes', blocked.length)
+      for (const suffix of ['', '/entrar', '/criar']) {
+        await go('')
+        await wait(ready, 'catalog before lobby')
+        const route = '/__lan-lobby-v2' + suffix
+        await go(route)
+        const entry = suffix === '/entrar' ? 'Ler QR do convite' : 'Convidar amigo'
+        await wait('location.hash===' + JSON.stringify('#/jogar' + route)
+          + ' && [...document.querySelectorAll("button")].some(b => !b.disabled && b.textContent.trim()==='
+          + JSON.stringify(entry) + ')', route)
+        console.log('web lobby', route)
+      }
     } else {
       assert(await js('!navigator.onLine'), 'offline mode')
       for (const [id, title] of games) {
         await go('/games/' + id)
         await wait('document.querySelector("h1")?.innerText===' + JSON.stringify(title), id)
-        assert(!await js('/multiplayer local|criar sala|entrar em sala/i.test(document.body.innerText)'), 'LAN ' + id)
-        console.log('offline', id)
+        if (multiplayer.has(id)) {
+          await clickButton(/^Multiplayer local/i, 'multiplayer ' + id)
+          await wait('/criar sala/i.test(document.body.innerText) && /entrar em sala/i.test(document.body.innerText)', 'room actions ' + id)
+          await clickButton(/^1 celular/i, 'single device ' + id)
+          await clickButton(/^Configurar partida · 1 celular/i, 'local setup ' + id)
+        } else {
+          assert(!await js('/multiplayer local|criar sala|entrar em sala/i.test(document.body.innerText)'), 'LAN ' + id)
+          await clickButton(/^(Configurar partida|Começar|Criar temas|Abrir baralho)/, 'local entry ' + id)
+        }
+        const next = '/games/' + id + (id === 'ultima-pista' ? '/play' : '/setup')
+        const rendered = id === 'ultima-pista'
+          ? `!!document.querySelector('[role="group"][aria-label="Ordem das cartas"]')?.getClientRects().length`
+          : '[...document.querySelectorAll("h1,h2,p")].some(h => h.textContent.trim()==='
+            + JSON.stringify(localContent.get(id)) + ' && h.getClientRects().length>0 && getComputedStyle(h).visibility==="visible")'
+        await wait('location.hash.includes(' + JSON.stringify(next) + ') && ' + rendered, 'local content ' + id)
+        console.log('offline local interaction', id)
       }
     }
     await sleep(300)

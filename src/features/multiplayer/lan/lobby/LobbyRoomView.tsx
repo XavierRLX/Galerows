@@ -33,6 +33,7 @@ export interface LobbyRoomViewProps {
   code?: string
   roomCode?: string
   hostIp?: string
+  webInvite?: React.ReactNode
   inviteQr?: string
   inviteText?: string
   onSelect: (game: LobbyGameId) => void | Promise<void>
@@ -111,12 +112,14 @@ function RoomCompetitionPanel({ competition, isHost, canFinish, onFinishSession 
 }
 
 export function LobbyRoomView({
-  snapshot, role, playerId, busy, connected = true, error, roomCode, inviteQr,
+  snapshot, role, playerId, busy, connected = true, error, roomCode, inviteQr, webInvite,
   onSelect, onConfigure, onReady, onStart, onGameAction, onGameCommand, onRoomCommand, onEnd, onBackToLobby,
   onFinishSession, onReconnect, onLeave, onClose, onRefreshInvite, onBrowseGames, onBack, onRename, onReplay,
 }: LobbyRoomViewProps) {
   const summary = lobbySummary(snapshot, role, playerId)
   const isHost = role === 'host'
+  const maxPlayers = webInvite ? 6 : 12
+  const maxWithMayor = webInvite ? 5 : 12
   const competition = snapshot.roomState.competition
   const competitionFinished = competition?.status === 'finished'
   const saved = snapshot.roomState.selectedConfig as Record<string, unknown> | null
@@ -275,7 +278,7 @@ export function LobbyRoomView({
       {!connected && <p className="pl03-connection-warning" role="status">Conexão interrompida. Aguardando reconexão com a sala.</p>}
       {error && <p role="alert" className="pl03-error"><WifiOff size={17} aria-hidden="true" /> {error}</p>}
 
-      {isHost && <details className="pl03-share">
+      {isHost && (webInvite ?? <details className="pl03-share">
         <summary><QrCode size={20} aria-hidden="true" /><span>Convidar amigos</span><ChevronRight size={18} aria-hidden="true" /></summary>
         <div className="pl03-share-content">
           {inviteQr && <div className="pl03-qr"><img src={inviteQr} alt="QR de convite da sala" width="256" height="256" /></div>}
@@ -289,7 +292,7 @@ export function LobbyRoomView({
               <RotateCw size={16} aria-hidden="true" /> Renovar convite</button>
           </div>
         </div>
-      </details>}
+      </details>)}
 
       <nav className="pl03-compact-tools" aria-label="Painéis da sala">
         <button type="button" aria-expanded={showPlayers} onClick={() => showPlayers ? closePanels() : openPlayers()}>
@@ -325,7 +328,7 @@ export function LobbyRoomView({
             </div>}
             <div className="pl03-section-heading">
               <h2 id="pl03-players-title">Jogadores</h2>
-              <span className="pl03-count"><Users size={15} aria-hidden="true" /> {summary.connectedCount}/{summary.dedicatedMayor ? 13 : 12}</span>
+              <span className="pl03-count"><Users size={15} aria-hidden="true" /> {summary.connectedCount}/{webInvite ? 6 : summary.dedicatedMayor ? 13 : 12}</span>
             </div>
             <div className="pl03-people-list">
               {summary.members.map((member, index) => <div className={`pl03-player ${!member.connected ? 'is-offline' : ''}`} key={member.playerId}>
@@ -355,7 +358,7 @@ export function LobbyRoomView({
                 {cardNames.map((id) => <button type="button" className={`pl03-game-option game-${id}`} key={id}
                   onClick={() => selectGame(id)} disabled={busy || !connected} aria-label={`Selecionar ${lobbyGameCatalog[id].title}`}>
                   <span className="pl03-game-illustration"><GameGlyph gameId={id} /></span>
-                  <span className="pl03-game-copy"><small>{lobbyGameCatalog[id].minPlayers}–12 jogadores</small><strong>{lobbyGameCatalog[id].title}</strong>
+                  <span className="pl03-game-copy"><small>{lobbyGameCatalog[id].minPlayers}–{maxPlayers} jogadores</small><strong>{lobbyGameCatalog[id].title}</strong>
                     <span>{lobbyGameCatalog[id].subtitle}</span></span>
                   <ChevronRight size={19} aria-hidden="true" />
                 </button>)}
@@ -428,7 +431,7 @@ export function LobbyRoomView({
                       onClick={() => setPistaCategories(current => current.includes(value)
                         ? current.filter(category => category !== value) : [...current, value])}>{label}</button>)}
                 </div>
-                <p>3 a 12 jogadores. Cada pessoa escreve no próprio celular, e todos terão uma vez de adivinhar.</p>
+                <p>3 a {maxPlayers} jogadores. Cada pessoa escreve no próprio celular, e todos terão uma vez de adivinhar.</p>
                 <button type="button" className="pl03-secondary-btn"
                   disabled={busy || !connected || pistaCategories.length === 0}
                   onClick={() => void onConfigure({ categories: pistaCategories })}>
@@ -444,7 +447,7 @@ export function LobbyRoomView({
                       onClick={() => setCidadeMode(mode)}>{label}</button>)}
                 </div>
                 <p>{cidadeMode === 'mayor'
-                  ? 'O anfitrião conduz, mas não recebe papel nem vota. São necessários 4 a 12 jogadores além do prefeito.'
+                  ? `O anfitrião conduz, mas não recebe papel nem vota. São necessários 4 a ${maxWithMayor} jogadores além do prefeito.`
                   : 'Todos participam, inclusive o anfitrião. O aplicativo conduzirá as fases.'}</p>
                 <strong>Equipe assassina</strong>
                 <p>Escolha de 1 a 3 integrantes. Somente um assassino age por noite; os Traidores assumem na ordem secreta.</p>
@@ -518,8 +521,8 @@ export function LobbyRoomView({
                     </div>
                   </>}
                 </details>
-                <p>{cidadeMode === 'mayor' ? '4 a 12 celulares de jogadores, além do prefeito, que não recebe papel.'
-                  : '4 a 12 celulares. Todos recebem um papel secreto. A noite e os votos são resolvidos pela rede local.'}</p>
+                <p>{cidadeMode === 'mayor' ? `4 a ${maxWithMayor} celulares de jogadores, além do prefeito, que não recebe papel.`
+                  : `4 a ${maxPlayers} celulares. Todos recebem um papel secreto. A noite e os votos são resolvidos pela rede local.`}</p>
                 <p>{cityKillers===1?'1 Assassino':'1 Assassino + '+(cityKillers-1)+' Traidor'+(cityKillers===3?'es':'')}.
                   Total de papéis especiais: {citySpecialRoles} de {cityParticipantCount} jogadores conectados.
                   Cidadãos restantes: {Math.max(0,cityParticipantCount-citySpecialRoles)}.</p>
