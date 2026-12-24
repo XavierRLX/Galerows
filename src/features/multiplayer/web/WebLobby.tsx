@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { LanQrScanner } from '../lan/LanQrScanner'
 import { LobbyRoomView } from '../lan/lobby/LobbyRoomView'
+import { LanScreenHeader } from '../lan/lobby/LanScreenHeader'
 import { armCityAutomaticNarrator } from '../lan/lobby/cidadeAutomaticAudio'
 import { webRoom } from './room'
 import './invite.css'
@@ -13,7 +14,8 @@ type View = Parameters<Parameters<typeof webRoom>[1]>[0]
 export default function WebLobby({ initialMode }: { initialMode?: 'entry' | 'join' | 'create' }) {
   const host = initialMode !== 'join'
   const navigate = useNavigate()
-  const { search } = useLocation()
+  const { search, state } = useLocation()
+  const fromMinhaGalera = state?.fromMinhaGalera === true
   const room = useRef<Room | null>(null)
   const current = useRef<ReturnType<Room['connect']> | null>(null)
   const [view, setView] = useState<View>()
@@ -63,7 +65,7 @@ export default function WebLobby({ initialMode }: { initialMode?: 'entry' | 'joi
       document.removeEventListener('freeze', stop)
     }
   }, [host, search])
-  const exit = () => { room.current?.close(); navigate('/') }
+  const exit = () => { room.current?.close(); navigate(fromMinhaGalera ? '/players' : '/') }
   async function exchange(text?: string) {
     setWaiting(true)
     setInput('')
@@ -114,11 +116,14 @@ export default function WebLobby({ initialMode }: { initialMode?: 'entry' | 'joi
     {(code || output || waiting) && <button className="pl03-quiet-btn" onClick={() => current.current?.close()}>Cancelar convite</button>}
     {scan && <LanQrScanner onClose={() => setScan(false)} onScan={value => { setScan(false); void exchange(value) }} />}
   </section>
-  if (!snapshot) return <main className="pl03 pl03-entry"><div className="pl03-entry-inner">
-    <button className="pl03-quiet-btn" onClick={exit}>Voltar</button>
-    {(failure || view?.error) && <p role="alert">{failure || view?.error}</p>}
-    {!host && !failure && invitation}
-  </div></main>
+  if (!snapshot) return <main className="pl03 pl03-entry">
+    {fromMinhaGalera && <LanScreenHeader title={host ? 'Criar sala' : 'Entrar em sala'} onBack={exit} />}
+    <div className="pl03-entry-inner">
+      {!fromMinhaGalera && <button className="pl03-quiet-btn" onClick={exit}>Voltar</button>}
+      {(failure || view?.error) && <p role="alert">{failure || view?.error}</p>}
+      {!host && !failure && invitation}
+    </div>
+  </main>
   const action: Room['action'] = (...args) => room.current?.action(...args)
   return <>
     {view.error && (snapshot.roomState.phase === 'playing' || snapshot.roomState.phase === 'results') && <div className="web-room-error" role="alert">

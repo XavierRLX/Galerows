@@ -149,6 +149,24 @@ async function run(pkg, profile, offline, path = '') {
         await wait('/^#\\/jogar\\/?$/.test(location.hash) && !!document.querySelector("[data-offline]")', path)
       }
       console.log('blocked routes', blocked.length)
+      // Exercise the actual catalog shortcut, not just direct lobby hashes.
+      for (const [action, suffix, lobbyButton] of [
+        [/^Criar sala/i, '/criar', 'Convidar amigo'],
+        [/^Entrar em sala/i, '/entrar', 'Ler QR do convite'],
+      ]) {
+        await go('')
+        await wait(ready, 'catalog before Minha Galera')
+        const group = `document.querySelector('button[aria-label="Minha Galera"]')`
+        await wait('!!' + group, 'Minha Galera')
+        await js(group + '.click()')
+        await wait(`location.hash==="#/jogar/players" && !!document.querySelector('button[aria-label="Multiplayer local"]')`, 'group mode')
+        await clickButton(/^Multiplayer local/i, 'group multiplayer')
+        await clickButton(action, 'group room action ' + suffix)
+        await wait('location.hash===' + JSON.stringify('#/jogar/__lan-lobby-v2' + suffix)
+          + ' && [...document.querySelectorAll("button")].some(b => !b.disabled && b.textContent.trim()==='
+          + JSON.stringify(lobbyButton) + ')', 'group lobby ' + suffix)
+        console.log('Minha Galera multiplayer', suffix)
+      }
       for (const suffix of ['', '/entrar', '/criar']) {
         await go('')
         await wait(ready, 'catalog before lobby')

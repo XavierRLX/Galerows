@@ -1,4 +1,5 @@
 import { isPublicWeb } from '../../app/appMode'
+import { Capacitor } from '@capacitor/core'
 import type { PointerEvent } from 'react'
 import { lazy, Suspense } from 'react'
 import { lanNativeMvpAvailable } from '../multiplayer/lan/lanPlatform'
@@ -12,17 +13,15 @@ import { Card } from '../../components/ui/Card'
 import { cn } from '../../lib/utils/cn'
 import { usePlayersStore } from './players.store'
 
-// Experimental LAN entry is colocated with the existing "Minha Galera"
- // route, never imported into the default release or home catalog.
-const PlayersLanRoomActions = import.meta.env.VITE_GAMES_FIRST_LAN_ENTRY === '1'
-  && import.meta.env.VITE_LAN_PERSISTENT_LOBBY_UI === '1'
-  && lanNativeMvpAvailable()
-  ? lazy(() => import('../hub/HomeRoomActions').then(module => ({ default: module.HomeRoomActions })))
-  : null
+// Keep room actions lazy and colocated with Minha Galera on both platforms.
+const PlayersLanRoomActions = lazy(() => import('../hub/HomeRoomActions').then(module => ({ default: module.HomeRoomActions })))
 
 export function PlayersScreen() {
   const { t } = useTranslation('common')
   const navigate = useNavigate()
+  const web = !Capacitor.isNativePlatform()
+  const roomActionsAvailable = web || (import.meta.env.VITE_GAMES_FIRST_LAN_ENTRY === '1'
+    && import.meta.env.VITE_LAN_PERSISTENT_LOBBY_UI === '1' && lanNativeMvpAvailable())
   const { group, hydrated, error, load, setGroupName, add, rename, remove, moveTo } = usePlayersStore()
   const [playMode, setPlayMode] = useState<'local' | 'lan'>('local')
   const [newName, setNewName] = useState('')
@@ -82,7 +81,6 @@ export function PlayersScreen() {
     <div className="min-h-dvh pb-10">
       <Header action={<Button aria-label="Abrir ranking" size="icon" variant="secondary" onClick={() => navigate('/players/ranking')}><Trophy size={18} /></Button>} backTo="/" title="Minha Galera" />
       <section className="px-5 py-7">
-        {isPublicWeb() ? <h1 className="text-2xl font-black">Minha Galera</h1> : <>
         <div className="flex items-center gap-3">
           <div className="rounded-2xl bg-[#B8A0FF] p-3 text-[#101014]"><Users aria-hidden="true" /></div>
           <div><h1 className="text-2xl font-black">Como vocês vão jogar?</h1>
@@ -104,9 +102,8 @@ export function PlayersScreen() {
             <span className="mt-1 block text-xs text-slate-300">Um celular por pessoa</span>
           </button>
         </div>
-        </>}
-        {playMode === 'lan' ? (PlayersLanRoomActions
-          ? <Suspense fallback={<p role="status" className="mt-5 text-sm text-slate-300">Carregando salas…</p>}><PlayersLanRoomActions /></Suspense>
+        {playMode === 'lan' ? (roomActionsAvailable
+          ? <Suspense fallback={<p role="status" className="mt-5 text-sm text-slate-300">Carregando salas…</p>}><PlayersLanRoomActions web={web} /></Suspense>
           : <section aria-label="Sala multiplayer" className="mt-5 rounded-2xl border border-[#B8A0FF]/25 bg-white/5 p-4">
               <h2 className="font-black">Sala multiplayer</h2>
               <p className="mt-2 text-sm text-slate-300">Cada pessoa joga no próprio celular, na mesma rede Wi-Fi.</p>

@@ -2,10 +2,11 @@ import { ArrowRight, DoorOpen, Users, Wifi } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useRoomSessionOptional } from '../multiplayer/lan/lobby/RoomSessionContext'
 
-/** G5D: only mounted under Minha Galera on experimental native builds. */
-export function HomeRoomActions() {
+/** Shared room entry; native-only session and hotspot controls stay native. */
+export function HomeRoomActions({ web = false }: { web?: boolean } = {}) {
   const navigate = useNavigate()
-  const session = useRoomSessionOptional()
+  const nativeSession = useRoomSessionOptional()
+  const session = web ? undefined : nativeSession
   const hasRoom = session?.mode === 'active' && session.roomId && session.playerId
 
   if (hasRoom) {
@@ -28,14 +29,14 @@ export function HomeRoomActions() {
       <Wifi aria-hidden="true" className="text-lime-300" size={18} />
       <h2 id="galera-lan-title" className="text-base font-black">Sala multiplayer</h2>
     </div>
-    <p className="mt-1 text-sm text-slate-300">Cada pessoa joga no próprio celular. Todos na mesma rede Wi-Fi.</p>
+    <p className="mt-1 text-sm text-slate-300">{web ? 'Cada pessoa joga no próprio celular, na mesma rede. Até 6 pessoas; mantenham as telas abertas e usem o convite por QR ou código.' : 'Cada pessoa joga no próprio celular. Todos na mesma rede Wi-Fi.'}</p>
     <div className="mt-3 grid grid-cols-2 gap-2">
       <button className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-violet-300/40 bg-violet-300/10 px-3 text-sm font-bold text-white hover:bg-violet-300/20"
-        type="button" onClick={() => navigate('/__lan-lobby-v2/entrar')}>
+        type="button" onClick={() => navigate('/__lan-lobby-v2/entrar', web ? { state: { fromMinhaGalera: true } } : undefined)}>
         <DoorOpen aria-hidden="true" size={18} /> Entrar em sala
       </button>
       <button className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-lime-300 px-3 text-sm font-black text-slate-950 hover:bg-lime-200"
-        type="button" onClick={() => navigate('/__lan-lobby-v2/criar')}>
+        type="button" onClick={() => navigate('/__lan-lobby-v2/criar', web ? { state: { fromMinhaGalera: true } } : undefined)}>
         <Users aria-hidden="true" size={18} /> Criar sala <ArrowRight aria-hidden="true" size={16} />
       </button>
     </div>
