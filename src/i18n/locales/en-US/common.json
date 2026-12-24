@@ -68,6 +68,7 @@
   "privacyNotice": {
     "title": "Privacy at Galerows",
     "description": "Names, games, and preferences may be stored on this device. In LAN multiplayer, nicknames and game information travel directly between phones on the same network, without Galerows servers. No account or ads are required.",
+    "offlineDescription": "Names, games and preferences may be saved in this browser. There are no accounts, ads or subscriptions.",
     "webDescription": "Names, games and preferences may be saved in this browser. Local network (LAN) rooms are unavailable on the web. There are no accounts, ads or subscriptions.",
     "continue": "Got it, continue",
     "readPolicy": "View privacy and data"
@@ -85,6 +86,7 @@
     "openPolicy": "Open the full Privacy Policy",
     "contact": "Contact us about privacy",
     "deleteTitle": "Delete local data",
+    "webDeleteDescription": "Deletion only affects this device and cannot be undone.",
     "deleteDescription": "Deletion only affects this device and cannot be undone. Information previously received by other LAN participants is not remotely deleted.",
     "clearGameplay": "Delete names, matches, and progress",
     "clearAll": "Delete all Galerows data",

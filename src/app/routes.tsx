@@ -59,9 +59,9 @@ const LanDiagnosticScreen = usesBrowserRoutes() && import.meta.env.VITE_LAN_DIAG
 const LanCoreProbeScreen = usesBrowserRoutes() && import.meta.env.VITE_LAN_CORE_PROBE === '1'
   ? lazy(() => import('../features/multiplayer/lan/LanCoreProbeScreen').then((module) => ({ default: module.LanCoreProbeScreen })))
   : null
-const LanPersistentLobbyScreen = !Capacitor.isNativePlatform()
+const LanPersistentLobbyScreen = (import.meta.env.DEV || import.meta.env.VITE_WEB_ROOMS === '1') && !Capacitor.isNativePlatform()
   ? lazy(() => import('../features/multiplayer/web/WebLobby'))
-  : import.meta.env.VITE_LAN_PERSISTENT_LOBBY_UI === '1' && lanNativeMvpAvailable()
+  : Capacitor.isNativePlatform() && import.meta.env.VITE_LAN_PERSISTENT_LOBBY_UI === '1' && lanNativeMvpAvailable()
   ? lazy(() => import('../features/multiplayer/lan/lobby/LanPersistentLobbyScreen').then(module => ({ default: module.LanPersistentLobbyScreen })))
   : null
 const LanPersistentRoomProbeScreen = import.meta.env.VITE_LAN_ROOM_V2_PROBE === '1' && lanNativeMvpAvailable()

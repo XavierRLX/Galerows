@@ -68,6 +68,7 @@
   "privacyNotice": {
     "title": "Privacidade no Galerows",
     "description": "Nomes, partidas e preferências podem ser salvos neste aparelho. No multiplayer LAN, apelidos e informações da partida circulam diretamente entre os celulares da mesma rede, sem servidor próprio do Galerows. Não há conta nem anúncios nesta versão.",
+    "offlineDescription": "Nomes, partidas e preferências podem ficar salvos neste navegador. Não há conta, anúncios nem assinatura.",
     "webDescription": "Nomes, partidas e preferências podem ficar salvos neste navegador. As salas de rede local (LAN) estão indisponíveis na web. Não há conta, anúncios nem assinatura.",
     "continue": "Entendi e continuar",
     "readPolicy": "Ver privacidade e dados"
@@ -85,6 +86,7 @@
     "openPolicy": "Abrir Política de Privacidade completa",
     "contact": "Falar sobre privacidade",
     "deleteTitle": "Excluir dados locais",
+    "webDeleteDescription": "A exclusão acontece somente neste aparelho e não pode ser desfeita.",
     "deleteDescription": "A exclusão acontece somente neste aparelho e não pode ser desfeita. Dados já recebidos por outros participantes LAN não são apagados remotamente.",
     "clearGameplay": "Apagar nomes, partidas e progresso",
     "clearAll": "Apagar todos os dados do Galerows",

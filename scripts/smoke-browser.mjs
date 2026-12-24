@@ -19,8 +19,7 @@ const localContent = new Map([
   ['quem-sou-eu', 'Passe o celular para a galera'], ['taboo', 'Permitir pulos'],
   ['top-10', 'Quem começa mediando?'],
 ])
-const multiplayer = new Set(['pista-unica', 'impostor-da-palavra', 'cidade-dorme'])
-const blocked = ['__lan-diagnostic', '__lan-core', '__lan-room-v2', '__lan-room',
+const blocked = ['__lan-lobby-v2', '__lan-lobby-v2/criar', '__lan-lobby-v2/entrar', '__lan-diagnostic', '__lan-core', '__lan-room-v2', '__lan-room',
   'settings/multiplayer-help', 'experiments/qr-webrtc',
   ...['impostor-room', 'impostor-game', 'impostor-result', 'cidade-dorme'].map(p => '__prototype/' + p)]
 
@@ -149,49 +148,18 @@ async function run(pkg, profile, offline, path = '') {
         await wait('/^#\\/jogar\\/?$/.test(location.hash) && !!document.querySelector("[data-offline]")', path)
       }
       console.log('blocked routes', blocked.length)
-      // Exercise the actual catalog shortcut, not just direct lobby hashes.
-      for (const [action, suffix, lobbyButton] of [
-        [/^Criar sala/i, '/criar', 'Convidar amigo'],
-        [/^Entrar em sala/i, '/entrar', 'Ler QR do convite'],
-      ]) {
-        await go('')
-        await wait(ready, 'catalog before Minha Galera')
-        const group = `document.querySelector('button[aria-label="Minha Galera"]')`
-        await wait('!!' + group, 'Minha Galera')
-        await js(group + '.click()')
-        await wait(`location.hash==="#/jogar/players" && !!document.querySelector('button[aria-label="Multiplayer local"]')`, 'group mode')
-        await clickButton(/^Multiplayer local/i, 'group multiplayer')
-        await clickButton(action, 'group room action ' + suffix)
-        await wait('location.hash===' + JSON.stringify('#/jogar/__lan-lobby-v2' + suffix)
-          + ' && [...document.querySelectorAll("button")].some(b => !b.disabled && b.textContent.trim()==='
-          + JSON.stringify(lobbyButton) + ')', 'group lobby ' + suffix)
-        console.log('Minha Galera multiplayer', suffix)
-      }
-      for (const suffix of ['', '/entrar', '/criar']) {
-        await go('')
-        await wait(ready, 'catalog before lobby')
-        const route = '/__lan-lobby-v2' + suffix
-        await go(route)
-        const entry = suffix === '/entrar' ? 'Ler QR do convite' : 'Convidar amigo'
-        await wait('location.hash===' + JSON.stringify('#/jogar' + route)
-          + ' && [...document.querySelectorAll("button")].some(b => !b.disabled && b.textContent.trim()==='
-          + JSON.stringify(entry) + ')', route)
-        console.log('web lobby', route)
-      }
+      await go('')
+      await wait(ready, 'catalog before Minha Galera')
+      await js(`document.querySelector('button[aria-label="Minha Galera"]').click()`)
+      await wait('!!document.querySelector("#group-name")', 'saved players')
+      assert(!await js('/multiplayer local|criar sala|entrar em sala/i.test(document.body.innerText)'), 'group LAN')
     } else {
       assert(await js('!navigator.onLine'), 'offline mode')
       for (const [id, title] of games) {
         await go('/games/' + id)
         await wait('document.querySelector("h1")?.innerText===' + JSON.stringify(title), id)
-        if (multiplayer.has(id)) {
-          await clickButton(/^Multiplayer local/i, 'multiplayer ' + id)
-          await wait('/criar sala/i.test(document.body.innerText) && /entrar em sala/i.test(document.body.innerText)', 'room actions ' + id)
-          await clickButton(/^1 celular/i, 'single device ' + id)
-          await clickButton(/^Configurar partida · 1 celular/i, 'local setup ' + id)
-        } else {
-          assert(!await js('/multiplayer local|criar sala|entrar em sala/i.test(document.body.innerText)'), 'LAN ' + id)
-          await clickButton(/^(Configurar partida|Começar|Criar temas|Abrir baralho)/, 'local entry ' + id)
-        }
+        assert(!await js('/multiplayer local|criar sala|entrar em sala/i.test(document.body.innerText)'), 'LAN ' + id)
+        await clickButton(/^(Configurar partida|Começar|Criar temas|Abrir baralho)/, 'local entry ' + id)
         const next = '/games/' + id + (id === 'ultima-pista' ? '/play' : '/setup')
         const rendered = id === 'ultima-pista'
           ? `!!document.querySelector('[role="group"][aria-label="Ordem das cartas"]')?.getClientRects().length`

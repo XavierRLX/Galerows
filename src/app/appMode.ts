@@ -37,3 +37,7 @@ export function gameUrl(path: string) {
   const prefix = usesBrowserRoutes() ? '' : publicAsset('#' + gameBase)
   return window.location.origin + prefix + path
 }
+
+// Keep the room flow available for development and the native apps.
+// Public PWA builds stay single-device unless explicitly opted in.
+export const webRoomsEnabled = () => import.meta.env.DEV || import.meta.env.VITE_WEB_ROOMS === '1'

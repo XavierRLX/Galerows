@@ -82,6 +82,7 @@ describe('Web público — acesso multiplayer em Minha Galera', () => {
     ['Entrar em sala', '/__lan-lobby-v2/entrar'],
   ])('opens %s from the catalog without native flags', async (label, path) => {
     vi.stubEnv('DEV', false)
+    vi.stubEnv('VITE_WEB_ROOMS', '1')
     vi.stubEnv('VITE_GAMES_FIRST_LAN_ENTRY', '0')
     vi.stubEnv('VITE_LAN_PERSISTENT_LOBBY_UI', '0')
     vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false)

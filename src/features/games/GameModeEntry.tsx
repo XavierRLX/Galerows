@@ -1,5 +1,5 @@
 import { Capacitor } from '@capacitor/core'
-import { usesBrowserRoutes } from '../../app/appMode'
+import { usesBrowserRoutes, webRoomsEnabled } from '../../app/appMode'
 import { ArrowRight, Check, Smartphone, Users, Wifi } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -55,6 +55,11 @@ export function GameModeEntry({ gameId, localReady, continuingLocal, onLocal }: 
   const text = copy[i18n.resolvedLanguage as keyof typeof copy] ?? copy['pt-BR']
   const room = useRoomSessionOptional()
   const navigate = useNavigate()
+  if (!Capacitor.isNativePlatform() && !webRoomsEnabled()) {
+    return <Button className="w-full" disabled={!localReady} size="lg" onClick={onLocal}>
+      {continuingLocal ? text.resume : text.start}<ArrowRight aria-hidden="true" size={19} />
+    </Button>
+  }
   const lanAvailable = !Capacitor.isNativePlatform() || import.meta.env.VITE_GAMES_FIRST_LAN_ENTRY === '1'
     && import.meta.env.VITE_LAN_PERSISTENT_LOBBY_UI === '1' && lanNativeMvpAvailable()
 

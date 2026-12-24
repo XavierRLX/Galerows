@@ -33,7 +33,8 @@ describe('Impostor da Palavra complete flow', () => {
     vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(platform === 'native')
     const user = userEvent.setup()
     render(<MemoryRouter initialEntries={['/games/impostor-da-palavra']}><AppRoutes /></MemoryRouter>)
-    await user.click(await screen.findByRole('button', { name: /^1 celular/i }))
+    if (platform === 'native') await user.click(await screen.findByRole('button', { name: /^1 celular/i }))
+    else expect(screen.queryByRole('button', { name: /multiplayer local/i })).toBeNull()
     await user.click(await screen.findByRole('button', { name: /configurar partida/i }))
     const guestInput = await screen.findByRole('textbox', { name: /nome do convidado/i })
     for (const name of ['Ana', 'Bia', 'Caio']) {
