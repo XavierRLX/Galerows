@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { Capacitor } from '@capacitor/core'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppRoutes } from '../../app/routes'
 import { initializeI18n } from '../../i18n'
 import { LocalPreferences } from '../../lib/capacitor/preferences'
@@ -10,6 +11,7 @@ import { usePlayersStore } from '../players/players.store'
 import { useImpostorDaPalavraStore } from './impostorDaPalavra.store'
 
 beforeAll(async () => { await initializeI18n() })
+afterEach(() => { cleanup(); vi.restoreAllMocks() })
 beforeEach(async () => {
   await LocalPreferences.remove(STORAGE_KEYS.impostorDaPalavraSession)
   usePlayersStore.setState({ group: null, hydrated: false, error: null })
@@ -28,7 +30,16 @@ describe('Impostor game mode entry', () => {
     expect(await screen.findByRole('heading', { name: /quem vai jogar/i })).toBeInTheDocument()
   })
 
-  it('does not offer an inoperative LAN shortcut on unsupported platforms', async () => {
+  it('offers web room actions on the browser', async () => {
+    render(<MemoryRouter initialEntries={['/games/impostor-da-palavra']}><AppRoutes /></MemoryRouter>)
+    await userEvent.click(await screen.findByRole('button', { name: /^multiplayer local/i }))
+    expect(screen.getByRole('button', { name: /^criar sala/i })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /^entrar em sala/i })).toBeEnabled()
+  })
+
+  it('does not offer an inoperative LAN shortcut on native iOS', async () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true)
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios')
     render(<MemoryRouter initialEntries={['/games/impostor-da-palavra']}><AppRoutes /></MemoryRouter>)
     expect(await screen.findByRole('heading', { name: /como vocês vão jogar/i })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /^multiplayer local/i }))

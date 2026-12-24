@@ -218,7 +218,7 @@ export class RoomLifecycleAdapter {
       const game = this.games.get(previous.gameId)!
       const validated = game.validateConfig(previous.config)
       if (!validated.ok) return { ok: false, error: 'invalid_config' }
-      const connected = previous.participantIds.every(id => members.get(id)?.connectionId !== null)
+      const connected = previous.participantIds.every(id => members.get(id)?.connectionId != null)
       if (!connected) return { ok: false, error: 'not_ready' }
       const ordinal = state.sessionOrdinal + 1
       state.sessionOrdinal = ordinal
@@ -253,7 +253,7 @@ export class RoomLifecycleAdapter {
     const game = this.games.get(state.session.gameId)!
     const transition = game.applyCommand(state.session.gameState,
       { playerId: command.playerId, role: members.get(command.playerId)!.role,
-        connectedParticipantIds: state.session.participantIds.filter(id => members.get(id)?.connectionId !== null),
+        connectedParticipantIds: state.session.participantIds.filter(id => members.get(id)?.connectionId != null),
         type: command.type, payload: command.payload }, context)
     if (!transition.accepted) return { ok: false, error: transition.error }
     if (transition.changed) state.session.gameState = transition.state

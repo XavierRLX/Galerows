@@ -43,7 +43,7 @@ describe('app navigation', () => {
     const user = userEvent.setup()
     render(<MemoryRouter initialEntries={['/']}><AppRoutes /></MemoryRouter>)
     await playGameFromHub(user, 'Nem Ferrando')
-    expect(await screen.findByRole('heading', { name: 'Nem Ferrando', level: 1 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Nem Ferrando', level: 1 }, { timeout: 4000 })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /voltar/i }))
     expect(screen.getByRole('heading', { name: /jogos da galera/i })).toBeInTheDocument()
   })

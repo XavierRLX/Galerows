@@ -328,7 +328,7 @@ export function LobbyRoomView({
             </div>}
             <div className="pl03-section-heading">
               <h2 id="pl03-players-title">Jogadores</h2>
-              <span className="pl03-count"><Users size={15} aria-hidden="true" /> {summary.connectedCount}/{summary.dedicatedMayor ? 13 : 12}</span>
+              <span className="pl03-count"><Users size={15} aria-hidden="true" /> {summary.connectedCount}/{webInvite ? 6 : summary.dedicatedMayor ? 13 : 12}</span>
             </div>
             <div className="pl03-people-list">
               {summary.members.map((member, index) => <div className={`pl03-player ${!member.connected ? 'is-offline' : ''}`} key={member.playerId}>

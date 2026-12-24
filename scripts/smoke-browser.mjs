@@ -11,6 +11,14 @@ const games = new Map([
   ['mimica', 'Mímica'], ['nem-ferrando', 'Nem Ferrando'], ['pista-unica', 'Pista Única'],
   ['quem-sou-eu', 'Quem Sou Eu'], ['taboo', 'Dica Proibida'], ['top-10', 'Top 10'], ['ultima-pista', 'Última Pista'],
 ])
+// Require route-specific rendered content, not just a changed hash.
+const localContent = new Map([
+  ['adedonha', 'Monte a folha da galera'], ['cidade-dorme', 'Quem está na cidade?'],
+  ['impostor-da-palavra', 'Quem vai jogar?'], ['mimica', 'Cada jogador ou equipe faz uma mímica por rodada.'],
+  ['nem-ferrando', 'Limite de Ferros'], ['pista-unica', 'Quem vai jogar?'],
+  ['quem-sou-eu', 'Passe o celular para a galera'], ['taboo', 'Permitir pulos'],
+  ['top-10', 'Quem começa mediando?'],
+])
 const multiplayer = new Set(['pista-unica', 'impostor-da-palavra', 'cidade-dorme'])
 const blocked = ['__lan-diagnostic', '__lan-core', '__lan-room-v2', '__lan-room',
   'settings/multiplayer-help', 'experiments/qr-webrtc',
@@ -167,7 +175,11 @@ async function run(pkg, profile, offline, path = '') {
           await clickButton(/^(Configurar partida|Começar|Criar temas|Abrir baralho)/, 'local entry ' + id)
         }
         const next = '/games/' + id + (id === 'ultima-pista' ? '/play' : '/setup')
-        await wait('location.hash.includes(' + JSON.stringify(next) + ')', 'local route ' + id)
+        const rendered = id === 'ultima-pista'
+          ? `!!document.querySelector('[role="group"][aria-label="Ordem das cartas"]')?.getClientRects().length`
+          : '[...document.querySelectorAll("h1,h2,p")].some(h => h.textContent.trim()==='
+            + JSON.stringify(localContent.get(id)) + ' && h.getClientRects().length>0 && getComputedStyle(h).visibility==="visible")'
+        await wait('location.hash.includes(' + JSON.stringify(next) + ') && ' + rendered, 'local content ' + id)
         console.log('offline local interaction', id)
       }
     }

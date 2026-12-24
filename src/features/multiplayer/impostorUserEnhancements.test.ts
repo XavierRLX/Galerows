@@ -78,6 +78,34 @@ describe('approved lobby and impostor improvements',()=>{
     expect(r.send(r.players[0],'NEXT_QUESTION',null,'game').error).toBe('invalid_phase')
   })
 
+  it.each(['leave', 'disconnect'])('blocks replay after %s in results', mode => {
+    const r = room(3)
+    r.start()
+    r.openVotes()
+    for (const p of r.players) r.ok(p, 'VOTE', { playerId: r.players[0].id }, 'game')
+    r.ok(r.players[0], 'END_GAME')
+    const previous = r.view().roomState.currentGameSessionId
+    const guest = r.players[2]
+    const lost = mode === 'leave' ? r.runtime.leaveGuest(guest.id, guest.conn) : r.runtime.disconnect(guest.conn)
+    expect(lost.ok).toBe(true)
+    expect(r.send(r.players[0], 'REPLAY_GAME').error).toBe('not_ready')
+    expect(r.view().roomState).toMatchObject({ phase: 'results', currentGameSessionId: previous })
+    if (mode === 'disconnect') {
+      expect(r.runtime.reassociate(guest.id, 'replacement').ok).toBe(true)
+      r.ok(r.players[0], 'REPLAY_GAME')
+      expect(r.pub().step).toBe('reveal')
+    }
+  })
+
+  it('rejects voting when an acknowledged participant has left', () => {
+    const r = room(3)
+    r.start()
+    for (const p of r.players) r.ok(p, 'ACK_BRIEFING', null, 'game')
+    const guest = r.players[2]
+    expect(r.runtime.leaveGuest(guest.id, guest.conn).ok).toBe(true)
+    expect(r.send(r.players[0], 'START_VOTING', null, 'game').error).toBe('not_ready')
+  })
+
   it('awards 2 to each correct voter with majority and replays directly with prior settings and scores',()=>{
     const r=room(3)
     r.start({scoringMode:'individual'})

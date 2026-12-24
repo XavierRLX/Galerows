@@ -24,6 +24,19 @@ const actions = () => ({
 })
 
 describe('PL-03 persistent lobby UI', () => {
+  it.each([[false, false, 12], [false, true, 13], [true, false, 6], [true, true, 6]] as const)(
+    'shows room capacity (web=%s, mayor=%s): %s', (web, mayor, capacity) => {
+      const snapshot = scene()
+      if (mayor) {
+        snapshot.roomState.selectedGameId = 'cidade-dorme'
+        snapshot.roomState.selectedConfig = { conductionMode: 'mayor' }
+      }
+      render(<LobbyRoomView snapshot={snapshot} role="host" playerId="host" busy={false}
+        status="Conectado" webInvite={web ? <div>Convite web</div> : undefined} {...actions()} />)
+      fireEvent.click(screen.getByRole('button', { name: /Jogadores · 2/i }))
+      expect(screen.getByText(`2/${capacity}`)).toBeInTheDocument()
+    })
+
   it('shows host/guest live member readiness, brand and only host-only start control', () => {
     const callbacks = actions()
     render(<LobbyRoomView snapshot={scene()} role="host" playerId="host" busy={false}

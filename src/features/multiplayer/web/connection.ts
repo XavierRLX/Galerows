@@ -86,8 +86,9 @@ export function connection(side: 'host' | 'guest', hooks: {
           if (p.complete) { lastSent = lastReceived = now(); hooks.active() }
         })
       } else {
-        if (g.phase !== 'ativo') return stop('early')
         enqueue('receive', async until => {
+          // Check admission in wire order, after any preceding async proof.
+          if (g.phase !== 'ativo') return stop('early')
           g.transfer(until)
           lastReceived = now()
           if (raw !== 'alive') await hooks.receive(raw)

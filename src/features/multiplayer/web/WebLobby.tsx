@@ -121,7 +121,7 @@ export default function WebLobby({ initialMode }: { initialMode?: 'entry' | 'joi
   </div></main>
   const action: Room['action'] = (...args) => room.current?.action(...args)
   return <>
-    {view.error && snapshot.roomState.phase === 'playing' && <div className="web-room-error" role="alert">
+    {view.error && (snapshot.roomState.phase === 'playing' || snapshot.roomState.phase === 'results') && <div className="web-room-error" role="alert">
       {view.error} <button onClick={exit}>{host ? 'Fechar sala' : 'Sair'}</button>
     </div>}
     <LobbyRoomView snapshot={snapshot} role={host ? 'host' : 'guest'} playerId={view.playerId}
