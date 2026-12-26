@@ -17,7 +17,7 @@ const localContent = new Map([
   ['impostor-da-palavra', 'Quem vai jogar?'], ['mimica', 'Cada jogador ou equipe faz uma mímica por rodada.'],
   ['nem-ferrando', 'Limite de Ferros'], ['pista-unica', 'Quem vai jogar?'],
   ['quem-sou-eu', 'Passe o celular para a galera'], ['taboo', 'Permitir pulos'],
-  ['top-10', 'Quem começa mediando?'],
+  ['top-10', 'Monte sua mesa'],
 ])
 const blocked = ['__lan-lobby-v2', '__lan-lobby-v2/criar', '__lan-lobby-v2/entrar', '__lan-diagnostic', '__lan-core', '__lan-room-v2', '__lan-room',
   'settings/multiplayer-help', 'experiments/qr-webrtc',
@@ -159,7 +159,7 @@ async function run(pkg, profile, offline, path = '') {
         await go('/games/' + id)
         await wait('document.querySelector("h1")?.innerText===' + JSON.stringify(title), id)
         assert(!await js('/multiplayer local|criar sala|entrar em sala/i.test(document.body.innerText)'), 'LAN ' + id)
-        await clickButton(/^(Configurar partida|Começar|Criar temas|Abrir baralho)/, 'local entry ' + id)
+        await clickButton(id === 'top-10' ? /^Jogar$/ : /^(Configurar partida|Começar|Criar temas|Abrir baralho)/, 'local entry ' + id)
         const next = '/games/' + id + (id === 'ultima-pista' ? '/play' : '/setup')
         const rendered = id === 'ultima-pista'
           ? `!!document.querySelector('[role="group"][aria-label="Ordem das cartas"]')?.getClientRects().length`
