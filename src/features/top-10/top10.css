@@ -413,3 +413,15 @@
     padding: 4px 8px;
   }
 }
+
+@media (max-height: 600px) {
+  .ten-board button {
+    min-height: 44px;
+  }
+  .ten-play h1 {
+    font-size: 1.125rem;
+  }
+  .ten .ten-play {
+    gap: 4px;
+  }
+}
