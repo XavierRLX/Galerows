@@ -34,3 +34,13 @@ O build nativo iOS usa os mesmos seis plugins do MVP Android. A lista foi extra�
 - Repetir a validação nas duas bases, testar a retomada de sessão e publicar o artefato aprovado de recuperação pelo mesmo workflow. Conferir o inventário, o service worker e o modo offline após reabrir a PWA. A V1 não interpreta sessões criadas com o baralho V2. Não iniciar uma partida por cima de uma sessão que precise ser recuperada.
 
 A referência anterior verificada foi [44ab3e2](https://github.com/XavierRLX/Galerows/actions/runs/51639677831), com 221 arquivos e SHA-256 agregado `32c50065a712b835f156ab4fbc68b2ae3e2078a7773575a4ca460817d4197301`. Revalidar o digest se houver outra mudança na main.
+
+## Evidências de interface
+
+Capturas do Chrome com perfil de teste, 100 cartas e modo offline preparado. [Entrada](qa/home.png) · [Equipes](qa/teams.png) · [Partida em 320 × 568](qa/board-320.png) · [Gabarito privado](qa/key.png) · [Pontuação](qa/hit.png) · [Resumo](qa/summary.png) · [Resultado](qa/result.png).
+
+Para repetir o ensaio, crie uma mesa com Ana e Bia, abra o gabarito e tire o foco da janela. Verifique que as dez posições continuam fechadas. Recarregue com o gabarito aberto. Escolha Bia para a primeira resposta, repita rapidamente o toque e confira 10 pontos. Saia, retorne, abra a décima posição sem pontuar e encerre a carta. A segunda carta deve ter Bia como mediadora. Encerre sem pontuar e confira a vitória de Bia. Use a revanche, descarte a nova sessão e teste a mesma sequência em equipes, dando dez pontos para cada uma.
+
+O ensaio de tamanho usa Chrome em 320 × 568, 360 × 640, 375 × 667, 390 × 844, 412 × 915, 430 × 932, 768 × 1024, 1440 × 900 e 844 × 390. A medição de texto substitui o conteúdo da grade renderizada pelas perguntas e respostas de cada idioma, fechadas e abertas, com nomes curtos. Não foram detectados cortes nas células ou rolagem horizontal. Em telas pequenas e na horizontal algumas cartas abertas usam rolagem local. O fluxo também foi exercitado com movimento reduzido, insets simulados de 47 e 34 px e texto a 200%.
+
+Android 13 com WebView 101 em emulador e iPhone 17 com iOS 26.5 em simulador foram usados para inspecionar a partida e as áreas seguras durante o desenvolvimento. A navegação de teste no iOS foi automatizada em uma cópia de QA. Nenhum aparelho físico foi usado. A distribuição nativa fica fora do pipeline do Pages.
