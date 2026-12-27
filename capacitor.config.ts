@@ -24,6 +24,18 @@ const config: CapacitorConfig = {
       '@capacitor/status-bar',
     ],
   },
+  ios: {
+    // Free MVP: exclude monetization SDKs from the iOS native binary.
+    // Shared TypeScript modules remain installed for future releases.
+    includePlugins: [
+      '@capacitor/app',
+      '@capacitor/haptics',
+      '@capacitor/network',
+      '@capacitor/preferences',
+      '@capacitor/splash-screen',
+      '@capacitor/status-bar',
+    ],
+  },
   plugins: {
     SystemBars: {
       insetsHandling: 'css',
