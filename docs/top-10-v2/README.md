@@ -1,5 +1,7 @@
 # Top 10 V2 • Conteúdo e curadoria
 
+Para a versão integrada consulte [a experiência, os testes visuais e o procedimento de recuperação](experiencia.md). Os números abaixo registram a etapa de curadoria.
+
 A edição de 26/12/2026 tem 100 cartas com dez respostas cada. O aplicativo inclui o mesmo jogo em português brasileiro, inglês americano e espanhol latino-americano. A [auditoria da V1](auditoria.md) registra as decisões sobre as 50 originais. O [inventário](inventario.md) reúne perguntas, posições, valores, variações de nomes, períodos e referências das 1.000 respostas da V2.
 
 | Tema | Fácil | Intermediária | Difícil | Total |
