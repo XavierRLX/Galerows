@@ -1,3 +1,7 @@
+import { loadTop10Deck } from './content/top10Content.service'
+import { LocalPreferences } from '../../lib/capacitor/preferences'
+import { contentOverrideKey, STORAGE_KEYS } from '../../lib/storage/storage.keys'
+import { useTop10Store } from './top10.store'
 import { describe, expect, it } from 'vitest'
 import type { GameParticipant } from '../players/players.types'
 import type { Top10Deck } from './content/top10Content.types'
@@ -104,4 +108,32 @@ describe('Top 10 session', () => {
     const session = createTop10Session(participants, [], { mode: 'individual', roundsPerEntity: 1, firstMediatorId: participants[0].id }, deck, noShuffle)
     expect(getTop10Winners(session)).toHaveLength(3)
   })
+})
+
+it('resumes V1 with its original scores and starts the next game on V2 despite a stale override', async () => {
+  const { deck: legacy } = await loadTop10Deck('pt-BR', 1)
+  const key = contentOverrideKey('top-10', 'pt-BR')
+  const store = useTop10Store.getState
+  const config = { mode: 'individual', roundsPerEntity: 1, firstMediatorId: participants[0].id } as const
+  const session = createTop10Session(participants, [], config, legacy, noShuffle)
+  const scored = revealTop10Answer(session, 1, legacy, participants[1].id)
+  try {
+    await LocalPreferences.setJson(key, legacy)
+    await LocalPreferences.setJson(STORAGE_KEYS.top10Session, scored)
+    await store().initialize('pt-BR')
+    expect(store().session).toEqual(scored)
+    expect(store().deck?.version).toBe(1)
+    await store().discard()
+    await store().start(participants, [], config)
+    const current = store().session
+    expect(current?.deckVersion).toBe(2)
+    await store().initialize('pt-BR')
+    expect(store().session).toEqual(current)
+    const queue = buildReusableCardQueue(store().deck!, 101)
+    expect(new Set(queue.slice(0, 100)).size).toBe(100)
+    expect(queue[99]).not.toBe(queue[100])
+  } finally {
+    await LocalPreferences.remove(key)
+    await store().discard()
+  }
 })

@@ -1,80 +1,253 @@
-import { ArrowRight, Crown, Eye, EyeOff, Flag, Home, Lock, Trophy } from 'lucide-react'
+import { Crown, Eye, Lock, Trophy } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from '../../components/layout/Header'
 import { Button } from '../../components/ui/Button'
-import { Card } from '../../components/ui/Card'
-import { Modal } from '../../components/ui/Modal'
-import { cn } from '../../lib/utils/cn'
+
+import { Top10Dialog } from './Top10Dialog'
+
+import { AppLifecycle } from '../../lib/capacitor/app'
 import { AppHaptics } from '../../lib/capacitor/haptics'
 import type { Top10Rank } from './content/top10Content.types'
-import { getCurrentTop10Card, getCurrentTop10Mediator, getEligibleTop10ScoringEntities, getTop10AnswerPoints, getTop10Entities } from './top10.session'
+import {
+  getCurrentTop10Card,
+  getCurrentTop10Mediator,
+  getEligibleTop10ScoringEntities,
+  getTop10AnswerPoints,
+  getTop10Entities,
+  rankTop10Entities,
+} from './top10.session'
 import { useTop10Store } from './top10.store'
 import { useTop10Initialization } from './useTop10Initialization'
-import { useTop10Theme } from './useTop10Theme'
-
-const ranks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as Top10Rank[]
+import { Top10Stage } from './Top10Stage'
+import { useTop10Action } from './useTop10Action'
 
 export function Top10PlayScreen() {
   const navigate = useNavigate()
   const { deck, session, initialized, reveal, endCard, continueSummary } = useTop10Store()
-  const [selectedRankState, setSelectedRankState] = useState<{ cardIndex: number; rank: Top10Rank | null }>({ cardIndex: -1, rank: null })
-  const [answerKeyState, setAnswerKeyState] = useState<{ cardIndex: number; visible: boolean }>({ cardIndex: -1, visible: false })
+  const { run, busy, failure } = useTop10Action()
+  const [panel, setPanel] = useState<'key' | 'scores' | Top10Rank | null>(null)
+  const close = () => setPanel(null)
   useTop10Initialization()
-  useTop10Theme()
   useEffect(() => {
     if (initialized && !session) navigate('/games/top-10', { replace: true })
     if (session?.phase === 'finished') navigate('/games/top-10/result', { replace: true })
   }, [initialized, navigate, session])
-  if (!deck || !session) return <div className="p-6 text-slate-400">Carregando partida...</div>
-  const selectedRank = selectedRankState.cardIndex === session.currentCardIndex ? selectedRankState.rank : null
-  const answerKeyVisible = answerKeyState.cardIndex === session.currentCardIndex && answerKeyState.visible
-  const setSelectedRank = (rank: Top10Rank | null) => setSelectedRankState({ cardIndex: session.currentCardIndex, rank })
-  const toggleAnswerKey = () => setAnswerKeyState((current) => ({
-    cardIndex: session.currentCardIndex,
-    visible: current.cardIndex === session.currentCardIndex ? !current.visible : true,
-  }))
+  useEffect(() => {
+    const listener = AppLifecycle.onAppStateChange((active) => {
+      if (!active) close()
+    })
+    document.addEventListener('visibilitychange', close)
+    window.addEventListener('pagehide', close)
+    window.addEventListener('blur', close)
+    return () => {
+      void listener.then((dispose) => dispose())
+      document.removeEventListener('visibilitychange', close)
+      window.removeEventListener('pagehide', close)
+      window.removeEventListener('blur', close)
+    }
+  }, [])
+  if (!deck || !session || session.phase === 'finished') return <p role="status">Carregando partida…</p>
   const card = getCurrentTop10Card(session, deck)
-  if (!card && session.phase !== 'finished') return <div className="p-6 text-slate-400">Não foi possível localizar a carta atual.</div>
+  if (!card) return <Header title="Carta indisponível" backTo="/games/top-10" />
   const entities = getTop10Entities(session)
-  const eligibleEntities = getEligibleTop10ScoringEntities(session)
+  const name = (id: string | null) => entities.find((e) => e.id === id)?.name
   const mediator = getCurrentTop10Mediator(session)
-  const selectedAnswer = selectedRank ? card?.answers.find((answer) => answer.rank === selectedRank) : null
-  const selectedAlreadyRevealed = selectedRank ? Boolean(session.revealedAnswers[String(selectedRank)]) : false
-
-  if (session.phase === 'round-summary') {
-    const last = session.history.at(-1)
-    const finishing = session.currentCardIndex + 1 >= session.cardQueue.length
-    const lastMediator = entities.find((entity) => entity.id === last?.mediatorEntityId)
-    return <div className="min-h-dvh pb-10"><Header backTo="/games/top-10" title="Resumo da carta" />
-      <section className="px-5 py-8 text-center"><Trophy className="mx-auto text-red-300" size={64} /><h1 className="mt-4 text-3xl font-black">{last?.theme}</h1><p className="mt-2 text-slate-400">{last?.question}</p><p className="mt-3 inline-flex items-center gap-2 rounded-full bg-red-950/40 px-4 py-2 text-sm font-black text-red-200"><Crown size={16} />Mediador: {lastMediator?.name}</p>
-        <Card className="mx-auto mt-6 max-w-lg overflow-hidden text-left">{entities.map((entity) => <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 last:border-0" key={entity.id}><span className="font-bold">{entity.name}</span><span className="font-black text-red-300">{session.scores[entity.id] ?? 0} pts</span></div>)}</Card>
-        <Card className="mx-auto mt-5 max-w-lg p-5 text-left"><h2 className="text-lg font-black">Acertos desta carta</h2>{last?.reveals.length ? <div className="mt-3 grid gap-2">{last.reveals.filter((item) => item.entityId).map((item) => { const answer = card?.answers.find((entry) => entry.rank === item.rank); const entity = entities.find((entry) => entry.id === item.entityId); return <div className="rounded-2xl bg-white/5 p-3 text-sm" key={`${item.rank}-${item.entityId}`}><strong className="text-red-300">#{item.rank}</strong> {answer?.label} · {entity?.name} +{item.points}</div> })}</div> : <p className="mt-3 text-sm text-slate-400">Nenhum ponto registrado nesta carta.</p>}</Card>
-        <Button className="mx-auto mt-6 w-full max-w-lg bg-[#991b1b] text-white hover:bg-[#b91c1c]" size="lg" onClick={async () => { const finished = await continueSummary(); if (finished) navigate('/games/top-10/result'); else await AppHaptics.light() }}>{finishing ? 'Ver resultado' : 'Próxima carta'}<ArrowRight size={19} /></Button>
-      </section></div>
-  }
-
-  return <div className="min-h-dvh pb-10"><Header backTo="/games/top-10" title={`Rodada ${session.currentCardIndex + 1}/${session.cardQueue.length}`} action={<span className="text-sm font-black text-red-300">Top 10</span>} />
-    <div className="border-b border-white/10 px-4 py-3"><div className="flex gap-2 overflow-x-auto pb-1">{entities.map((entity) => <span className={cn('shrink-0 rounded-xl border px-3 py-2 text-xs font-bold', entity.id === session.currentMediatorId ? 'border-red-400 bg-red-900/40 text-red-100' : 'border-red-900/50 bg-red-950/20 text-red-100')} key={entity.id}>{entity.id === session.currentMediatorId ? 'Mediador · ' : ''}{entity.name} · {session.scores[entity.id] ?? 0}</span>)}</div></div>
-    <section className="px-5 py-6"><div className="mx-auto max-w-lg text-center"><p className="text-sm font-black uppercase tracking-[0.18em] text-red-300">{card?.theme}</p><h1 className="mt-2 text-3xl font-black leading-tight">{card?.question}</h1><p className="mt-3 inline-flex items-center gap-2 rounded-full bg-red-950/40 px-4 py-2 text-sm font-black text-red-200"><Crown size={16} />Mediador: {mediator?.name}</p><p className="mt-3 text-sm leading-6 text-slate-400">A lista começa escondida. O mediador revela o gabarito para conferir os chutes e registrar pontos.</p></div>
-      <Button className="mx-auto mt-5 flex w-full max-w-lg" variant={answerKeyVisible ? 'danger' : 'secondary'} onClick={toggleAnswerKey}>{answerKeyVisible ? <EyeOff size={18} /> : <Eye size={18} />}{answerKeyVisible ? 'Ocultar gabarito' : 'Ver gabarito'}</Button>
-      <Card className="mx-auto mt-6 max-w-lg overflow-hidden border-red-900/50 bg-red-950/15">{ranks.map((rank) => {
-        const answer = card?.answers.find((item) => item.rank === rank)
-        const revealed = session.revealedAnswers[String(rank)]
-        const entity = revealed?.entityId ? entities.find((item) => item.id === revealed.entityId) : null
-        const canOpen = answerKeyVisible && !revealed
-        return <button className={cn('flex min-h-16 w-full items-center gap-3 border-b border-white/10 px-4 text-left last:border-0', revealed ? 'bg-red-900/20' : canOpen ? 'hover:bg-white/5' : 'cursor-default')} disabled={!canOpen} key={rank} onClick={() => setSelectedRank(rank)} type="button">
-          <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-2xl font-black', revealed ? 'bg-red-700 text-white' : 'bg-slate-900 text-red-300')}><span className="sr-only">Rank </span>{rank}</span>
-          <span className="min-w-0 flex-1"><span className="block font-black">{revealed || answerKeyVisible ? answer?.label : 'Resposta oculta'}</span>{revealed ? <span className="mt-1 block text-xs text-slate-400">{entity ? `${entity.name} ganhou ${revealed.points} pontos` : 'Revelada sem pontuar'}{answer?.note ? ` · ${answer.note}` : ''}</span> : <span className="mt-1 flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-slate-500">{answerKeyVisible ? <Eye size={13} /> : <Lock size={13} />}{getTop10AnswerPoints(rank)} pontos</span>}</span>
-        </button>
-      })}</Card>
-      <div className="mx-auto mt-5 grid max-w-lg gap-3"><Button className="bg-[#991b1b] text-white hover:bg-[#b91c1c]" size="lg" onClick={async () => { await endCard(); await AppHaptics.medium() }}><Flag size={19} />Encerrar carta</Button><Button size="lg" variant="ghost" onClick={() => navigate('/games/top-10')}><Home size={18} />Sair e continuar depois</Button></div>
-    </section>
-    <Modal open={selectedRank !== null && !selectedAlreadyRevealed} title={selectedRank ? `Revelar #${selectedRank}` : 'Revelar'} onClose={() => setSelectedRank(null)}>
-      <div className="text-sm leading-6 text-slate-300"><p>Escolha quem acertou para somar {selectedRank ? getTop10AnswerPoints(selectedRank) : 0} pontos, ou revele sem pontuar.</p><p className="mt-2 text-red-200">Mediador da rodada: {mediator?.name} não pontua.</p>{selectedAnswer?.note ? <p className="mt-2 text-red-200">Nota da fonte: {selectedAnswer.note}</p> : null}</div>
-      <div className="mt-5 grid gap-2">{eligibleEntities.map((entity) => <Button className="justify-between bg-[#991b1b] text-white hover:bg-[#b91c1c]" key={entity.id} variant="primary" onClick={async () => { if (!selectedRank) return; await reveal(selectedRank, entity.id); setSelectedRank(null); await AppHaptics.light() }}><span>{entity.name}</span><span>+{selectedRank ? getTop10AnswerPoints(selectedRank) : 0}</span></Button>)}</div>
-      <Button className="mt-3 w-full" variant="secondary" onClick={async () => { if (!selectedRank) return; await reveal(selectedRank, null); setSelectedRank(null); await AppHaptics.light() }}><Eye size={18} />Revelar sem ponto</Button>
-      <Button className="mt-2 w-full" variant="ghost" onClick={() => setSelectedRank(null)}><EyeOff size={18} />Cancelar</Button>
-    </Modal>
-  </div>
+  const reveals = Object.values(session.revealedAnswers)
+  const next = session.mediatorQueue[session.currentCardIndex + 1]
+  const answers = [...card.answers].sort((a, b) => a.rank - b.rank)
+  const selected = answers.find((a) => a.rank === panel)
+  const scores = (summary = false) => (
+    <ol>
+      {rankTop10Entities(session).map((e) => (
+        <li className="ten-row" key={e.id}>
+          <strong>{e.name}</strong>
+          {summary && (
+            <span>+{reveals.reduce((total, r) => total + (r.entityId === e.id ? r.points : 0), 0)}</span>
+          )}
+          <b>{session.scores[e.id]} pts</b>
+        </li>
+      ))}
+    </ol>
+  )
+  if (session.phase === 'round-summary')
+    return (
+      <Top10Stage>
+        <Header title="Resumo da carta" backTo="/games/top-10" />
+        <section className="ten-center">
+          <Trophy className="ten-gold" size={48} />
+          <h1>{card.theme}</h1>
+          <p>
+            {reveals.length}/10 reveladas · Mediador: {mediator?.name}
+          </p>
+          <div className="ten-box">
+            <p className="ten-tag">Ganhos da carta e total</p>
+            {scores(true)}
+          </div>
+          {card.curiosity && <p>{card.curiosity}</p>}
+          {!!reveals.length && (
+            <details>
+              <summary>Ver respostas reveladas</summary>
+              {reveals.map((r) => (
+                <p key={r.rank}>
+                  #{r.rank} {answers.find((a) => a.rank === r.rank)?.label} · {name(r.entityId) ?? 'Sem ponto'} +
+                  {r.points}
+                </p>
+              ))}
+            </details>
+          )}
+        </section>
+        <footer>
+          {failure && <p role="alert">{failure}</p>}
+          {next && <p>Próximo mediador: {name(next)}</p>}
+          <Button
+            className="ten-main"
+            disabled={busy}
+            onClick={() =>
+              void run(async () => {
+                await continueSummary()
+              })
+            }
+          >
+            {next ? 'Próxima carta' : 'Ver resultado'}
+          </Button>
+        </footer>
+      </Top10Stage>
+    )
+  const award = (rank: Top10Rank, id: string | null) =>
+    void run(async () => {
+      close()
+      await reveal(rank, id)
+      void AppHaptics.light()
+    })
+  const latest = reveals.sort((a, b) => a.revealedAt.localeCompare(b.revealedAt)).at(-1)
+  return (
+    <Top10Stage>
+      <Header
+        title={`Rodada ${session.currentCardIndex + 1}/${session.cardQueue.length}`}
+        backTo="/games/top-10"
+        action={
+          <Button variant="secondary" onClick={() => setPanel('scores')}>
+            Placar
+          </Button>
+        }
+      />
+      <section className="ten-play" key={session.currentCardIndex}>
+        <div className="ten-tag">{card.theme}</div>
+        <h1>{card.question}</h1>
+        <p className="ten-host">
+          <Crown size={17} /> Mediador: {mediator?.name}
+        </p>
+        <div className="ten-board" role="group" aria-label={`Ranking, ${reveals.length} de 10 reveladas`}>
+          {answers.map(({ rank, label }) => {
+            const r = session.revealedAnswers[rank]
+            return (
+              <button
+                className={!r ? 'sealed' : r.points ? 'hit' : 'open'}
+                key={rank}
+                disabled={!r}
+                onClick={() => setPanel(rank)}
+              >
+                <b>{String(rank).padStart(2, '0')}</b>
+                {r ? (
+                  <span>
+                    {label}
+                    <small>{r.entityId ? name(r.entityId) + ' +' + r.points : 'Sem ponto'}</small>
+                  </span>
+                ) : (
+                  <>
+                    <Lock aria-label="Resposta oculta" size={15} />
+                    <span>{getTop10AnswerPoints(rank)} pt</span>
+                  </>
+                )}
+              </button>
+            )
+          })}
+        </div>
+        <p role="status">
+          {latest
+            ? latest.entityId
+              ? `${name(latest.entityId)} ganhou ${latest.points} ${latest.points === 1 ? 'ponto' : 'pontos'}`
+              : `#${latest.rank} revelada sem ponto`
+            : 'Só o mediador deve abrir o gabarito.'}
+        </p>
+      </section>
+      <footer>
+        {failure && <p role="alert">{failure}</p>}
+        <div className="ten-actions">
+          {reveals.length < 10 && (
+            <Button className="ten-main" disabled={busy} onClick={() => setPanel('key')}>
+              <Eye size={17} />
+              Ver gabarito
+            </Button>
+          )}
+          <Button
+            variant="secondary"
+            disabled={busy}
+            onClick={() =>
+              void run(async () => {
+                await endCard()
+                void AppHaptics.medium()
+              })
+            }
+          >
+            Encerrar carta
+          </Button>
+        </div>
+      </footer>
+      {panel === 'scores' && (
+        <Top10Dialog title="Placar" close={close}>
+          {scores()}
+        </Top10Dialog>
+      )}
+      {panel === 'key' && (
+        <Top10Dialog key="list" title={`Só para ${mediator?.name}`} close={close}>
+          <p>Toque na resposta para revelar.</p>
+          {answers.map((a) => (
+            <button
+              key={a.rank}
+              className="ten-row"
+              disabled={!!session.revealedAnswers[a.rank]}
+              onClick={() => setPanel(a.rank)}
+            >
+              <strong>
+                {a.rank}. {a.label}
+                {!!a.aliases?.length && (
+                  <small className="block font-normal text-slate-300">{a.aliases.join(' · ')}</small>
+                )}
+              </strong>
+              <b>
+                {getTop10AnswerPoints(a.rank)} {a.rank === 10 ? 'ponto' : 'pontos'}
+              </b>
+            </button>
+          ))}
+        </Top10Dialog>
+      )}
+      {selected && (
+        <Top10Dialog key={selected.rank} title={`#${selected.rank} · ${selected.label}`} close={close}>
+          {session.revealedAnswers[selected.rank] && (
+            <p>
+              {name(session.revealedAnswers[selected.rank]?.entityId ?? null) ?? 'Sem ponto'} ·{' '}
+              {session.revealedAnswers[selected.rank]?.points} pts
+            </p>
+          )}
+          {selected.note && <p>{selected.note}</p>}
+          {card.source && <p className="text-sm">Fonte: {card.source}</p>}
+          {!session.revealedAnswers[selected.rank] && (
+            <>
+              <h2>Quem acertou?</h2>
+              {getEligibleTop10ScoringEntities(session).map((e) => (
+                <Button key={e.id} className="ten-main" disabled={busy} onClick={() => award(selected.rank, e.id)}>
+                  {e.name} +{getTop10AnswerPoints(selected.rank)}
+                </Button>
+              ))}
+              <Button variant="secondary" onClick={() => award(selected.rank, null)}>
+                Revelar sem ponto
+              </Button>
+            </>
+          )}
+        </Top10Dialog>
+      )}
+    </Top10Stage>
+  )
 }
