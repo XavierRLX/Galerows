@@ -21,6 +21,8 @@ export function validateTop10Deck(value: unknown, expectedLocale?: SupportedLoca
     return { valid: errors.length === 0, errors }
   }
 
+  const v2 = typeof value.version === 'number' && value.version >= 2
+  const questions = new Set<string>()
   const cardIds = new Set<number>()
   value.cards.forEach((card, cardIndex) => {
     const path = `$.cards[${cardIndex}]`
@@ -29,7 +31,17 @@ export function validateTop10Deck(value: unknown, expectedLocale?: SupportedLoca
     if (cardId !== null && cardIds.has(cardId)) errors.push(`${path}.id está duplicado.`)
     if (cardId !== null) cardIds.add(cardId)
     requireString(card, 'theme', path, errors)
-    requireString(card, 'question', path, errors)
+    const question = requireString(card, 'question', path, errors)
+    if (v2) {
+      if (question) checkUnique(questions, question, path + '.question', errors)
+      for (const key of ['category', 'unit', 'source']) requireString(card, key, path, errors)
+      if (typeof card.period !== 'string' || !/^\d{4}(-\d{2}-\d{2}|–\d{4})?$/.test(card.period)) errors.push(path + '.period inválido.')
+      if (typeof card.url !== 'string' || !isHttps(card.url)) errors.push(path + '.url inválida.')
+      if (card.direction !== 'asc' && card.direction !== 'desc') errors.push(path + '.direction inválida.')
+      if (typeof card.difficulty !== 'string' || !['easy', 'medium', 'hard'].includes(card.difficulty)) errors.push(path + '.difficulty inválida.')
+    }
+    const names = new Set<string>()
+    let previous: number | null = null
     if (!Array.isArray(card.answers) || card.answers.length !== 10) {
       errors.push(`${path}.answers deve ter exatamente 10 respostas.`)
       return
@@ -41,7 +53,23 @@ export function validateTop10Deck(value: unknown, expectedLocale?: SupportedLoca
       const rank = requireNumber(answer, 'rank', answerPath, errors, isRank, 'deve ser um inteiro entre 1 e 10')
       if (rank !== null && answerRanks.has(rank)) errors.push(`${answerPath}.rank está duplicado.`)
       if (rank !== null) answerRanks.add(rank)
-      requireString(answer, 'label', answerPath, errors)
+      const label = requireString(answer, 'label', answerPath, errors)
+      if (v2) {
+        if (label) checkUnique(names, label, answerPath, errors)
+        if (answer.aliases !== undefined) {
+          if (!Array.isArray(answer.aliases)) errors.push(answerPath + '.aliases inválido.')
+          else for (const alias of answer.aliases) {
+            if (typeof alias !== 'string' || !alias.trim()) errors.push(answerPath + '.aliases inválido.')
+            else checkUnique(names, alias, answerPath, errors)
+          }
+        }
+        const current = requireNumber(answer, 'value', answerPath, errors, Number.isFinite, 'deve ser finito')
+        if (rank !== answerIndex + 1 || (current !== null && previous !== null &&
+          (card.direction === 'asc' ? current <= previous : current >= previous))) {
+          errors.push(answerPath + ' fora de ordem ou empatada.')
+        }
+        previous = current
+      }
       if (answer.note !== undefined && (typeof answer.note !== 'string' || !answer.note.trim())) errors.push(`${answerPath}.note deve ser um texto preenchido.`)
     })
     ranks.forEach((rank) => {
@@ -65,6 +93,16 @@ export function validateDeckParity(decks: Top10Deck[]): ContentValidation {
   decks.slice(1).forEach((deck) => {
     const ids = deck.cards.map((card) => card.id).sort((a, b) => a - b)
     if (ids.join('|') !== referenceIds.join('|')) errors.push(`${deck.locale}: os IDs das cartas não correspondem a ${reference.locale}.`)
+    const byId = new Map(deck.cards.map(card => [card.id, card]))
+    for (const card of reference.cards) {
+      const other = byId.get(card.id)
+      if (!other) continue
+      const fields = ['category', 'difficulty', 'period', 'direction', 'source', 'url'] as const
+      if (fields.some(key => card[key] !== other[key]) || card.answers.some((a, i) =>
+        a.rank !== other.answers[i]?.rank || a.value !== other.answers[i]?.value)) {
+        errors.push(deck.locale + ': divergência na carta ' + card.id)
+      }
+    }
     if (deck.deckId !== reference.deckId) errors.push(`${deck.locale}: deckId diferente do baralho de referência.`)
     if (deck.version !== reference.version) errors.push(`${deck.locale}: version diferente do baralho de referência.`)
   })
@@ -89,4 +127,15 @@ function requireNumber(record: Record<string, unknown>, key: string, path: strin
   const value = record[key]
   if (typeof value !== 'number' || !predicate(value)) { errors.push(`${path}.${key} ${message}.`); return null }
   return value
+}
+
+function checkUnique(seen: Set<string>, text: string, path: string, errors: string[]) {
+  const key = text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+  if (!key || seen.has(key)) errors.push(path + ' vazio ou duplicado.')
+  seen.add(key)
+}
+
+function isHttps(url: string) {
+  try { return new URL(url).protocol === 'https:' }
+  catch { return false }
 }
