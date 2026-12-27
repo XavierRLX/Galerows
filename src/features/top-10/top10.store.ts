@@ -31,14 +31,17 @@ export const useTop10Store = create<Top10State>((set, get) => ({
   initialize: async (locale) => {
     if (get().loading) return
     set({ loading: true })
-    const { deck } = await loadTop10Deck(locale)
     const saved = await LocalPreferences.getJson<unknown>(STORAGE_KEYS.top10Session)
+    const resumeVersion = saved && typeof saved === 'object' && 'deckVersion' in saved
+      && typeof saved.deckVersion === 'number' ? saved.deckVersion : undefined
+    const { deck } = await loadTop10Deck(locale, resumeVersion)
     if (saved === null) {
       set({ deck, session: null, initialized: true, loading: false, resumeError: null })
       return
     }
     if (!isTop10SessionCompatible(saved, deck)) {
-      set({ deck, session: null, initialized: true, loading: false, resumeError: 'A partida salva usa outra versão do baralho e precisa ser reiniciada.' })
+      const current = await loadTop10Deck(locale)
+      set({ deck: current.deck, session: null, initialized: true, loading: false, resumeError: 'A partida salva usa outra versão do baralho e precisa ser reiniciada.' })
       return
     }
     set({ deck, session: saved, initialized: true, loading: false, resumeError: null })
@@ -61,7 +64,9 @@ export const useTop10Store = create<Top10State>((set, get) => ({
   },
   discard: async () => {
     await LocalPreferences.remove(STORAGE_KEYS.top10Session)
-    set({ session: null, resumeError: null })
+    const locale = get().deck?.locale
+    const deck = locale ? (await loadTop10Deck(locale)).deck : null
+    set({ deck, session: null, resumeError: null })
   },
 }))
 

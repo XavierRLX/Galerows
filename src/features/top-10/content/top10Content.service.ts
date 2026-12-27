@@ -11,11 +11,21 @@ const packagedDecks: Record<SupportedLocale, unknown> = { 'pt-BR': ptDeck, 'en-U
 
 export type LoadedTop10Deck = { deck: Top10Deck; source: 'override' | 'packaged' | 'fallback'; warnings: string[] }
 
-export async function loadTop10Deck(locale: SupportedLocale): Promise<LoadedTop10Deck> {
+export async function loadTop10Deck(locale: SupportedLocale, resumeVersion?: number): Promise<LoadedTop10Deck> {
   const override = await LocalPreferences.getJson<unknown>(contentOverrideKey('top-10', locale))
   if (override) {
     const validation = validateTop10Deck(override, locale)
-    if (validation.valid) return { deck: override as Top10Deck, source: 'override', warnings: [] }
+    if (validation.valid) {
+      const deck = override as Top10Deck
+      if (deck.version === resumeVersion || (resumeVersion === undefined && deck.version >= ptDeck.version)) {
+        return { deck, source: 'override', warnings: [] }
+      }
+    }
+  }
+  // The V1 queue may contain retired IDs. Only an existing game can load this snapshot.
+  if (resumeVersion === 1) {
+    const snapshot = await import(`./legacy/${locale}.json`)
+    return { deck: assertTop10Deck(snapshot.default, locale), source: 'packaged', warnings: [] }
   }
   return resolvePackagedTop10Deck(locale)
 }
