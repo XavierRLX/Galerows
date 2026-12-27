@@ -84,6 +84,7 @@ export function Top10PlayScreen() {
             <p className="ten-tag">Ganhos da carta e total</p>
             {scores(true)}
           </div>
+          {card.curiosity && <p>{card.curiosity}</p>}
           {!!reveals.length && (
             <details>
               <summary>Ver respostas reveladas</summary>
@@ -211,6 +212,9 @@ export function Top10PlayScreen() {
             >
               <strong>
                 {a.rank}. {a.label}
+                {!!a.aliases?.length && (
+                  <small className="block font-normal text-slate-300">{a.aliases.join(' · ')}</small>
+                )}
               </strong>
               <b>
                 {getTop10AnswerPoints(a.rank)} {a.rank === 10 ? 'ponto' : 'pontos'}
@@ -228,6 +232,7 @@ export function Top10PlayScreen() {
             </p>
           )}
           {selected.note && <p>{selected.note}</p>}
+          {card.source && <p className="text-sm">Fonte: {card.source}</p>}
           {!session.revealedAnswers[selected.rank] && (
             <>
               <h2>Quem acertou?</h2>
