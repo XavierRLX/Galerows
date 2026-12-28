@@ -23,17 +23,19 @@ describe('HubScreen usage badges', () => {
     render(<MemoryRouter initialEntries={['/']}><HubScreen /></MemoryRouter>)
     expect(screen.getAllByRole('button', { name: /^Jogar agora / })).toHaveLength(1)
     expect(screen.getAllByRole('button', { name: /^Em breve / })).toHaveLength(3)
-    expect(screen.getByRole('button', { name: 'Selecionar Impostor da Palavra' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mostrar todos os jogos' })).toHaveAttribute('aria-expanded', 'false')
     expect(screen.getAllByRole('button', { name: /^Ir para / })).toHaveLength(10)
     expect(screen.queryByRole('button', { name: /Voltar à sala/ })).not.toBeInTheDocument()
   })
 
-  it('shows the featured coverflow with all ten quick-access previews on the Home', () => {
+  it('expands all ten quick-access previews on demand', async () => {
     render(<MemoryRouter><HubScreen /></MemoryRouter>)
     expect(screen.getByRole('region', { name: 'Carrossel de jogos' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Cidade Dorme' })).toBeInTheDocument()
+    expect(screen.queryAllByRole('button', { name: /^Selecionar / })).toHaveLength(0)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Mostrar todos os jogos' }))
     expect(screen.getAllByRole('button', { name: /^Selecionar / })).toHaveLength(10)
-    expect(screen.queryByRole('button', { name: 'Mostrar todos os jogos' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Recolher jogos' })).toHaveAttribute('aria-expanded', 'true')
     for (const name of ['Cidade Dorme', 'Impostor da Palavra', 'Pista Única', 'Nem Ferrando']) {
       expect(screen.getByRole('button', { name: `Selecionar ${name}` })).toBeInTheDocument()
     }
@@ -52,7 +54,7 @@ describe('HubScreen usage badges', () => {
     await user.click(screen.getByRole('button', { name: 'Multiplayer local' }))
     expect(screen.getByRole('status')).toHaveTextContent('3 jogos')
     expect(screen.getAllByRole('button', { name: /^Ir para / })).toHaveLength(3)
-    await user.click(screen.getByRole('button', { name: 'Selecionar Impostor da Palavra' }))
+    await user.click(screen.getByRole('button', { name: 'Ir para Impostor da Palavra' }))
     expect(screen.getByRole('button', { name: 'Jogar agora Impostor da Palavra' })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /^Jogar agora / })).toHaveLength(1)
     await user.click(screen.getByRole('button', { name: 'Todos' }))

@@ -17,13 +17,12 @@ beforeAll(async () => { await initializeI18n() })
 afterEach(cleanup)
 
 describe('GameCoverflow', () => {
-  it('shows one playable featured card and quick-access previews', () => {
+  it('shows one playable featured card with previews collapsed initially', () => {
     renderCarousel()
     expect(screen.getByRole('heading', { name: games[0].name })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /^Jogar agora / })).toHaveLength(1)
-    expect(screen.getByRole('button', { name: `Selecionar ${games[1].name}` })).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: /^Selecionar / })).toHaveLength(games.length)
-    expect(screen.queryByRole('button', { name: 'Mostrar todos os jogos' })).not.toBeInTheDocument()
+    expect(screen.queryAllByRole('button', { name: /^Selecionar / })).toHaveLength(0)
+    expect(screen.getByRole('button', { name: 'Mostrar todos os jogos' })).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('wraps around the catalog in both directions without repeating the selected game', async () => {
@@ -53,14 +52,16 @@ describe('GameCoverflow', () => {
     expect(screen.getByRole('heading', { name: games[2].name })).toBeInTheDocument()
   })
 
-  it('selects directly from mini previews with the full catalog always exposed', async () => {
+  it('selects directly from expanded previews and collapses after selection', async () => {
     const user = userEvent.setup()
     renderCarousel()
+    await user.click(screen.getByRole('button', { name: 'Mostrar todos os jogos' }))
+    expect(screen.getAllByRole('button', { name: /^Selecionar / })).toHaveLength(games.length)
     await user.click(screen.getByRole('button', { name: `Selecionar ${games[3].name}` }))
     expect(screen.getByRole('heading', { name: games[3].name })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mostrar todos os jogos' })).toHaveAttribute('aria-expanded', 'false')
+    await user.click(screen.getByRole('button', { name: 'Mostrar todos os jogos' }))
     expect(screen.getByRole('button', { name: `Selecionar ${games[3].name}` })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getAllByRole('button', { name: /^Selecionar / })).toHaveLength(games.length)
-    expect(screen.queryByRole('button', { name: 'Recolher jogos' })).not.toBeInTheDocument()
   })
 
   it('keeps the same card DOM node moving between front and side positions', async () => {

@@ -21,7 +21,7 @@
   --hub-lime: #d2f86a;
   --hub-purple: #b8a0ff;
   min-height: 100dvh;
-  padding-bottom: 36px;
+  padding-bottom: 12px;
   background: radial-gradient(ellipse 90% 260px at 80% 0, #b8a0ff13, transparent), #101014;
   color: #f5f3ef;
   font-family: 'Hub DM Sans', sans-serif;
@@ -35,19 +35,7 @@
   padding-inline: 18px;
 }
 .hub-header { padding-top: 20px; }
-.hub-brand-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-.hub-brand-row h1 { margin: 0; }
-.hub-brand-row h1 img { display: block; width: 141px; height: auto; }
-.hub-home .hub-settings {
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border: 1px solid #ffffff20;
-  border-radius: 50%;
-  background: #23212a;
-  color: #e8e0ee;
-}
-.hub-shortcuts { margin-top: 22px; }
+.hub-shortcuts { margin-top: 0; }
 .hub-group-card {
   position: relative;
   isolation: isolate;
@@ -88,8 +76,7 @@
   transform: rotate(-6deg);
   box-shadow: 4px 5px 0 #ffffff46;
 }
-.hub-group-icon svg { transform: rotate(6deg); }
-.hub-group-sparkle { position: absolute; top: -11px; right: -5px; font-size: 20px; color: #fff8d5; }
+.hub-group-icon img { display: block; width: 82%; height: 82%; object-fit: contain; transform: rotate(6deg); }
 .hub-group-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
 .hub-group-copy strong {
   font: 800 clamp(19px, 5.8vw, 24px)/1.05 'Hub Bricolage', sans-serif;
@@ -106,7 +93,7 @@
   background: #211a2c;
   color: var(--hub-lime);
 }
-.hub-catalog { padding-top: 26px; }
+.hub-catalog { padding-top: 16px; }
 .hub-section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 14px; }
 .hub-section-heading h2 { margin: 0; font: 800 25px/1.15 'Hub Bricolage', sans-serif; letter-spacing: -.7px; }
 .hub-section-heading > span { flex-shrink: 0; color: #b5aebe; font-size: 11px; }
@@ -225,16 +212,19 @@
 .hub-card-hit-area:disabled { cursor: default; }
 .hub-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .hub-ad { grid-column: 1 / -1; }
-.hub-upcoming { padding-top: 30px; }
+.hub-upcoming { padding-top: 12px; }
 .hub-upcoming .hub-section-heading h2 { font-size: 19px; color: #e0d6eb; }
-.hub-upcoming-list { display: grid; gap: 9px; }
+.hub-upcoming-list { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; padding: 3px; margin: -3px; }
+.hub-upcoming-list::-webkit-scrollbar { display: none; }
+.hub-upcoming-list > .hub-game-soon { flex: 0 0 clamp(145px, 43vw, 215px); scroll-snap-align: start; }
+.hub-upcoming .hub-section-heading { margin-bottom: 7px; }
 .hub-game-soon {
   aspect-ratio: auto;
-  min-height: 74px;
+  min-height: 62px;
   flex-direction: row;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: 8px;
+  padding: 8px 10px;
   border-color: #ffffff13;
   border-radius: 14px;
   background: #1b1922;
@@ -243,13 +233,16 @@
 .hub-game-soon .hub-game-art { position: relative; z-index: auto; flex: 0 0 45px; height: 45px; border-radius: 12px; background: #30293a; color: #bcb1c9; }
 .hub-game-soon .hub-game-art::after { display: none; }
 .hub-game-soon .hub-game-body { padding: 0; }
-.hub-game-soon .hub-game-body h3 { margin-bottom: 5px; font-size: 17px; }
+.hub-game-soon .hub-game-body h3 { margin-bottom: 5px; font-size: 14px; }
 .hub-game-soon .hub-game-meta { gap: 8px; color: #aaa1b8; font-size: 10px; }
 .hub-game-soon .hub-soon-label { color: var(--hub-purple); font-weight: 700; }
-.hub-endnote { margin: 27px 18px 0; text-align: center; color: #a49bad; font-size: 10px; }
+.hub-footer { max-width: 680px; margin: 8px auto 0; padding-inline: 18px; display: grid; justify-items: center; gap: 2px; }
+.hub-settings-link { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #b5aebe; background: transparent; border: 0; }
+.hub-settings-link:hover { color: #fff; }
+.hub-upcoming-list .hub-game-art { flex-basis: 34px; height: 34px; }
+.hub-upcoming-list .hub-game-art svg { width: 24px; height: 24px; }
 @media (hover: hover) {
   .hub-group-card:hover { background: #c4b0ff; }
-  .hub-home .hub-settings:hover { background: #302a38; }
   .hub-card-hit-area:not(:disabled):hover { background: #ffffff08; }
 }
 @media (min-width: 540px) {
@@ -260,7 +253,6 @@
 }
 @media (max-width: 359px) {
   .hub-header, .hub-catalog, .hub-upcoming { padding-inline: 15px; }
-  .hub-brand-row h1 img { width: 130px; }
   .hub-group-card { gap: 10px; padding: 12px; min-height: 96px; }
   .hub-group-icon { flex-basis: 51px; height: 54px; border-radius: 15px; }
   .hub-group-copy strong { font-size: 19px; }
@@ -297,12 +289,9 @@ body:has(.hub-home) { min-width: 0; background: #101014; }
 /* Compact Home rail — same design language across S25 FE, S23 and smaller phones.
    Never compress touch targets below 44px on the game-selector grid. */
 @media (max-width: 539px) {
-  .hub-home { padding-bottom: 24px; }
+  .hub-home { padding-bottom: 8px; }
   .hub-header { padding-top: clamp(8px, 1.5dvh, 13px); }
-  .hub-brand-row h1 img { width: min(130px, 38vw); }
-  .hub-home .hub-settings { width: 40px; height: 40px; }
-  .hub-shortcuts { margin-top: clamp(7px, 1.25dvh, 11px); }
-  .hub-group-card {
+    .hub-group-card {
     min-height: 0;
     height: clamp(62px, 9dvh, 78px);
     padding: 8px 12px;
@@ -314,8 +303,6 @@ body:has(.hub-home) { min-width: 0; background: #101014; }
     height: clamp(42px, 6.5dvh, 52px);
     border-radius: 13px;
   }
-  .hub-group-icon svg { width: 25px; height: 25px; }
-  .hub-group-sparkle { font-size: 16px; top: -10px; }
   .hub-group-copy { gap: 2px; }
   .hub-group-copy strong { font-size: clamp(17px, 4.8vw, 21px); }
   .hub-group-copy > span { font-size: 10px; line-height: 1.2; }
@@ -325,7 +312,7 @@ body:has(.hub-home) { min-width: 0; background: #101014; }
   .hub-section-heading h2 { font-size: clamp(20px, 5.8vw, 24px); }
   .hub-filters { gap: 7px; padding: 2px; margin: -2px -2px 7px; }
   .hub-filters button {
-    min-height: 35px;
+    min-height: 44px;
     padding-inline: 12px;
     font-size: 10.5px;
   }
@@ -333,27 +320,13 @@ body:has(.hub-home) { min-width: 0; background: #101014; }
 }
 
 @media (min-width: 540px) and (max-height: 1120px) {
-  .hub-shortcuts { margin-top: 16px; }
   .hub-group-card { min-height: 82px; padding-block: 10px; }
   .hub-catalog { padding-top: 18px; }
 }
-
-.hub-offline {
-  max-width: 680px;
-  margin: 12px auto 0;
-  padding-inline: 18px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 14px;
-  color: #dedbe6;
-}
-.hub-offline button {
-  min-height: 44px;
-  font-weight: 700;
-  color: var(--hub-lime);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.hub-game-art:has(.hub-cover-loading) { background: #2c2834; }
+.hub-game-art img.hub-cover-loading { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .hub-game-art:has(.hub-cover-loading) { animation: hub-cover-pulse 1.2s ease-in-out infinite alternate; }
+  .hub-game-art img { transition: opacity 180ms ease; }
+  @keyframes hub-cover-pulse { to { background: #3b3545; } }
 }

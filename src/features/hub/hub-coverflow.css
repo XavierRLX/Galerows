@@ -11,15 +11,15 @@
 .hub-coverflow-stage {
   position: relative;
   display: block;
-  height: clamp(340px, 101vw, 450px);
+  height: clamp(360px, 55dvh, 510px);
   overflow: hidden;
   isolation: isolate;
   perspective: 780px;
 }
 .hub-coverflow-item {
   position: absolute;
-  width: clamp(195px, 60vw, 264px);
-  height: clamp(328px, 96vw, 416px);
+  width: clamp(230px, 68vw, 350px);
+  height: calc(100% - 16px);
   left: 50%;
   top: 50%;
   border-radius: 22px;
@@ -170,7 +170,15 @@
   font-variant-numeric: tabular-nums;
 }
 .hub-carousel-position span { color: #827b8e; }
-.hub-quick-access { margin: 9px 0 0; }
+.hub-quick-access { margin: 4px 0 0; }
+.hub-quick-toggle { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid #ffffff16; border-radius: 12px; background: #1b1922; color: #f5f3ef; font-size: 13px; font-weight: 700; text-align: left; }
+.hub-quick-toggle svg { color: var(--hub-purple); flex-shrink: 0; }
+.hub-quick-toggle svg:last-child { transition: transform 160ms; }
+.hub-quick-toggle[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+.hub-quick-count { margin-left: auto; color: #b5aebe; font-weight: 400; font-size: 11px; }
+.hub-quick-list[hidden] { display: none; }
+.hub-quick-list:not([hidden]) { margin-top: 8px; }
+
 .hub-quick-heading { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
 .hub-quick-heading h3 { display: flex; align-items: center; gap: 8px; margin: 0; font: 800 18px/1.2 'Hub Bricolage', sans-serif; }
 .hub-quick-heading h3 svg { color: var(--hub-purple); }
@@ -281,7 +289,7 @@
   box-shadow: 0 0 10px #d2f86a55;
 }
 @media (max-width: 359px) {
-  .hub-coverflow-item { width: clamp(195px, 60vw, 228px); }
+  .hub-coverflow-item { width: clamp(210px, 70vw, 250px); }
   .hub-carousel-dots button { width: 21px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -293,20 +301,20 @@
 @media (max-width: 539px) {
   .hub-coverflow { margin-inline: -18px; }
   .hub-coverflow-stage {
-    height: clamp(190px, calc(100dvh - 535px), 320px);
+    height: clamp(280px, calc(100dvh - 465px), 440px);
   }
   .hub-coverflow-item {
-    width: clamp(158px, 48vw, 215px);
+    width: clamp(218px, 70vw, 340px);
     height: calc(100% - 12px);
   }
-  .hub-game-coverflow .hub-game-body { padding: 48px 10px 10px; }
+  .hub-game-coverflow .hub-game-body { padding: 70px 14px 14px; }
   .hub-game-coverflow .hub-game-body h3 {
-    font-size: clamp(18px, 4.9vw, 22px);
+    font-size: clamp(22px, 6vw, 29px);
     letter-spacing: -0.4px;
     margin-bottom: 4px;
   }
   .hub-game-coverflow .hub-game-description {
-    font-size: 9.5px;
+    font-size: 11px;
     line-height: 1.25;
     margin-bottom: 6px;
   }
@@ -317,8 +325,8 @@
   }
   .hub-game-coverflow .hub-game-meta svg { width: 12px; height: 12px; }
   .hub-game-coverflow .hub-play {
-    min-height: 36px;
-    font-size: 11.5px;
+    min-height: 44px;
+    font-size: 13px;
     border-radius: 11px;
   }
   .hub-game-coverflow .hub-game-badges { inset: 9px 9px auto; }
@@ -327,7 +335,7 @@
   .hub-carousel-controls { margin-top: 0; gap: 10px; }
   .hub-carousel-controls > button,
   .hub-carousel-controls > span:first-child,
-  .hub-carousel-controls > span:last-child { width: 36px; height: 36px; }
+  .hub-carousel-controls > span:last-child { width: 44px; height: 44px; }
   .hub-carousel-dots { margin: 0 auto 6px; gap: 0; }
   .hub-carousel-dots button { width: 25px; height: 22px; }
   .hub-quick-access { margin-top: 0; }
@@ -359,9 +367,9 @@
   .hub-quick-card > span { font-size: 8px; }
 }
 @media (max-width: 539px) and (max-height: 735px) {
-  .hub-game-coverflow .hub-game-description { display: none; }
+  .hub-game-coverflow .hub-game-description { -webkit-line-clamp: 1; }
   .hub-game-coverflow .hub-game-body { padding-top: 42px; }
-  .hub-game-coverflow .hub-game-body h3 { font-size: 18px; }
+  .hub-game-coverflow .hub-game-body h3 { font-size: 22px; }
 }
 @media (min-width: 540px) {
   .hub-quick-list {
@@ -377,17 +385,21 @@
 /* Very short phones keep the complete game launcher above the gesture bar
    when possible; for extreme display scaling the Home still scrolls naturally. */
 @media (max-width: 539px) and (max-height: 700px) {
-  .hub-coverflow-stage { height: 184px; }
+  .hub-coverflow-stage { height: clamp(240px, calc(100dvh - 440px), 320px); }
   .hub-carousel-dots button { height: 18px; }
   .hub-quick-heading { margin-bottom: 4px; }
-  .hub-coverflow-item { width: clamp(142px, 43vw, 165px); }
+  .hub-coverflow-item { width: clamp(208px, 68vw, 300px); }
 }
 
 /* Tablets and foldables retain the exact same five-column game hub,
    without scaling the cards and empty spacing proportionally to width. */
 @media (min-width: 540px) and (max-height: 1120px) {
-  .hub-coverflow-stage { height: clamp(288px, 40dvh, 340px); }
-  .hub-coverflow-item { height: calc(100% - 14px); width: clamp(210px, 29vw, 240px); }
+  .hub-coverflow-stage { height: clamp(340px, 50dvh, 500px); }
+  .hub-coverflow-item { height: calc(100% - 14px); width: clamp(250px, 40vw, 355px); }
   .hub-quick-list { grid-template-columns: repeat(5, minmax(0, 96px)); justify-content: center; }
   .hub-quick-card { min-height: 70px; }
+}
+
+@media (max-width: 539px) {
+  .hub-home-web .hub-coverflow-stage { height: clamp(260px, calc(100dvh - 510px), 420px); }
 }

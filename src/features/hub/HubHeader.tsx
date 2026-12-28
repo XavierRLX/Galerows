@@ -1,22 +1,14 @@
 import { isPublicWeb, publicAsset } from '../../app/appMode'
-import { ArrowUpRight, Settings, UsersRound } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { Button } from '../../components/ui/Button'
 
 export function HubHeader() {
   const { t } = useTranslation('hub')
   const navigate = useNavigate()
   return (
     <header className="hub-header">
-      <div className="hub-brand-row">
-        <h1 aria-label="Galerows — Jogos da Galera">
-          <img alt="" aria-hidden="true" height="178" width="530" src={publicAsset('/assets/brand/galerows-wordmark.svg')} />
-        </h1>
-        <Button aria-label={t('settings')} className="hub-settings" size="icon" variant="ghost" onClick={() => navigate('/settings')}>
-          <Settings aria-hidden="true" size={21} />
-        </Button>
-      </div>
+      <h1 className="hub-visually-hidden">Galerows — {t('subtitle')}</h1>
 
       <nav className="hub-shortcuts" aria-label={t('shortcuts')}>
         <button
@@ -27,8 +19,7 @@ export function HubHeader() {
           onClick={() => navigate('/players')}
         >
           <span className="hub-group-icon" aria-hidden="true">
-            <UsersRound size={29} strokeWidth={2.3} />
-            <span className="hub-group-sparkle">✦</span>
+            <img alt="" width="44" height="44" src={publicAsset('/assets/brand/galerows-mark.svg')} />
           </span>
           <span className="hub-group-copy">
             <strong>{t('myGroup')}</strong>

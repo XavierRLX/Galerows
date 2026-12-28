@@ -51,6 +51,7 @@
     "reconnect": "Room disconnected. Resume or reconnect; do not create another room."
   },
   "settings": {
+    "offlineTitle": "Offline games",
     "title": "Settings",
     "language": "Language",
     "offlineNote": "Your language choice is saved on this device and the app continues to work offline.",

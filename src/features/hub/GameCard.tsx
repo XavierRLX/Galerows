@@ -34,6 +34,7 @@ export function GameCard({ game, badgeLabel, badgeLabels = badgeLabel ? [badgeLa
   const { showFakeAd } = useFakeAd()
   const opening = useRef(false)
   const [busy, setBusy] = useState(false)
+  const [imageState, setImageState] = useState<'loading' | 'ready' | 'error'>('loading')
   const available = game.status === 'available'
   const modes = getGameModeCapabilities(game)
   const name = t(`games.${game.id}.name`, { defaultValue: game.name })
@@ -63,7 +64,9 @@ export function GameCard({ game, badgeLabel, badgeLabels = badgeLabel ? [badgeLa
   return (
     <article className={`hub-game${presentation === 'coverflow' ? ' hub-game-coverflow' : ''}${available ? '' : ' hub-game-soon'}`} style={style} aria-hidden={presentation === 'coverflow' && !isActive ? true : undefined} aria-labelledby={`hub-game-${game.id}`}>
       <div className="hub-game-art" aria-hidden="true">
-        {game.coverImage ? <img src={publicAsset(game.coverImage)} alt="" loading={featured ? 'eager' : 'lazy'} decoding="async" /> : <GameIcon name={game.iconName} size={38} />}
+        {game.coverImage && imageState !== 'error' ? <img className={imageState === 'loading' ? 'hub-cover-loading' : ''} src={publicAsset(game.coverImage)} alt="" loading={featured || (presentation === 'coverflow' && isActive) ? 'eager' : 'lazy'} decoding="async"
+          ref={node => { if (node?.complete && node.naturalWidth > 0) setImageState('ready') }}
+          onLoad={() => setImageState('ready')} onError={() => setImageState('error')} /> : <GameIcon name={game.iconName} size={38} />}
       </div>
       {available ? (
         <div className="hub-game-badges" aria-hidden={badgeLabels.length === 0 && !isFavorite}>

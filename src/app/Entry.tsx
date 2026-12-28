@@ -1,5 +1,6 @@
 import { lazy, Suspense, useSyncExternalStore } from 'react'
-import { shouldRenderGameApp, subscribeToNavigation } from './appMode'
+import { gameBase, shouldRenderGameApp, subscribeToNavigation, usesBrowserRoutes } from './appMode'
+import { ScreenSkeleton } from '../components/layout/ScreenSkeleton'
 
 function loadFailed() {
   return {
@@ -21,7 +22,9 @@ const Landing = lazy(() => import('../features/landing/LandingPage')
 
 export function Entry() {
   const playing = useSyncExternalStore(subscribeToNavigation, shouldRenderGameApp)
-  return <Suspense fallback={<div className="p-6 text-white" role="status">Carregando Galerows…</div>}>
+  const path = usesBrowserRoutes() ? window.location.pathname : window.location.hash.slice(1).split(/[?#]/, 1)[0]
+  const hub = path === gameBase || path === gameBase + '/' || path === '/'
+  return <Suspense fallback={<ScreenSkeleton variant={!playing ? 'landing' : hub ? 'hub' : 'screen'} />}>
     {playing ? <Game /> : <Landing />}
   </Suspense>
 }

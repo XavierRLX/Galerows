@@ -1,0 +1,31 @@
+/* Standalone styles: visible before lazy landing and game chunks arrive. */
+.screen-skeleton { min-height: 100dvh; background: #101014; color: #f5f3ef; padding: max(12px, env(safe-area-inset-top)) 18px 14px; }
+.sk-layout { max-width: 644px; margin: auto; display: grid; gap: 12px; }
+.sk-layout i { display: block; background: #292631; border-radius: 10px; animation: sk-pulse 1.25s ease-in-out infinite alternate; }
+.sk-group { height: clamp(62px, 9dvh, 78px); border-radius: 17px !important; }
+.sk-heading { height: 24px; width: 58%; }
+.sk-small { width: 43%; height: 18px; }
+.sk-filters, .sk-upcoming { display: flex; gap: 8px; overflow: hidden; }
+.sk-filters i { width: 26%; height: 44px; border-radius: 999px; }
+.sk-stage { height: clamp(280px, calc(100dvh - 465px), 440px); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.sk-stage i { flex: none; width: 70%; max-width: 340px; height: 96%; border-radius: 22px; }
+.sk-stage i:first-child, .sk-stage i:last-child { width: 24%; height: 76%; opacity: .65; }
+.sk-controls { width: 42%; height: 30px; margin: auto; }
+.sk-all-games { height: 44px; }
+.sk-upcoming i { flex: 0 0 43%; height: 62px; }
+.sk-title { height: 43px; }
+.sk-line { height: 13px; }
+.sk-short { width: 42%; }
+.sk-medium { width: 72%; }
+.sk-cta { width: 48%; height: 52px; margin-top: 14px; }
+.sk-content { height: 42dvh; }
+.screen-skeleton--landing .sk-layout { max-width: 1216px; }
+.sk-landing-header { display: flex; align-items: center; justify-content: space-between; min-height: 55px; border-bottom: 1px solid #ffffff12; }
+.sk-brand { width: 145px; height: 42px; }
+.sk-menu { width: 44px; height: 44px; }
+.sk-landing-hero { display: grid; gap: 24px; padding-top: 28px; }
+.sk-copy { display: grid; gap: 14px; align-content: center; }
+.sk-landing-hero .sk-stage { height: clamp(320px, 50dvh, 540px); }
+@media (min-width: 760px) { .screen-skeleton--landing { padding-inline: 56px; } .sk-landing-hero { grid-template-columns: 1fr 1fr; min-height: 650px; } .sk-title { height: 65px; } }
+@keyframes sk-pulse { from { background-color: #24212c; } to { background-color: #393442; } }
+@media (prefers-reduced-motion: reduce) { .sk-layout i { animation: none; } }
