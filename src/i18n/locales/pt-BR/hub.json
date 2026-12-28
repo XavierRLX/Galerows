@@ -1,5 +1,7 @@
 {
   "offlinePack": {
+    "compactIdle": "Baixar jogos offline",
+    "requiresHttps": "Para baixar os jogos, acesse por HTTPS.",
     "idle": "10 jogos neste aparelho",
     "unsupported": "Preparo indisponível. Use uma conexão para jogar.",
     "checking": "Verificando arquivos…",
@@ -20,6 +22,7 @@
   "description": "Junte sua galera. Que vença o melhor.",
   "gamesTitle": "Escolha um jogo",
   "settings": "Abrir configurações",
+  "settingsLabel": "Configurações",
   "playNow": "Jogar agora",
   "comingSoon": "Em breve",
   "featuredBadge": "Destaque",

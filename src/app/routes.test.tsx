@@ -9,7 +9,7 @@ beforeAll(async () => { await initializeI18n() })
 afterEach(() => cleanup())
 async function playGameFromHub(user: ReturnType<typeof userEvent.setup>, name: string) {
   // The complete quick-access grid is always visible; no expansion is required.
-  await user.click(screen.getByRole('button', { name: `Selecionar ${name}` }))
+  await user.click(screen.getByRole('button', { name: `Ir para ${name}` }))
   const play = await screen.findByRole('button', { name: `Jogar agora ${name}` })
   await waitFor(() => {
     expect(Number(play.closest<HTMLElement>('.hub-coverflow-item')?.style.getPropertyValue('--card-focus'))).toBeGreaterThan(.95)

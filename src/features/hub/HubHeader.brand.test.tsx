@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { initializeI18n } from '../../i18n'
+import { HubScreen } from './HubScreen'
 import { HubHeader } from './HubHeader'
 
 const nativeLanAvailable = vi.hoisted(() => vi.fn(() => false))
@@ -15,10 +16,10 @@ afterEach(() => {
   nativeLanAvailable.mockReturnValue(false)
 })
 
-const renderHeader = () => render(
+const renderHeader = (full = false) => render(
   <MemoryRouter initialEntries={['/']}>
     <Routes>
-      <Route path="/" element={<HubHeader />} />
+      <Route path="/" element={full ? <HubScreen /> : <HubHeader />} />
       <Route path="/players" element={<p>Grupo aberto</p>} />
       <Route path="/settings" element={<p>Configurações abertas</p>} />
     </Routes>
@@ -29,8 +30,9 @@ describe('Hub header — game launcher', () => {
   it('keeps the official brand in a compact header with no marketing hero', () => {
     const { container } = renderHeader()
     const heading = screen.getByRole('heading', { level: 1, name: 'Galerows — Jogos da Galera' })
-    expect(heading.querySelector('img')).toHaveAttribute('src', '/assets/brand/galerows-wordmark.svg')
-    expect(heading.querySelector('img')).toHaveAttribute('alt', '')
+    expect(heading).toHaveClass('hub-visually-hidden')
+    expect(container.querySelector('.hub-group-icon img')).toHaveAttribute('src', '/assets/brand/galerows-mark.svg')
+    expect(container.querySelector('.hub-brand-row')).not.toBeInTheDocument()
     expect(container.querySelector('.hub-welcome')).not.toBeInTheDocument()
     expect(container.querySelector('.hub-mode-guide')).not.toBeInTheDocument()
   })
@@ -60,7 +62,7 @@ describe('Hub header — game launcher', () => {
     ['Minha Galera', 'Grupo aberto'],
     ['Abrir configurações', 'Configurações abertas'],
   ])('preserves the %s navigation destination', async (label, destination) => {
-    renderHeader()
+    renderHeader(true)
     await userEvent.setup().click(screen.getByRole('button', { name: label }))
     expect(screen.getByText(destination)).toBeInTheDocument()
   })

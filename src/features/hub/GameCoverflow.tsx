@@ -1,7 +1,7 @@
 import { publicAsset } from '../../app/appMode'
-import { ChevronLeft, ChevronRight, Grid2X2, Heart } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, Grid2X2, Heart } from 'lucide-react'
 import {
-  useCallback, useEffect, useLayoutEffect, useRef, useState,
+  useCallback, useEffect, useId, useLayoutEffect, useRef, useState,
   type PointerEvent, type WheelEvent,
 } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -39,6 +39,8 @@ const SPRING_DAMPING = 18
  */
 export function GameCoverflow({ games, getBadges, isFavorite, onOpenGame }: GameCoverflowProps) {
   const { t } = useTranslation('hub')
+  const [expanded, setExpanded] = useState(false)
+  const quickListId = useId()
   const [selectedId, setSelectedId] = useState<string | undefined>(games[0]?.id)
 
   const gameIds = games.map(game => game.id).join('|')
@@ -332,12 +334,15 @@ export function GameCoverflow({ games, getBadges, isFavorite, onOpenGame }: Game
           })}
         </div>
       </div>
-      <section className="hub-quick-access" aria-label={t('carousel.allGames')}>
-        <div className="hub-quick-heading">
-          <h3><Grid2X2 aria-hidden="true" size={17} />{t('carousel.allGames')}</h3>
-          <span>{t('carousel.availableCount', { count: games.length })}</span>
-        </div>
-        <div className="hub-quick-list">
+      {games.length > 1 && <section className="hub-quick-access" aria-label={t('carousel.allGames')}>
+        <button type="button" className="hub-quick-toggle" aria-expanded={expanded} aria-controls={quickListId}
+          aria-label={t(expanded ? 'carousel.collapse' : 'carousel.showAll')} onClick={() => setExpanded(value => !value)}>
+          <Grid2X2 aria-hidden="true" size={17} />
+          <span>{t('carousel.allGames')}</span>
+          <span className="hub-quick-count">{t('carousel.availableCount', { count: games.length })}</span>
+          <ChevronDown aria-hidden="true" size={17} />
+        </button>
+        <div id={quickListId} hidden={!expanded} className="hub-quick-list">
           {games.map(game => {
             const name = t(`games.${game.id}.name`, { defaultValue: game.name })
             return (
@@ -347,7 +352,12 @@ export function GameCoverflow({ games, getBadges, isFavorite, onOpenGame }: Game
                 className="hub-quick-card"
                 aria-label={t('carousel.select', { name })}
                 aria-pressed={game.id === selected.id}
-                onClick={() => selectIndex(games.findIndex(item => item.id === game.id))}
+                onClick={() => {
+                  selectIndex(games.findIndex(item => item.id === game.id))
+                  setExpanded(false)
+                  stageRef.current?.parentElement?.focus({ preventScroll: true })
+                  stageRef.current?.scrollIntoView?.({ block: 'nearest', behavior: prefersReducedMotion() ? 'instant' : 'smooth' })
+                }}
               >
                 {game.coverImage ? <img src={publicAsset(game.coverImage)} alt="" loading="lazy" decoding="async" /> : null}
                 {isFavorite(game.id)
@@ -358,7 +368,7 @@ export function GameCoverflow({ games, getBadges, isFavorite, onOpenGame }: Game
             )
           })}
         </div>
-      </section>
+      </section>}
     </div>
   )
 }

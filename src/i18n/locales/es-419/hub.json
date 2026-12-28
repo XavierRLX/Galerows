@@ -1,5 +1,7 @@
 {
   "offlinePack": {
+    "compactIdle": "Descargar juegos sin conexión",
+    "requiresHttps": "Usa HTTPS para descargar los juegos.",
     "idle": "10 juegos en este dispositivo",
     "unsupported": "Preparación no disponible. Conéctate para jugar.",
     "checking": "Verificando archivos…",
@@ -20,6 +22,7 @@
   "description": "Reúne al grupo. Que gane el mejor.",
   "gamesTitle": "Elige un juego",
   "settings": "Abrir configuración",
+  "settingsLabel": "Configuración",
   "playNow": "Jugar ahora",
   "comingSoon": "Próximamente",
   "featuredBadge": "Destacado",

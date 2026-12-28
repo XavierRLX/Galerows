@@ -11,6 +11,7 @@ import { usePremiumStore } from '../features/premium/premium.store'
 import { PrivacyNotice } from '../features/privacy/PrivacyNotice'
 import { FirstRunGuide } from '../features/onboarding/FirstRunGuide'
 import { AppRoutes } from './routes'
+import { ScreenSkeleton } from '../components/layout/ScreenSkeleton'
 import { ScrollToTop } from './ScrollToTop'
 import { AsyncErrorNotice, GlobalErrorBoundary } from './AppErrorBoundary'
 import { ActiveGameAwakeManager } from './ActiveGameAwakeManager'
@@ -49,7 +50,7 @@ export function App() {
   const Router = browser ? BrowserRouter : HashRouter
   return <Router basename={browser ? undefined : gameBase}><FakeAdProvider><ScrollToTop /><PrivacyNotice /><FirstRunGuide /><AsyncErrorNotice />
     {ExperimentalRoomSessionProvider
-      ? <Suspense fallback={<div className="min-h-dvh bg-[#101014]" role="status" aria-label="Preparando jogos" />}>
+      ? <Suspense fallback={<ScreenSkeleton variant="hub" />}>
           <ExperimentalRoomSessionProvider>
             <ActiveGameAwakeManager />
             <GlobalErrorBoundary><AppRoutes /></GlobalErrorBoundary>

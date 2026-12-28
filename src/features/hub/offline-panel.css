@@ -1,0 +1,22 @@
+.hub-offline { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; justify-content: space-between; font-size: 13px; color: #dedbe6; }
+.hub-offline button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 11px; border-radius: 10px; background: #d2f86a; color: #202713; font-size: 12px; font-weight: 800; }
+.hub-offline button:disabled { background: #292631; color: #b5aebe; cursor: not-allowed; }
+.hub-offline-top { max-width: 680px; margin: 6px auto 0; padding: 0 18px; }
+.hub-offline-compact { justify-content: space-between; font-size: 12px; gap: 4px 8px; flex-wrap: nowrap; }
+.hub-offline-compact > span { flex: 1 1 110px; }
+.hub-offline-compact[data-offline="ready"] { color: #d2f86a; padding-block: 3px; }
+.hub-offline-compact[data-offline="ready"] > span::before { content: '✓ '; }
+
+/* Subtle icon-only action: small visual footprint, full 44px touch target. */
+.hub-offline-compact .hub-offline-icon {
+  position: relative; isolation: isolate; flex: 0 0 44px; width: 44px; min-height: 44px; padding: 0; border: 0;
+  background: transparent; color: #d2f86a; border-radius: 12px;
+}
+.hub-offline-compact .hub-offline-icon::before {
+  content: ''; position: absolute; z-index: -1; inset: 5px; border-radius: 10px;
+  border: 1px solid #d2f86a38; background: #d2f86a0d;
+}
+.hub-offline-compact .hub-offline-icon:disabled { color: #8c8798; }
+.hub-offline-compact .hub-offline-icon:disabled::before { border-color: #ffffff18; background: #ffffff06; }
+.hub-offline-compact .hub-offline-icon:not(:disabled):hover::before { background: #d2f86a20; }
+.hub-offline-compact .hub-offline-icon:focus-visible { outline: 2px solid #d2f86a; outline-offset: -2px; }

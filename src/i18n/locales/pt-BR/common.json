@@ -51,6 +51,7 @@
     "reconnect": "A sala está desconectada. Use Retomar sala ou Reconectar; não crie outra sala."
   },
   "settings": {
+    "offlineTitle": "Jogos offline",
     "title": "Configurações",
     "language": "Idioma",
     "offlineNote": "A escolha de idioma fica salva neste dispositivo e o app continua funcionando offline.",

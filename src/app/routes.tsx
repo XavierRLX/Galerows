@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core'
 import { lanNativeMvpAvailable } from '../features/multiplayer/lan/lanPlatform'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from '../components/layout/AppShell'
+import { ScreenSkeleton } from '../components/layout/ScreenSkeleton'
 import { canDisplayAds } from '../features/ads/ads.visibility'
 import { contentAdminEnabled } from '../features/content/contentAdmin'
 import { HubScreen } from '../features/hub/HubScreen'
@@ -80,7 +81,7 @@ const CidadeDormePrototype = import.meta.env.DEV
   : null
 
 function RouteLoading() {
-  return <div aria-label="Carregando tela" className="min-h-dvh bg-slate-950" role="status" />
+  return <ScreenSkeleton variant="screen" />
 }
 
 export function AppRoutes() {

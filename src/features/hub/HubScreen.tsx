@@ -1,7 +1,8 @@
 import { isPublicWeb } from '../../app/appMode'
-import { Gamepad2, Smartphone, Users, Wifi } from 'lucide-react'
+import { Gamepad2, Settings, Smartphone, Users, Wifi } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import { canDisplayAds } from '../ads/ads.visibility'
 import { loadGameFavoritesSnapshot } from '../games/gameFavorites.service'
 import type { GameFavoritesSnapshot } from '../games/gameFavorites.types'
@@ -29,6 +30,7 @@ const sessionDiscoverRandom = Math.random()
 
 export function HubScreen() {
   const { t } = useTranslation('hub')
+  const navigate = useNavigate()
   const [modeFilter, setModeFilter] = useState<'all' | 'shared' | 'personal' | 'lan'>('all')
   const isPremium = usePremiumStore((state) => state.isPremium)
   const [usageSnapshot, setUsageSnapshot] = useState<GameUsageSnapshot | null>(null)
@@ -86,9 +88,9 @@ export function HubScreen() {
   const upcomingGames = orderedGames.filter(game => game.status !== 'available')
 
   return (
-    <div className="hub-home">
+    <div className={isPublicWeb() ? "hub-home hub-home-web" : "hub-home"}>
       <HubHeader />
-      {isPublicWeb() && <OfflinePanel />}
+      {isPublicWeb() && <div className="hub-offline-top"><OfflinePanel compact /></div>}
       <section className="hub-catalog" aria-labelledby="hub-games-title">
         <div className="hub-section-heading">
           <h2 id="hub-games-title">{t('gamesTitle')}</h2>
@@ -114,9 +116,13 @@ export function HubScreen() {
       </section>
       {modeFilter === 'all' ? <section className="hub-upcoming" aria-labelledby="hub-upcoming-title">
         <div className="hub-section-heading"><h2 id="hub-upcoming-title">{t('upcomingTitle')}</h2><span>{t('comingSoon')}</span></div>
-        <div className="hub-upcoming-list">{upcomingGames.map(game => <GameCard game={game} key={game.id} />)}</div>
+        <div className="hub-upcoming-list" role="region" aria-label={t('upcomingTitle')} tabIndex={0}>{upcomingGames.map(game => <GameCard game={game} key={game.id} />)}</div>
       </section> : null}
-      <p className="hub-endnote">{t('endnote')}</p>
+      <footer className="hub-footer">
+        <button type="button" className="hub-settings-link" aria-label={t('settings')} onClick={() => navigate('/settings')}>
+          <Settings size={17} aria-hidden="true" /> {t('settingsLabel')}
+        </button>
+      </footer>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { publicAsset, usesBrowserRoutes } from '../../app/appMode'
+import { isPublicWeb, publicAsset, usesBrowserRoutes } from '../../app/appMode'
 import { BookOpen, Check, CircleHelp, FileJson, Info, Mail, ShieldCheck, Star, Wifi } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,6 +12,7 @@ import { canUseNativeAndroidPlayStore, PlayStore } from '../../lib/capacitor/pla
 import { getInstalledAppDetails, type InstalledAppDetails } from '../../lib/capacitor/app'
 import { useSettingsStore } from './settings.store'
 import { createFeedbackMailto } from './feedback'
+import { OfflinePanel } from '../hub/OfflinePanel'
 import { contentAdminEnabled } from '../content/contentAdmin'
 
 const localeLabels: Record<SupportedLocale, string> = {
@@ -62,6 +63,10 @@ export function SettingsScreen() {
           ))}
         </Card>
 
+        {isPublicWeb() && <section className="mt-8" aria-labelledby="offline-heading">
+          <h2 id="offline-heading" className="text-sm font-bold uppercase tracking-wider text-slate-400">{t('settings.offlineTitle')}</h2>
+          <Card className="mt-3 p-4"><OfflinePanel /></Card>
+        </section>}
         <section className="mt-8" aria-labelledby="about-heading">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400" id="about-heading">
             {t('settings.aboutSupport')}
