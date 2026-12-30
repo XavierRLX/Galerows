@@ -34,9 +34,9 @@ it('opens from the hub and restores focus after a native back', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'Dados' }))
   await screen.findByText('Dados desta ferramenta')
   fireEvent(window, new Event('galerows:back', { cancelable: true }))
-  expect(await screen.findByRole('button', { name: 'Dados' })).toHaveFocus()
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Dados' })).toHaveFocus())
   click('Voltar')
-  expect(await screen.findByRole('button', { name: 'Abrir Kit da Galera' })).toHaveFocus()
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Abrir Kit da Galera' })).toHaveFocus())
 })
 it('blocks a second roll and stores one total', async () => {
   await open('dados')
