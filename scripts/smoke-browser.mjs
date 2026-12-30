@@ -155,14 +155,27 @@ async function run(pkg, profile, offline, path = '') {
       assert(!await js('/multiplayer local|criar sala|entrar em sala/i.test(document.body.innerText)'), 'group LAN')
     } else {
       assert(await js('!navigator.onLine'), 'offline mode')
+      // This profile has never opened the kit. Every lazy screen must work from the offline pack.
+      await go('')
+      await wait('!!document.querySelector(".hub-kit")', 'kit shortcut')
+      await js('document.querySelector(".hub-kit").click()')
+      for (const id of ['dados', 'roleta', 'times', 'lousa', 'notas', 'placar', 'tempo', 'moeda', 'letras-numeros']) {
+        await wait('document.querySelectorAll(".kit-grid button").length === 9', 'kit grid')
+        await js('document.getElementById("tool-' + id + '").click()')
+        await wait('!!document.querySelector(".kit .manage") && !document.querySelector(".kit [role=alert]")', 'kit ' + id)
+        assert(await js('location.hash.endsWith("/kit/' + id + '")'), 'kit route ' + id)
+        await js('document.querySelector(".kit header button").click()')
+      }
+      await wait('!!document.querySelector(".kit-grid")', 'kit return')
+      console.log('offline kit tools', 9)
       for (const [id, title] of games) {
         await go('/games/' + id)
         await wait('document.querySelector("h1")?.innerText===' + JSON.stringify(title), id)
         assert(!await js('/multiplayer local|criar sala|entrar em sala/i.test(document.body.innerText)'), 'LAN ' + id)
-        await clickButton(id === 'top-10' ? /^Jogar$/ : /^(Configurar partida|Começar|Criar temas|Abrir baralho)/, 'local entry ' + id)
+        await clickButton(id === 'top-10' ? /^Jogar$/ : /^(Configurar partida|Começar|Criar temas|Puxar caso)/, 'local entry ' + id)
         const next = '/games/' + id + (id === 'ultima-pista' ? '/play' : '/setup')
         const rendered = id === 'ultima-pista'
-          ? `!!document.querySelector('[role="group"][aria-label="Ordem das cartas"]')?.getClientRects().length`
+          ? `[...document.querySelectorAll('button')].some(b => b.innerText.includes('Estou com o celular') && b.offsetWidth)`
           : '[...document.querySelectorAll("h1,h2,p")].some(h => h.textContent.trim()==='
             + JSON.stringify(localContent.get(id)) + ' && h.getClientRects().length>0 && getComputedStyle(h).visibility==="visible")'
         await wait('location.hash.includes(' + JSON.stringify(next) + ') && ' + rendered, 'local content ' + id)

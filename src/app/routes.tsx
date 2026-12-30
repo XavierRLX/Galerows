@@ -37,6 +37,7 @@ const PistaUnicaHomeScreen = lazy(() => import('../features/pista-unica/PistaUni
 const PistaUnicaPlayScreen = lazy(() => import('../features/pista-unica/PistaUnicaPlayScreen').then((module) => ({ default: module.PistaUnicaPlayScreen })))
 const PistaUnicaResultScreen = lazy(() => import('../features/pista-unica/PistaUnicaResultScreen').then((module) => ({ default: module.PistaUnicaResultScreen })))
 const PistaUnicaSetupScreen = lazy(() => import('../features/pista-unica/PistaUnicaSetupScreen').then((module) => ({ default: module.PistaUnicaSetupScreen })))
+const GameTools = lazy(() => import('../features/game-tools/GameTools'))
 const PlayersScreen = lazy(() => import('../features/players/PlayersScreen').then((module) => ({ default: module.PlayersScreen })))
 const GuideScreen = lazy(() => import('../features/onboarding/GuideScreen').then((module) => ({ default: module.GuideScreen })))
 const LanHelpScreen = lazy(() => import('../features/multiplayer/lan/LanHelpScreen').then((module) => ({ default: module.LanHelpScreen })))
@@ -112,6 +113,7 @@ export function AppRoutes() {
           <Route path="games/pista-unica/setup" element={<PistaUnicaSetupScreen />} />
           <Route path="games/pista-unica/play" element={<PistaUnicaPlayScreen />} />
           <Route path="games/pista-unica/result" element={<PistaUnicaResultScreen />} />
+          <Route path="kit/:tool?" element={<GameTools />} />
           <Route path="players" element={<PlayersScreen />} />
           <Route path="players/ranking" element={<RankingScreen />} />
           {contentAdminEnabled ? <Route path="admin/content" element={<ContentAdminScreen />} /> : null}

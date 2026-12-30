@@ -1,3 +1,4 @@
+import { clearBoard } from '../game-tools/boardDb'
 import { LocalPreferences } from '../../lib/capacitor/preferences'
 import { STORAGE_KEYS } from '../../lib/storage/storage.keys'
 import { PRIVACY_NOTICE_VERSION } from './privacy.config'
@@ -14,9 +15,11 @@ export async function markCurrentPrivacyNoticeSeen() {
 
 export async function clearGameplayData() {
   const preservedKeys = new Set<string>([STORAGE_KEYS.locale, STORAGE_KEYS.privacyNoticeVersion, STORAGE_KEYS.firstRunGuideCompleted])
+  await clearBoard()
   await LocalPreferences.clearMatching(key => key.startsWith(APP_STORAGE_PREFIX) && !preservedKeys.has(key))
 }
 
 export async function clearAllLocalData() {
+  await clearBoard()
   await LocalPreferences.clearMatching(key => key.startsWith(APP_STORAGE_PREFIX))
 }

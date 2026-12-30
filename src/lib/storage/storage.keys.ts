@@ -1,4 +1,5 @@
 export const STORAGE_KEYS = {
+  toolPrefix: 'galerows.tools.',
   locale: 'galerows.locale',
   playerGroup: 'galerows.players.group',
   nemFerrandoSession: 'galerows.games.nem-ferrando.session',

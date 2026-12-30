@@ -1,4 +1,5 @@
 {
+  "openKit": "Open Party Kit",
   "offlinePack": {
     "compactIdle": "Download offline games",
     "requiresHttps": "Use HTTPS to download games.",

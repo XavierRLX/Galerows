@@ -1,4 +1,5 @@
 {
+  "openKit": "Abrir Kit del grupo",
   "offlinePack": {
     "compactIdle": "Descargar juegos sin conexión",
     "requiresHttps": "Usa HTTPS para descargar los juegos.",

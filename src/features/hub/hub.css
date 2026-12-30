@@ -330,3 +330,13 @@ body:has(.hub-home) { min-width: 0; background: #101014; }
   .hub-game-art img { transition: opacity 180ms ease; }
   @keyframes hub-cover-pulse { to { background: #3b3545; } }
 }
+
+.hub-shortcuts { display: grid; grid-template-columns: minmax(0,1fr) clamp(54px,17vw,82px); gap: 9px; }
+.hub-kit { display:grid; place-items:center; min-height:44px; background:var(--hub-lime); border-radius:20px; color:#211a2c; box-shadow:inset 0 1px #fff8; }
+.hub-kit svg { width:clamp(32px,9vw,44px); }
+.hub-group-copy { overflow-wrap:anywhere; }
+@media(max-width:390px){
+  .hub-shortcuts .hub-group-card { gap:6px; padding-inline:8px; }
+  .hub-shortcuts .hub-group-icon { flex-basis:34px; width:34px; height:34px; }
+  .hub-group-copy strong { font-size:1.05rem; }
+}
