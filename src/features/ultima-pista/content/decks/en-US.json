@@ -3,187 +3,507 @@
   "gameId": "ultima-pista",
   "deckId": "ultima-pista-core",
   "locale": "en-US",
-  "version": 3,
+  "version": 4,
   "title": "Final Clue Cases",
   "cards": [
     {
       "id": 1,
-      "title": "The Voice After Midnight",
-      "prompt": "A radio host is found dead, but his voice airs after midnight.",
-      "story": "Dário discovered that Lúcio was stealing from the station. At 11:35 p.m., Lúcio killed him and left through the self-locking technical door. The broadcast continued with prerecorded segments, including the midnight announcement. Listeners therefore believed Dário was alive, while the locked door made the death seem impossible.",
+      "title": "Late Request",
+      "prompt": "An hour after the radio host died, he corrected a caller on the air. The caller recognized his own mistake and called the police.",
+      "story": "The night before, a caller requesting a song had given his mom’s name instead of the singer’s. The host laughed and corrected him. The next night the station replayed the whole show. Hearing himself slip up again, the caller told police that conversation was no proof the host was still alive.",
       "essentialFacts": [
-        "Dário died before his voice was heard on the radio.",
-        "The broadcast continued automatically with prerecorded segments.",
-        "Lúcio left through a self-locking door.",
-        "Lúcio's alibi began after the death."
-      ]
-    },
-    {
-      "id": 2,
-      "title": "Cabin Between Stations",
-      "prompt": "A businessman dies alone inside a sealed cable car. Nothing struck the cabin from outside during the trip.",
-      "story": "Otávio traveled with a heavy case of prototypes. His partner Mauro had damaged its strap and left it on an overhead rack, pretending it was secure. When the cable car braked and swayed, the case fell onto Otávio. The broken strap and dust on the rack proved nobody entered the cabin: the object responsible was already inside.",
-      "essentialFacts": [
-        "The case responsible for the death was already inside.",
-        "Braking made the cabin sway and dislodged the case.",
-        "Mauro failed to secure it and lied about the damage.",
-        "Nobody opened the cabin during the trip."
-      ]
-    },
-    {
-      "id": 3,
-      "title": "The Sealed Garden",
-      "prompt": "A botanist dies inside a closed greenhouse. When the door opens, the air and temperature seem normal.",
-      "story": "Caio activated the greenhouse's protection mode, believing it was empty. The system closed the vents and lowered thermal shades while a counter hid Helena from the sensor. The inside handle jammed, and the sun heated the room. When Caio opened the door, he shut down the system and cooled the air, concealing the fatal heat.",
-      "essentialFacts": [
-        "The greenhouse was much hotter before the discovery.",
-        "Protection mode closed the vents and lowered thermal shades.",
-        "The sensor missed Helena behind the metal counter.",
-        "The faulty handle prevented her escape."
-      ]
-    },
-    {
-      "id": 4,
-      "title": "Beneath the Whale",
-      "prompt": "A curator lies beneath an intact whale skeleton. The closed museum shows no fallen bone.",
-      "story": "Rafael discovered that Íris was stealing museum pieces and confronted her on the restoration walkway. She tried to seize his evidence, pushed him through a section without railing, and killed him. Íris moved the body beneath the whale to stage an accident. Unstrained cables and untouched dust proved that no bone had fallen.",
-      "essentialFacts": [
-        "Rafael died after falling from the restoration walkway.",
-        "Íris pushed him during the confrontation over the thefts.",
-        "The body was moved to stage an exhibition accident.",
-        "The cables and dust showed the skeleton had not fallen."
-      ]
-    },
-    {
-      "id": 5,
-      "title": "The Last Screening",
-      "prompt": "The projectionist dies inside a closed booth, yet the movie plays normally for a full audience.",
-      "story": "Nilo was inspecting a lamp with the power off. Teresa thought he had finished and restored power from an outside panel; the faulty fixture killed him. The booth door closed by itself. Later, the programmed system started trailers, the movie, sound, and lights. The normal screening made the audience assume Nilo was still working.",
-      "essentialFacts": [
-        "Nilo died before the screening began.",
-        "An automated system ran the projection.",
-        "Teresa restored power without knowing Nilo was still working.",
-        "Nobody entered the booth during the movie."
-      ]
-    },
-    {
-      "id": 6,
-      "title": "The Mirror Witness",
-      "prompt": "A dead man's last photo shows a suspect beside him when that suspect was in another city.",
-      "story": "Leandro confronted Vítor over diverted payments, and Vítor pushed him from the band platform. A photo marked 10:10 p.m. seemed to show Gustavo beside the victim, though he was in another city. The clock was ninety minutes fast, and Gustavo was only a reflection. Another reflection showed Vítor entering the hall.",
-      "essentialFacts": [
-        "The camera clock was ninety minutes fast.",
-        "Gustavo appeared only as a reflection in the corridor.",
-        "Vítor pushed Leandro from the platform during the argument.",
-        "Another reflection placed Vítor in the hall before the death."
-      ]
-    },
-    {
-      "id": 7,
-      "title": "Tide in the Storage Room",
-      "prompt": "A drowned instructor is found in a completely dry storage room, far from any spilled water.",
-      "story": "Marta tested a current tank alone, though solo use was forbidden. Her safety line snagged when the current changed, and she drowned. Jonas heard the alarm too late. Afraid of punishment for leaving the tank available, he moved her body to storage, dried the path, and drained the tank. The evidence revealed the accident.",
-      "essentialFacts": [
-        "Marta drowned in the training tank.",
-        "Her safety line trapped her during the test.",
-        "Jonas moved the body to hide the unauthorized use.",
-        "Jonas arrived after the accident and did not intend to kill her."
-      ]
-    },
-    {
-      "id": 8,
-      "title": "Snow Without Footprints",
-      "prompt": "An astronomer dies in a snowbound observatory. Only his footprints lead there, yet the dome remained open.",
-      "story": "Álvaro worked alone when a snowplow severed the cable between the sensor and the dome motor. The panel still showed an active sensor, but the closing command could not arrive. Snow blocked the door, the radio battery was dead, and the heater was off. Álvaro died of hypothermia; nobody entered the observatory.",
-      "essentialFacts": [
-        "Nobody entered the observatory after Álvaro.",
-        "The snowplow unknowingly severed the sensor cable.",
-        "The severed cable kept the closing command from reaching the dome.",
-        "The disabled heater and dead radio kept Álvaro from surviving."
-      ]
-    },
-    {
-      "id": 9,
-      "title": "The Motionless Train",
-      "prompt": "A guide dies inside a railcar. The tracks are untouched, yet objects were thrown forward.",
-      "story": "Breno entered a railcar on a rotating platform. Sérgio started a test, believing the area was empty. During the rotation, a poorly secured prop trunk tipped, slid down the aisle, and struck Breno. The railcar never traveled on the tracks, so the dust remained undisturbed, but it changed direction and speed. Semicircular marks explained the movement.",
-      "essentialFacts": [
-        "The railcar moved on a turntable.",
-        "Untouched track dust did not prove absolute stillness.",
-        "An unsecured trunk struck Breno during the rotation.",
-        "Sérgio began the test believing the area was empty."
-      ]
-    },
-    {
-      "id": 10,
-      "title": "Two Cold Cups",
-      "prompt": "An accountant dies beside two cups. One bears lipstick, though no woman entered the studio that night.",
-      "story": "Samuel showed Raul proof of his theft from the theater company. During the argument, Raul released a tall scenery panel to stop him leaving and killed him. He then left two cups to suggest a visitor. The lipstick was old: the cup was a rehearsal prop. Dust, stage makeup, and fresh track marks exposed the staging.",
-      "essentialFacts": [
-        "The lipstick cup was a previously used prop.",
-        "No woman was present that night.",
-        "Raul deliberately released the panel onto Samuel.",
-        "His motive was preventing discovery of the stolen money."
-      ]
-    },
-    {
-      "id": 11,
-      "title": "The Aquarium Shadow",
-      "prompt": "A biologist is found dead, though visitors claim they spoke with her after the estimated time of death.",
-      "story": "Célia died in the technical area when a hose came loose from a badly installed bracket. Hours later, visitors spoke with Marina by the tank. She wore the same violet coat and was seen in profile through curved glass. Marina never claimed to be Célia. The contractor lied about the inspection to conceal negligence.",
-      "essentialFacts": [
-        "The woman by the tank was Marina, not Célia.",
-        "The matching coat and curved glass caused the confusion.",
-        "Célia died after a support failed in the technical area.",
-        "The contractor installed it badly and lied about the inspection."
-      ]
-    },
-    {
-      "id": 12,
-      "title": "Knocks in the Archive",
-      "prompt": "An archivist dies between sealed shelves. Twenty minutes later, three coworkers still hear knocking inside.",
-      "story": "Elias was behind boxes when Joana closed the mobile shelves, believing the aisle was empty. The boxes blocked the sensor, and the closure killed him. She sealed the room without noticing the accident. Twenty minutes later, a dented steel box slowly regained its shape, making its lid strike the shelves. The knocks were not cries for help.",
-      "essentialFacts": [
-        "Misplaced boxes hid Elias from the sensor.",
-        "Joana closed the shelves believing the aisle was empty.",
-        "The knocks came from the metal box regaining its shape.",
-        "The sounds did not mean Elias was still alive."
+        "The caller had made the mistake on an earlier call.",
+        "The station replayed the recorded conversation."
       ]
     },
     {
       "id": 13,
-      "title": "The Chain Inside",
-      "prompt": "A man dies alone behind a chained door. His neighbor heard two people arguing shortly beforehand.",
-      "story": "Paulo, a voice actor, rehearsed a scene alone with two characters, and his neighbor mistook it for an argument. A leak had weakened the support for a hanging planter. It fell and killed him. The door stayed chained because Paulo had locked it himself. A recording on his phone showed that both voices were his.",
+      "title": "Behind Closed Doors",
+      "prompt": "A neighbor heard two men fighting and called the police. Only one man was home, and both kept stumbling over the same word.",
+      "story": "An actor had landed both parts in a cartoon about two brothers. He locked the door and spent the afternoon rehearsing their big fight, switching from a squeak to a growl. Every time he tripped over the family name, he started over. At the fifth death threat, the neighbor called the police.",
       "essentialFacts": [
-        "Paulo performed both sides of the argument alone.",
-        "The leak weakened the hanging planter's mount.",
-        "Paulo was alone and had secured the chain.",
-        "The crash was the planter falling."
+        "He was rehearsing a scene.",
+        "One actor did both voices."
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Three Nights",
+      "prompt": "Dad blew out the last candle and nobody was left in the dark. The family celebrated the end of three nights of cold dinners.",
+      "story": "A storm knocked out power on the whole block for three nights. On the third night Dad heard the fridge hum and tried the light switch. The room lit up. He blew out the last candle and everyone cheered. They could finally heat soup on the electric stove.",
+      "essentialFacts": [
+        "Candles had lit the house during a blackout.",
+        "Power came back on and the lights worked again."
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Across the Aisle",
+      "prompt": "A guide dozed off in a museum railcar. He woke to find the station in the opposite window, undisturbed dust on the rails and a fresh arc on the floor.",
+      "story": "The museum wanted the front of the car facing the entrance. Without spotting the sleeping guide, the crew turned the circular platform supporting the car and its section of track halfway around. The rim scraped the floor. The station switched sides without a single wheel rolling.",
+      "essentialFacts": [
+        "The car sat on a turntable.",
+        "The platform turned halfway around, tracks and all."
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Quiet, Please",
+      "prompt": "As soon as they heard three faint taps on a pipe, the firefighters stopped calling out to the boy. They even shut down the machinery.",
+      "story": "Trapped in a pocket of rubble after the collapse, the boy was too weak to shout. He tapped stones against a pipe beside him. A firefighter noticed the taps came only in the gaps between calls. She asked for complete silence so the crew could follow the sound and know where to dig.",
+      "essentialFacts": [
+        "The boy was answering by tapping the pipe.",
+        "Silence helped the crew locate him by sound."
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Back on the Wall",
+      "prompt": "A collector got his stolen painting back and called the police again. The new frame was too wide and a speck of paint peeked out from under it.",
+      "story": "Hoping to call off the search, the thief returned a cheap copy of the same landscape. The copyist had signed it in the corner. The thief picked a frame that overlapped the canvas to hide the name. A fleck of blue caught the owner’s eye. Under the wood was another painter’s signature.",
+      "essentialFacts": [
+        "The thief returned a copy.",
+        "The frame hid the copyist’s signature."
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Between Stations",
+      "prompt": "A lone passenger died from a blow to the head when a cable car braked. The cabin was intact and the net above his seat hung empty.",
+      "story": "When he boarded, the passenger stuffed a heavy case into the luggage net above his head and left the opening unfastened. The cable car braked hard. The cabin swung, the case slipped out of the net and hit him square on the head. Whatever struck him had been riding with him all along.",
+      "essentialFacts": [
+        "Heavy luggage was unsecured overhead.",
+        "The sudden swing sent the luggage down onto him."
+      ]
+    },
+    {
+      "id": 19,
+      "title": "After You",
+      "prompt": "The grand opening line moved fast until customer 98 walked in. Then the next two people each insisted the other go first.",
+      "story": "The store had promised a year of free ice cream to the hundredth person through the door. A counter above the entrance kept track. When it hit 98, the two friends at the front did the math. Whoever let the other go first would win. They’d never been so polite.",
+      "essentialFacts": [
+        "The hundredth customer won a prize.",
+        "Letting the other person go first meant being number 100."
+      ]
+    },
+    {
+      "id": 20,
+      "title": "Up to the Light",
+      "prompt": "Dad sent a sheet of paper with no words, just pinholes. His daughter turned off the lights, grabbed a flashlight and recognized the sky back home.",
+      "story": "In the big city she missed the stars she used to watch with Dad on the porch. He sketched their patch of sky on paper, poked a hole through each star and erased the pencil marks. In her dark room she shone a flashlight through the paper onto the ceiling. There was the Southern Cross.",
+      "essentialFacts": [
+        "The holes matched the stars’ positions.",
+        "The flashlight projected the pattern onto the ceiling."
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Summer Rain",
+      "prompt": "In a dark room rain ran up a dry wall. When the girl covered a pinprick of light in the curtain, even the cars disappeared.",
+      "story": "A tiny hole in the heavy curtain faced the avenue. Street light coming through that hole cast an upside-down image on the opposite wall. The girl could see cars with their wheels in the air and raindrops climbing. One finger over the hole wiped out the whole avenue.",
+      "essentialFacts": [
+        "Light from outside entered through a tiny hole.",
+        "The wall showed an upside-down view of the street."
+      ]
+    },
+    {
+      "id": 22,
+      "title": "Company Again?",
+      "prompt": "Every time someone opened the fridge, the dog ran to the front door. One day a magnet fell off and he kicked the habit.",
+      "story": "The family brought home a souvenir magnet that played a two-note chime whenever it moved. It sounded just like the doorbell. One tug on the fridge door sent the dog off to greet a visitor. After enough opening and closing, the magnet fell and broke. The house got a lot quieter.",
+      "essentialFacts": [
+        "Moving the fridge door made the magnet chime.",
+        "The dog mistook the chime for the doorbell."
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Two Lines",
+      "prompt": "An instructor drowned at a dive center. Her body lay on towels in a dry storeroom and two wet lines ended at the threshold.",
+      "story": "The instructor drowned in the training tank during a forbidden after-hours practice. The manager had let her in. When he found her dead, he tried to hide the accident by wheeling her to the storeroom on a cart lined with towels. He stopped at the door to unload. The wet wheels left a trail back to the tank.",
+      "essentialFacts": [
+        "She drowned in the training tank.",
+        "The manager used a cart to hide her body in storage."
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Hands Up",
+      "prompt": "Halfway through the solo, the front row let go of their balloons too soon. The deaf boy saw the commotion and grinned without missing a step.",
+      "story": "Each family held a balloon in each hand to release at the end of the show. When the boy started dancing alone, his mother wanted him to see the applause. She dropped the strings and waved her open hands above her head. The whole row followed her lead and he danced on, smiling.",
+      "essentialFacts": [
+        "They let go to free their hands.",
+        "Waving was applause he could see."
+      ]
+    },
+    {
+      "id": 24,
+      "title": "One Tower Left",
+      "prompt": "From the anchored boat Dad saw the church tower slip behind the water tower. He called for the engine before the rocky shore got any closer.",
+      "story": "When they dropped anchor, Dad picked two landmarks to keep track of the boat’s position. He could see a gap between the church and the water tower. When they lined up and the rocks loomed larger, he knew the anchor was dragging along the bottom. He started the engine to get clear.",
+      "essentialFacts": [
+        "The changing alignment showed the boat was moving.",
+        "The anchor dragged as the boat drifted toward the rocks."
+      ]
+    },
+    {
+      "id": 25,
+      "title": "Weigh It Again",
+      "prompt": "At a pay-by-weight buffet she put another empty plate on the scale. The weight went up, the price went down and the cashier apologized.",
+      "story": "She’d picked a large plate, but the cashier had deducted only the weight of a small one. To show the mistake, she set an empty large plate beside her food. The cashier checked its weight, took the extra plate off and corrected the deduction. She’d nearly paid for porcelain.",
+      "essentialFacts": [
+        "The cashier deducted too little for the plate.",
+        "The empty plate showed the correct amount to deduct."
+      ]
+    },
+    {
+      "id": 26,
+      "title": "Cutting Corners",
+      "prompt": "A runner took a shortcut, beat his friend across the line and finished behind him in the standings. The difference was a mat he never stepped on.",
+      "story": "To skip a long bend the runner cut across the grass. A mat on the bend logged each runner’s shoe tag as they passed. His record was missing that checkpoint at the finish. The race added ten minutes for every missed checkpoint. He’d saved just two.",
+      "essentialFacts": [
+        "The shortcut bypassed a checkpoint.",
+        "The time penalty outweighed the time saved."
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Cold Kiss",
+      "prompt": "After the theft a lipstick-stained cup turned up backstage. Seeing the same chip and kiss in three stage photos, the actress ruled out a supposed visitor.",
+      "story": "The thief wanted police looking for someone who’d had coffee with the actress. He grabbed a cup from the set and left it in her dressing room. The kiss was painted on to last all season. She pulled out old photos and rubbed the dry mark. It didn’t even smudge.",
+      "essentialFacts": [
+        "The prop cup already had a painted kiss.",
+        "The thief planted it to suggest a visitor."
+      ]
+    },
+    {
+      "id": 27,
+      "title": "One Flaw",
+      "prompt": "Dad rejected the brand-new model. Only after his daughter damaged the first step could he recognize his childhood home with his eyes closed.",
+      "story": "A flood had swept away the house where Dad grew up. He’d lost his sight, so his daughter made a miniature he could explore with his fingers. His hand stopped at the smooth stairs. Generations of feet had worn a hollow in the wood. She carved it into the step and he smiled.",
+      "essentialFacts": [
+        "He explored the model by touch.",
+        "The hollow recreated the familiar wear on the step."
+      ]
+    },
+    {
+      "id": 28,
+      "title": "Still Ringing",
+      "prompt": "The girl heard her dog’s bell in the fenced yard. As soon as she saw the wire move in the wind, she ran outside to search the street.",
+      "story": "The dog had dug a way under the fence. As he squeezed through, his collar snapped open and caught on a piece of wire. The wind shook the bell right above the hole. The girl spotted the empty collar and took off after the runaway.",
+      "essentialFacts": [
+        "The dog escaped under the fence.",
+        "Wind rang the bell on the snagged collar."
+      ]
+    },
+    {
+      "id": 29,
+      "title": "Right on Time",
+      "prompt": "Under the awning, the table facing the mirrored building loses its sunshine for ten minutes every morning. During the bus strike the shadow never came.",
+      "story": "The awning kept direct sunlight off the table. Morning light bounced off the windows across the street. A tall bus parked between the windows and the café during the driver’s break, cutting off the reflection for ten minutes. Without the bus, the table stayed sunny all morning.",
+      "essentialFacts": [
+        "The building reflected sunlight onto the table.",
+        "The parked bus blocked the reflection."
+      ]
+    },
+    {
+      "id": 30,
+      "title": "One Step Behind",
+      "prompt": "He crossed the line just behind the champion and got a medal for her victory. They were still joined at the wrist.",
+      "story": "The runner couldn’t see the track. She’d trained for months with a guide, a tether linking their wrists to keep them on course and in sync. Down the stretch he dropped a step behind so she’d cross first. This race awarded a medal to the winner’s guide too.",
+      "essentialFacts": [
+        "He guided her using the tether.",
+        "The race also rewarded the champion’s guide."
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Through the Glass",
+      "prompt": "Visitors swore the biologist answered questions after she died. They remembered the purple jacket but put the pen in the wrong hand.",
+      "story": "The biologist died behind the scenes at the aquarium. Unaware, a coworker took the next tour in the team’s purple jacket. Through the curved tunnel glass visitors could barely make out the face of the person writing answers on a board. The coworker wrote left-handed. The biologist always used her right hand.",
+      "essentialFacts": [
+        "Curved glass and matching jackets led to mistaken identity.",
+        "A left-handed coworker answered the questions."
+      ]
+    },
+    {
+      "id": 31,
+      "title": "The Price of a Hole",
+      "prompt": "At the bakery a boy paid more for the hole in a cake than for a slice. A ring of crumbs remained on the counter.",
+      "story": "The bakery baked round cakes and cut out the centers with a can to make room for a jar of sauce. The boy saw a warm cylinder of cake pop out and asked to buy it. It weighed twice as much as a slice. The clerk charged by weight and wrapped up the hole.",
+      "essentialFacts": [
+        "The center was cut out whole after baking.",
+        "The heavier center cost more by weight."
+      ]
+    },
+    {
+      "id": 32,
+      "title": "Indoor Tide",
+      "prompt": "At a floating café juice rose above the line on one side of a glass and fell below it on the other. It evened out when the line of people spread out.",
+      "story": "The owner had marked the glass to check serving sizes. As passengers boarded, they crowded around one window. Their weight tilted the boat, the table and the glass. The surface of the juice stayed level. Once the passengers spread out, the boat settled upright again.",
+      "essentialFacts": [
+        "Passengers bunched together and tilted the boat.",
+        "The glass tilted while the juice stayed level."
+      ]
+    },
+    {
+      "id": 33,
+      "title": "Dots on the Map",
+      "prompt": "Two brothers hid in an unlit warehouse. Seeing a map full of bright dots, they decided even a flashlight was off limits after dark.",
+      "story": "Running from two men, the brothers covered the warehouse’s only window with a map full of tack holes. In daylight they could see pinpoints of light coming through the paper. At night any light inside would travel the other way, giving away their hiding place to anyone outside.",
+      "essentialFacts": [
+        "The map covered the window of their hideout.",
+        "Light escaping through the holes would give them away."
+      ]
+    },
+    {
+      "id": 34,
+      "title": "Wrong Rhyme",
+      "prompt": "Grandma knew the whole song. Still, every night she got the last rhyme wrong and waited for her grandson to object before turning out the light.",
+      "story": "The boy was shy about singing alone. Grandma discovered that all she had to do was rhyme moon with slipper and he’d sit up in bed and belt out the right word. She started making the mistake on purpose. Little by little she let him take over a whole verse.",
+      "essentialFacts": [
+        "Grandma deliberately invited a correction.",
+        "Correcting her helped him overcome his fear of singing alone."
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Time Stamp",
+      "prompt": "The victim’s last photo put the suspect in the square at the time of the crime. Police confirmed his alibi by zooming in on the clock tower in that very shot.",
+      "story": "The victim’s camera was an hour fast. The file time suggested the suspect was still in the square during the deadly robbery. Police checked the tower clock and found the picture was an hour older. He had plenty of time to get to work, where security cameras caught him during the crime.",
+      "essentialFacts": [
+        "The fast camera clock made an earlier photo look current.",
+        "The actual time allowed him to be at work during the robbery."
+      ]
+    },
+    {
+      "id": 35,
+      "title": "Bank to Bank",
+      "prompt": "The flood took out the bridge. The next day the class walked across the river without getting wet, hearing hulls knock together with every step.",
+      "story": "Local boat owners needed to get the children to school across the narrow channel. Instead of making trip after trip they tied their boats side by side from bank to bank and secured planks across them. The class walked over, rocking the boats and making the hulls bump together.",
+      "essentialFacts": [
+        "Boats tied side by side supported the crossing.",
+        "Planks formed a continuous walkway."
+      ]
+    },
+    {
+      "id": 36,
+      "title": "Expensive Words",
+      "prompt": "Dad stubbed his toe on the couch, got fined and heard his kids cheer. The jar finally held enough for four tickets.",
+      "story": "The family agreed that every swear word cost a coin. The money went into a clear jar with the price of four movie tickets marked on the side. They’d been one coin short for days. When Dad hit his foot and let a bad word slip, the kids ran for the popcorn.",
+      "essentialFacts": [
+        "Dad was fined for swearing.",
+        "His coin completed the family movie fund."
+      ]
+    },
+    {
+      "id": 37,
+      "title": "One Less Light",
+      "prompt": "Through the windshield a guard saw two flashlights in the parking lot. He switched his off and could finally see the man behind the remaining light.",
+      "story": "Sitting in the dark car, the guard turned on his flashlight to read the patrol notes in his lap. Its reflection in the windshield covered a figure approaching with another flashlight. When he switched his off, the glare vanished and he recognized the coworker coming to relieve him.",
+      "essentialFacts": [
+        "One light was a reflection of his own flashlight.",
+        "The glare hid the person carrying the other light."
+      ]
+    },
+    {
+      "id": 38,
+      "title": "House Special",
+      "prompt": "A girl stirred her alphabet soup and scooped out her full name three times in a row. Not one letter moved out of place.",
+      "story": "For his daughter’s birthday Dad made a pasta cutter shaped like her name, a bit like a stamp. He cut out a whole batch of names, each with a thin strip of dough linking the letters. Once the pasta was cooked, every spoonful fished out the birthday girl’s signature.",
+      "essentialFacts": [
+        "Dad made custom pasta in the shape of her name.",
+        "A strip of dough kept the letters together."
       ]
     },
     {
       "id": 14,
-      "title": "Dinner After Death",
-      "prompt": "A chef dies in the pantry, but dishes continue leaving the kitchen under his orders for forty minutes.",
-      "story": "Augusto tasted a sauce whose substitute ingredient contained sesame, to which he was severely allergic. Bruna had switched the containers by mistake, and his medication was far away. He died unheard in the pantry. The staff continued service using the schedule and instructions Augusto prepared before dinner. Bruna did not intend to kill him.",
+      "title": "Table in Back",
+      "prompt": "The chef died before dinner. The crew still followed his orders course by course until a splash of sauce delayed dessert.",
+      "story": "Before leaving for the hospital the chef wrote out the schedule for a charity dinner. The kitchen decided to follow it in his honor. Everything ran on time until a ladle dripped on the only copy. The diners waited while the crew tried to make out when to serve the custard.",
       "essentialFacts": [
-        "Augusto died before the dishes continued leaving the kitchen.",
-        "The team followed a sheet prepared before service.",
-        "The substitute ingredient contained sesame and caused the reaction.",
-        "Bruna switched the containers by mistake."
+        "The chef had written the orders before he died.",
+        "Sauce obscured the dessert instructions."
       ]
     },
     {
-      "id": 15,
-      "title": "The Alarm Without an Intruder",
-      "prompt": "A guard dies when a panel falls inside a warehouse. The alarm confirms that no intruder entered.",
-      "story": "Denis was supposed to replace the worn cables holding a heavy sign, but delayed maintenance and lied about the inspection. Before dawn, vibrations from a train crossed the floor, snapped a cable, and dropped the sign on Rogério. The alarm was correct: nobody entered. Denis did not intend to kill, but his negligence created the danger.",
+      "id": 39,
+      "title": "Fresh Snow",
+      "prompt": "Without a footprint in sight, a ranger called for backup to search the only cabin with a bare roof. A wisp of smoke rose among the pines.",
+      "story": "The park was closed and the cabins unheated. Someone had settled into that one before the snowstorm and lit the wood stove. Fresh snow covered the tracks but melted on the warm roof. The ranger traced the smoke back to the chimney and called for backup.",
       "essentialFacts": [
-        "Vibrations from a freight train reached the warehouse through the floor.",
-        "No intruder entered, and the alarm worked correctly.",
-        "Worn cables allowed the panel to fall.",
-        "Denis postponed maintenance and lied about the inspection."
+        "Someone arrived before snow covered the tracks.",
+        "A fire inside warmed the roof and melted the snow."
+      ]
+    },
+    {
+      "id": 40,
+      "title": "Last Coin",
+      "prompt": "By morning the donation box was empty except for a coin standing on edge in midair. The lid was sealed and a fingernail fit under the coin.",
+      "story": "The collector glued a coin to the inside wall near the bottom so the box would never look empty. That night someone popped off the base and let the money drop into a bag. When the base went back on, a gap remained under the coin. It stood suspended over the gap.",
+      "essentialFacts": [
+        "The money came out through a removable base.",
+        "Glue held the coin against the wall."
+      ]
+    },
+    {
+      "id": 41,
+      "title": "Reserved Seating",
+      "prompt": "A guest bought two grandstand seats and watched the parade standing up. Nobody sat there and her skirt came home without a crease.",
+      "story": "She was marching in the last group in a huge hoop skirt. She wanted to watch her friends go by dressed and ready to join in. Sitting would bend the hoops. She bought two front-row seats together and stood in the space they gave her, skirt spanning both seats.",
+      "essentialFacts": [
+        "Sitting would damage the hoops.",
+        "The skirt took up the width of two seats."
+      ]
+    },
+    {
+      "id": 42,
+      "title": "Extra Volume",
+      "prompt": "A botany book came back twice as thick without gaining a page. When the librarian opened it, a whole spring fell out.",
+      "story": "A student wanted to save the garden flowers before vacation. She spread one per page and stacked other books on top to press the petals dry. In the rush to return the book she forgot the collection inside. The librarian opened it and covered the counter in flattened flowers.",
+      "essentialFacts": [
+        "A student tucked flowers between the pages.",
+        "The book served as a flower press."
+      ]
+    },
+    {
+      "id": 43,
+      "title": "In Step",
+      "prompt": "With her back to the drummer, a deaf dancer caught every tempo change without looking at anyone. All she asked was that they remove the rug.",
+      "story": "In rehearsal the dancer missed the lighter beats whenever she danced on the thick rug. She asked for bare wood instead. The drummer kept time by stomping on the same wooden platform. Barefoot, she felt each thump through the soles of her feet and changed her steps with him.",
+      "essentialFacts": [
+        "The drummer made the platform vibrate.",
+        "Without the rug she felt the vibrations through her feet."
+      ]
+    },
+    {
+      "id": 44,
+      "title": "Deeper In",
+      "prompt": "Knee-deep in water with the cave mouth in sight, the guide followed exit arrows deeper into the mountain. Everyone got out dry from the waist up.",
+      "story": "A dip in the path just before the entrance was already underwater. They could still see daylight over the flooded stretch, but the water was rising fast. The guide chose the marked route that doubled back inside, climbed a ramp and emerged through another opening high above the river.",
+      "essentialFacts": [
+        "The direct route crossed a deep flooded dip.",
+        "The inward route climbed to another exit."
+      ]
+    },
+    {
+      "id": 45,
+      "title": "Closed Scissors",
+      "prompt": "At the wedding, every threat to cut the tie that had belonged to the groom’s grandpa earned the groom money. The scissors never opened.",
+      "story": "The best man suggested selling pieces of the tie to wedding guests. The family protested because it had belonged to the groom’s grandfather. So he changed the game on the spot. At each threat to snip he took a bid to save another section. The groom went home with the money and the heirloom.",
+      "essentialFacts": [
+        "Guests paid to prevent each cut.",
+        "They wanted to preserve a family keepsake."
+      ]
+    },
+    {
+      "id": 46,
+      "title": "Wet Paint",
+      "prompt": "The painter swore the bronze plaque was gone before he started. A rectangle of the old color with sticky edges told a different story.",
+      "story": "The entire wall was white except for a green rectangle exactly the size of the stolen plaque. At the edges, still-soft paint had pulled outward with the screws. The painter had rolled around the plaque and removed it before the new coat had time to dry.",
+      "essentialFacts": [
+        "The plaque shielded the wall during painting.",
+        "Removal pulled wet paint outward at the edges."
+      ]
+    },
+    {
+      "id": 47,
+      "title": "Soap Bubble",
+      "prompt": "Before heading down the mountain, the driver wet a tire that looked perfect. A bubble that kept growing in the same spot made everyone get out.",
+      "story": "That tire kept losing a little pressure. Before the descent the driver spread soapy water on it to check. She wiped away the foam and tried again. Another bubble grew in the same spot, inflated by air escaping through a tiny puncture. She asked everyone to step out so she could change the tire.",
+      "essentialFacts": [
+        "A tiny puncture was leaking air.",
+        "Escaping air formed bubbles in the soapy water."
+      ]
+    },
+    {
+      "id": 48,
+      "title": "Loud Winners",
+      "prompt": "The team that barely moved the meter needle made the biggest racket and took the prize. The judge waited for the whistle to cover his ears.",
+      "story": "At camp the challenge was to spend a full minute making as little noise as possible. A sound meter picked up even the giggles. The winners stayed so quiet the needle barely moved. The whistle ended the measurement and out came the victory yell they’d been holding in.",
+      "essentialFacts": [
+        "The quietest team won.",
+        "They cheered after the measurement ended."
+      ]
+    },
+    {
+      "id": 49,
+      "title": "Two Halves",
+      "prompt": "At the twins’ party Grandpa showed everyone his wedding ring cut in half. Grandma kissed him and asked for one half for each crib.",
+      "story": "They wanted to give their first grandchildren a keepsake from their wedding. Grandpa’s old ring no longer fit his finger. He asked a jeweler to divide the band into two equal parts. At the party Grandma chose which half would become each baby’s little gold nameplate.",
+      "essentialFacts": [
+        "They wanted to share a wedding keepsake with their grandchildren.",
+        "Each half supplied the gold for one gift."
+      ]
+    },
+    {
+      "id": 50,
+      "title": "Unbroken Seal",
+      "prompt": "The anonymous letter was still sealed when the detective read the entire threat. All she did was lay a flashlight flat on a blank pad.",
+      "story": "The writer tore the threat off the pad, sealed the letter and went out to deliver it. Police intercepted the envelope and found the pad on his desk. His pen had pressed into the sheet below. With light coming in low from the side, every groove cast a shadow and the words appeared.",
+      "essentialFacts": [
+        "Writing left grooves on the next sheet.",
+        "Side lighting made the marks readable."
+      ]
+    },
+    {
+      "id": 51,
+      "title": "Where’s Twelve?",
+      "prompt": "The courier found 10 and 14 right next to each other. Where he used to ring the bell at 12, a display window stretched all the way from 10.",
+      "story": "The store at number 10 rented the house next door to expand its sales floor. It knocked through the inside wall and extended its display window across the entrance to 12. The courier circled the block twice before the owner tapped the glass and pointed to the only door left.",
+      "essentialFacts": [
+        "The store expanded into the neighboring house.",
+        "Both spaces now shared one entrance."
+      ]
+    },
+    {
+      "id": 52,
+      "title": "Four Moons",
+      "prompt": "Dad ordered a round pizza and served a square one. His daughter usually left the edges but cleaned her plate, and he had four crescent moons for dinner.",
+      "story": "The girl always left the crust, even when Dad cut the pizza into narrow slices. This time he made four straight cuts forming a square inside the circle of cheese. She got the crustless middle. Dad was left with four curved strips of crunchy dough.",
+      "essentialFacts": [
+        "Four straight cuts separated the center from the edges.",
+        "His daughter wanted only the part without crust."
+      ]
+    },
+    {
+      "id": 53,
+      "title": "Full House",
+      "prompt": "The new bus braked on a closed track with no passengers but the weight of a full load. Every seat held a sack with a person’s name on it.",
+      "story": "Before putting the bus into service the team needed to measure stopping distance with every seat occupied. To keep everyone safe they used sandbags matching the weights of staff members. The names helped them check the loads. Even the director rode along in sand form.",
+      "essentialFacts": [
+        "Sandbags stood in for passengers.",
+        "The crew was testing braking under a full load."
+      ]
+    },
+    {
+      "id": 54,
+      "title": "Winter Mail",
+      "prompt": "A stranger answered a letter the girl never mailed. With the reply came three old buttons and a photo of her coat with new ones.",
+      "story": "Before donating her coat the girl sewed a letter into the hem with her address and a request to hear how far the coat had traveled. Its new owner found the note while shortening it. She sent a picture wearing the coat with new buttons and returned the old ones as souvenirs.",
+      "essentialFacts": [
+        "The letter traveled inside a donated coat.",
+        "The new owner found the request and replied."
+      ]
+    },
+    {
+      "id": 55,
+      "title": "Last Door",
+      "prompt": "With all the car windows up, the last door always bounced back a little. Crack any window and it closed on the first try.",
+      "story": "The new car’s seals fit so tightly that closing the last door compressed the air trapped inside the car. It pushed the door back before the latch caught. The driver tried again with a window slightly open. The air escaped and the same push was enough.",
+      "essentialFacts": [
+        "Compressed air resisted the closing door.",
+        "The window gap let air escape."
+      ]
+    },
+    {
+      "id": 56,
+      "title": "Time to Go",
+      "prompt": "The girl waited months to see her friend flap her wings again. When she finally landed on the girl’s arm, it was time to say goodbye and take home an empty box.",
+      "story": "The girl had brought an owl with an injured wing to a wildlife center in a cardboard box. Months later she was invited to the release. The owl left the box, perched briefly on her protected arm and flew into the trees. For once she hoped her friend wouldn’t come back.",
+      "essentialFacts": [
+        "The bird had been recovering from an injury.",
+        "The reunion was the bird’s release into the wild."
       ]
     }
   ]

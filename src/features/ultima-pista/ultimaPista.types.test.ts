@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { resolvePackagedUltimaPistaDeck } from './content/ultimaPistaContent.service'
 import type { UltimaPistaDeck } from './content/ultimaPistaContent.types'
 import { clearUltimaPistaSolvedCards, createUltimaPistaProgress, markUltimaPistaCardSolved, normalizeUltimaPistaProgress, orderUltimaPistaCardsSequentially, shuffleUltimaPistaCards, toggleUltimaPistaCardSolved } from './ultimaPista.types'
 
@@ -69,5 +70,33 @@ describe('Última Pista progress', () => {
     const normalized = normalizeUltimaPistaProgress({ schemaVersion: 1, deckId: 'test-deck', cardOrder: [3, 99, 3], solvedCardIds: [], updatedAt: 'saved' }, deck)
     expect(normalized.cardOrder).toEqual([3, 1, 2])
     expect(normalized.orderMode).toBe('shuffled')
+  })
+})
+
+describe('Última Pista v3 progress migration', () => {
+  const current = resolvePackagedUltimaPistaDeck('pt-BR').deck
+  const ids = current.cards.map(({ id }) => id)
+  const oldIds = Array.from({ length: 15 }, (_, index) => index + 1)
+  const saved = {
+    schemaVersion: 1, deckId: 'ultima-pista-core', updatedAt: 'saved',
+    solvedCardIds: oldIds, cardOrder: oldIds, orderMode: 'sequential',
+  }
+
+  it('keeps only surviving solves and follows the new editorial sequence', () => {
+    const progress = normalizeUltimaPistaProgress(saved, current)
+    expect(progress.solvedCardIds).toEqual([1, 2, 6, 7, 9, 10, 11, 13, 14])
+    expect(progress.cardOrder).toEqual(ids)
+    expect(progress.orderMode).toBe('sequential')
+    expect(progress.updatedAt).toBe('saved')
+  })
+
+  it('preserves shuffled survivors and appends new unsolved cards once', () => {
+    const progress = normalizeUltimaPistaProgress({
+      ...saved, orderMode: 'shuffled', cardOrder: [...oldIds].reverse(), solvedCardIds: [15, 13, 3, 2],
+    }, current)
+    expect(progress.orderMode).toBe('shuffled')
+    expect(progress.cardOrder).toEqual([14, 13, 11, 10, 9, 7, 6, 2, 1, ...ids.filter(id => id > 15)])
+    expect(progress.solvedCardIds).toEqual([2, 13])
+    expect(normalizeUltimaPistaProgress(progress, current)).toEqual(progress)
   })
 })

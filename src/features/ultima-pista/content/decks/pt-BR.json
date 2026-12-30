@@ -3,187 +3,507 @@
   "gameId": "ultima-pista",
   "deckId": "ultima-pista-core",
   "locale": "pt-BR",
-  "version": 3,
+  "version": 4,
   "title": "Casos da Última Pista",
   "cards": [
     {
       "id": 1,
-      "title": "A Voz Depois da Meia-Noite",
-      "prompt": "Um radialista é achado morto, mas sua voz vai ao ar após meia-noite.",
-      "story": "Dário descobriu que Lúcio desviava dinheiro da rádio. Às 23h35, Lúcio o matou e saiu pela porta técnica, que travava sozinha. A transmissão continuou com blocos gravados, incluindo o anúncio da meia-noite. Por isso, ouvintes julgaram Dário vivo, e a porta sugeriu uma morte impossível.",
+      "title": "Pedido da noite",
+      "prompt": "Uma hora depois da morte do locutor, ele corrigiu um ouvinte no ar. O ouvinte reconheceu o próprio erro e ligou pra polícia.",
+      "story": "Na véspera, o rapaz tinha ligado pra pedir uma música e trocado o nome da cantora pelo da mãe. O locutor corrigiu o engano entre risadas. Na noite seguinte, a rádio reprisou o programa inteiro. Ao ouvir de novo a própria gafe, o rapaz avisou a polícia que aquela conversa não provava que o locutor ainda estava vivo.",
       "essentialFacts": [
-        "Dário morreu antes de sua voz ser ouvida no rádio.",
-        "A transmissão continuou com blocos gravados acionados automaticamente.",
-        "Lúcio saiu por uma porta que se trancava sozinha.",
-        "O álibi de Lúcio começou depois da morte."
-      ]
-    },
-    {
-      "id": 2,
-      "title": "Cabine Entre Estações",
-      "prompt": "Um empresário morre sozinho em um teleférico lacrado. Nada atingiu a cabine por fora durante o trajeto.",
-      "story": "Otávio viajava com uma maleta pesada de protótipos. Mauro, seu sócio, danificara a cinta e a deixara num suporte alto, fingindo que estava presa. Quando o teleférico freou e oscilou, a maleta caiu sobre Otávio. A cinta rompida e a poeira do suporte mostraram que ninguém invadira a cabine: o objeto responsável já estava lá.",
-      "essentialFacts": [
-        "A maleta responsável pela morte já estava dentro da cabine.",
-        "A frenagem fez a cabine oscilar e derrubou a maleta.",
-        "Mauro não fixou a maleta e mentiu para esconder o dano.",
-        "Ninguém abriu a cabine durante o trajeto."
-      ]
-    },
-    {
-      "id": 3,
-      "title": "O Jardim Selado",
-      "prompt": "Uma botânica morre numa estufa fechada. Ao abrirem a porta, o ar e a temperatura pareciam normais.",
-      "story": "Caio ativou o modo de proteção da estufa, acreditando que ela estava vazia. O sistema fechou a ventilação e baixou cortinas térmicas, enquanto um balcão ocultava Helena do sensor. A maçaneta interna emperrou, e o sol aqueceu o local. Ao abrir a porta, Caio desligou o sistema e o ar esfriou, ocultando o calor fatal.",
-      "essentialFacts": [
-        "A estufa esteve muito mais quente antes da descoberta.",
-        "O modo de proteção fechou a ventilação e baixou as cortinas.",
-        "O sensor não detectou Helena atrás do balcão metálico.",
-        "A maçaneta defeituosa impediu sua saída."
-      ]
-    },
-    {
-      "id": 4,
-      "title": "Sob a Baleia",
-      "prompt": "Um curador aparece morto sob um esqueleto de baleia intacto. O museu estava fechado e nenhum osso caiu.",
-      "story": "Rafael descobriu que Íris furtava peças do museu e a confrontou na passarela de restauração. Ela tentou tomar as provas, empurrou-o pelo trecho sem guarda-corpo e o matou. Íris levou o corpo até o salão e o deixou sob a baleia para simular um acidente. Cabos sem tensão e poeira intacta provaram que nenhum osso caiu.",
-      "essentialFacts": [
-        "Rafael morreu após cair da passarela de restauração.",
-        "Íris o empurrou durante o confronto sobre os furtos.",
-        "O corpo foi movido para simular um acidente na exposição.",
-        "Os cabos e a poeira mostravam que o esqueleto não caiu."
-      ]
-    },
-    {
-      "id": 5,
-      "title": "A Última Sessão",
-      "prompt": "O projecionista morre numa cabine fechada, mas o filme é exibido normalmente para uma sala cheia.",
-      "story": "Nilo revisava uma luminária com a energia desligada. Teresa acreditou que ele terminara e religou o quadro pelo painel externo; a instalação defeituosa o matou. A porta da cabine fechou-se sozinha. Mais tarde, o sistema programado iniciou trailers, filme, som e luzes. A sessão normal levou a plateia a supor que Nilo ainda trabalhava.",
-      "essentialFacts": [
-        "Nilo morreu antes de a sessão começar.",
-        "A projeção foi executada por um sistema automático.",
-        "Teresa religou a energia sem saber que Nilo ainda trabalhava.",
-        "Ninguém entrou na cabine durante o filme."
-      ]
-    },
-    {
-      "id": 6,
-      "title": "A Testemunha do Espelho",
-      "prompt": "A última foto de um morto mostra um suspeito presente quando estava longe.",
-      "story": "Leandro confrontou Vítor por desvios de pagamentos, e Vítor o empurrou da plataforma da banda. A foto marcada como 22h10 parecia mostrar Gustavo junto da vítima, embora ele estivesse em outra cidade. O relógio estava noventa minutos adiantado, e Gustavo era apenas um reflexo. Outro reflexo mostrava Vítor entrando no salão.",
-      "essentialFacts": [
-        "O relógio da câmera estava noventa minutos adiantado.",
-        "Gustavo aparecia apenas como reflexo no corredor.",
-        "Vítor empurrou Leandro da plataforma durante a discussão.",
-        "Outro reflexo colocava Vítor no salão antes da morte."
-      ]
-    },
-    {
-      "id": 7,
-      "title": "Maré no Depósito",
-      "prompt": "Uma instrutora afogada é encontrada num depósito completamente seco, longe de qualquer água derramada.",
-      "story": "Marta testou sozinha um tanque de correntes, embora o uso individual fosse proibido. Seu cabo de segurança prendeu-se durante a mudança da corrente, e ela se afogou. Jonas ouviu o alarme tarde demais. Temendo punição por deixar o tanque disponível, levou o corpo ao depósito, secou o caminho e esvaziou o tanque. As evidências revelaram o acidente.",
-      "essentialFacts": [
-        "Marta se afogou no tanque de treinamento.",
-        "Seu cabo de segurança a prendeu durante o teste.",
-        "Jonas moveu o corpo para esconder o uso irregular.",
-        "Jonas chegou depois do acidente e não pretendia matá-la."
-      ]
-    },
-    {
-      "id": 8,
-      "title": "Neve Sem Pegadas",
-      "prompt": "Um astrônomo morre na neve. Só suas pegadas chegam ao observatório de cúpula aberta.",
-      "story": "Álvaro trabalhava sozinho quando um limpa-neve rompeu o cabo entre o sensor e o motor da cúpula. O painel ainda mostrava o sensor ativo, mas a ordem de fechamento não chegava. A neve bloqueou a porta, o rádio não tinha bateria e o aquecedor permanecia desligado. Álvaro morreu de hipotermia; ninguém entrou no observatório.",
-      "essentialFacts": [
-        "Ninguém entrou no observatório depois de Álvaro.",
-        "O limpa-neve rompeu o cabo do sensor sem perceber.",
-        "O cabo rompido impediu que a cúpula recebesse a ordem de fechamento.",
-        "O aquecedor desligado e o rádio sem bateria impediram Álvaro de sobreviver."
-      ]
-    },
-    {
-      "id": 9,
-      "title": "O Trem Imóvel",
-      "prompt": "Um guia morre dentro de um vagão. Os trilhos estão intocados, mas objetos foram lançados para a frente.",
-      "story": "Breno entrou num vagão sobre uma plataforma giratória. Sérgio iniciou um teste, acreditando que a área estava vazia. Durante a rotação, um baú cenográfico mal preso tombou, deslizou pelo corredor e atingiu Breno. O vagão não percorreu os trilhos, por isso a poeira ficou intacta, mas mudou de direção e velocidade. Marcas semicirculares explicavam o movimento.",
-      "essentialFacts": [
-        "O vagão se moveu sobre uma plataforma giratória.",
-        "A poeira intacta não provava imobilidade absoluta.",
-        "Um baú mal fixado atingiu Breno durante a rotação.",
-        "Sérgio iniciou o teste acreditando que a área estava vazia."
-      ]
-    },
-    {
-      "id": 10,
-      "title": "Duas Xícaras Frias",
-      "prompt": "Um contador morre diante de duas xícaras. Uma tem batom, embora nenhuma mulher tenha entrado no estúdio.",
-      "story": "Samuel mostrou a Raul provas de seus desvios na companhia teatral. Durante a discussão, Raul soltou um painel cenográfico alto para impedi-lo de sair e o matou. Depois, deixou duas xícaras para sugerir uma visitante. O batom era antigo: a xícara era adereço de ensaio. Poeira, maquiagem e marcas recentes no trilho revelaram a encenação.",
-      "essentialFacts": [
-        "A xícara com batom era um adereço usado anteriormente.",
-        "Nenhuma mulher esteve presente naquela noite.",
-        "Raul soltou deliberadamente o painel sobre Samuel.",
-        "O motivo era impedir a revelação do desvio de dinheiro."
-      ]
-    },
-    {
-      "id": 11,
-      "title": "A Sombra no Aquário",
-      "prompt": "Uma bióloga aparece morta, embora visitantes afirmem ter conversado com ela depois do horário estimado.",
-      "story": "Célia morreu na área técnica quando uma mangueira se soltou de um suporte mal instalado. Horas depois, visitantes falaram com Marina diante do tanque. Ela usava o mesmo casaco violeta e foi vista de perfil através do vidro curvo. Marina nunca disse ser Célia. O prestador mentiu sobre a revisão para ocultar sua negligência.",
-      "essentialFacts": [
-        "A mulher diante do tanque era Marina, não Célia.",
-        "O casaco igual e o vidro curvo causaram a confusão.",
-        "Célia morreu após a falha de um suporte na área técnica.",
-        "O prestador instalou mal o suporte e mentiu sobre a revisão."
-      ]
-    },
-    {
-      "id": 12,
-      "title": "Batidas no Arquivo",
-      "prompt": "Um arquivista morre entre estantes lacradas. Vinte minutos depois, três colegas ainda ouvem batidas na sala.",
-      "story": "Elias estava atrás de caixas quando Joana fechou as estantes móveis, acreditando que o corredor estava vazio. As caixas bloquearam o sensor, e o fechamento o matou. Ela lacrou a sala sem perceber o acidente. Vinte minutos depois, uma caixa de aço amassada recuperou lentamente a forma, fazendo sua tampa bater no móvel. As batidas não eram pedidos de socorro.",
-      "essentialFacts": [
-        "Caixas mal posicionadas ocultaram Elias do sensor.",
-        "Joana fechou as estantes acreditando que o corredor estava vazio.",
-        "As batidas vinham da caixa metálica recuperando sua forma.",
-        "Os sons não indicavam que Elias ainda estava vivo."
+        "O ouvinte tinha cometido o erro numa ligação anterior.",
+        "A rádio reprisou a conversa gravada."
       ]
     },
     {
       "id": 13,
-      "title": "A Corrente por Dentro",
-      "prompt": "Um homem morre sozinho atrás de uma porta acorrentada. O vizinho ouviu duas pessoas discutindo pouco antes.",
-      "story": "Paulo, ator de voz, ensaiava sozinho uma cena com dois personagens, e o vizinho tomou-a por discussão. Uma infiltração enfraquecera o suporte de uma jardineira presa ao teto. Ela caiu e o matou. A porta continuou acorrentada porque Paulo mesmo a prendera ao chegar. O arquivo no celular mostrou que as duas vozes eram dele.",
+      "title": "Porta fechada",
+      "prompt": "O vizinho ouviu dois homens brigando e chamou a polícia. Só havia um em casa, e os dois engasgavam na mesma palavra.",
+      "story": "Um ator ia fazer os dois irmãos de um desenho. Trancou a porta e passou a tarde ensaiando a briga, alternando entre uma voz fina e outra grossa. Toda vez que tropeçava no sobrenome da família, voltava ao começo. Foi na quinta ameaça de morte que o vizinho resolveu chamar a polícia.",
       "essentialFacts": [
-        "Paulo interpretava sozinho os dois lados da discussão.",
-        "A infiltração enfraqueceu o suporte da jardineira.",
-        "Paulo estava sozinho e havia colocado a corrente.",
-        "O estrondo foi a queda da jardineira."
+        "Era o ensaio de uma cena.",
+        "O mesmo ator fazia as duas vozes."
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Três noites",
+      "prompt": "O pai apagou a última vela e ninguém ficou no escuro. A família festejou o fim de três noites de jantar frio.",
+      "story": "O temporal deixou a rua sem luz por três noites. Na terceira, o pai ouviu a geladeira roncar e testou o interruptor. A sala inteira se iluminou. Ele soprou a última vela e a família comemorou. Já dava pra esquentar a sopa no fogão elétrico.",
+      "essentialFacts": [
+        "As velas iluminavam a casa durante um apagão.",
+        "A energia voltou e acendeu as lâmpadas."
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Do outro lado",
+      "prompt": "O guia cochilou no vagão de exposição. Acordou com a estação na janela oposta, a poeira dos trilhos intacta e um arco novo no chão.",
+      "story": "O museu queria deixar a frente do vagão virada pra entrada. Sem ver o guia dormindo no banco, a equipe deu meia volta na plataforma circular que sustentava o vagão e seu pedaço de trilho. A borda raspou o chão. Nenhuma roda precisou rodar pra estação trocar de lado.",
+      "essentialFacts": [
+        "O vagão estava sobre uma plataforma giratória.",
+        "A plataforma girou meia volta com os trilhos."
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Todo mundo quieto",
+      "prompt": "Assim que ouviram três batidas fracas num cano, os bombeiros pararam de chamar pelo menino. Até as máquinas foram desligadas.",
+      "story": "Depois do desabamento, o menino ficou preso num vão. Sem força pra gritar, bateu com pedras no cano que passava junto dele. Lá fora, uma bombeira percebeu que as batidas só vinham nas pausas entre os chamados. Pediu silêncio total pra equipe seguir o som até o ponto certo de escavar.",
+      "essentialFacts": [
+        "O menino respondia batendo no cano.",
+        "O silêncio permitia localizar a origem do som."
+      ]
+    },
+    {
+      "id": 18,
+      "title": "De volta à parede",
+      "prompt": "O colecionador recuperou o quadro roubado e chamou a polícia de novo. A moldura nova era larga demais e um pingo de tinta escapava por baixo.",
+      "story": "O ladrão tentou encerrar as buscas devolvendo uma cópia barata da mesma paisagem. O copista tinha assinado bem no canto. Pra esconder o nome, o ladrão escolheu uma moldura que avançava sobre a tela. Uma pontinha azul chamou a atenção do dono. Debaixo da madeira apareceu a assinatura de outro pintor.",
+      "essentialFacts": [
+        "Devolveram uma cópia no lugar do original.",
+        "A moldura escondia a assinatura do copista."
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Entre estações",
+      "prompt": "Um passageiro sozinho morreu com um golpe na cabeça quando o teleférico freou. A cabine estava intacta e a rede acima do banco pendia vazia.",
+      "story": "Na hora de embarcar, o passageiro enfiou uma maleta pesada na rede sobre a cabeça e deixou a abertura sem fechar. O teleférico deu uma freada brusca. A cabine balançou, a maleta escapou da rede e acertou o passageiro em cheio. O que deu o golpe já viajava com ele.",
+      "essentialFacts": [
+        "Havia bagagem pesada solta acima do banco.",
+        "O balanço da freada derrubou a bagagem sobre ele."
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Pode passar",
+      "prompt": "Na inauguração, a fila andou depressa até o cliente 98 entrar. Aí os dois seguintes começaram a insistir que o outro passasse primeiro.",
+      "story": "A loja prometeu um ano de sorvete grátis pra centésima pessoa que entrasse. Um placar na porta mostrava a contagem. Quando marcou 98, os dois amigos na frente da fila fizeram as contas. Quem desse passagem ao outro ficaria com o prêmio. Nunca tinham sido tão educados um com o outro.",
+      "essentialFacts": [
+        "A loja premiava o centésimo cliente.",
+        "Quem cedesse a vez seria o centésimo."
+      ]
+    },
+    {
+      "id": 20,
+      "title": "Contra a luz",
+      "prompt": "O pai mandou uma folha sem uma palavra, cheia de furinhos. A filha apagou a luz, pegou uma lanterna e reconheceu o céu de casa.",
+      "story": "Na cidade grande, a menina sentia falta das estrelas que via da varanda com o pai. Ele desenhou o céu da varanda numa folha, furou cada estrela e apagou o lápis. No quarto escuro, ela apontou a lanterna através do papel pro teto. Lá estava até o Cruzeiro do Sul.",
+      "essentialFacts": [
+        "Os furos copiavam a posição das estrelas.",
+        "A lanterna projetava os pontos de luz no teto."
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Chuva de verão",
+      "prompt": "No quarto escuro, a chuva subia pela parede seca. Quando a menina tapou um pontinho de luz na cortina, até os carros sumiram.",
+      "story": "A cortina grossa tinha um furinho de frente pra avenida. Por ali entrava luz da rua, formando na parede oposta uma imagem de cabeça pra baixo. A menina viu os carros de rodas pro alto e as gotas subindo. Bastou pôr o dedo no furo pra apagar a avenida inteira.",
+      "essentialFacts": [
+        "A luz da rua entrava por um furo na cortina.",
+        "A parede recebia uma imagem invertida da rua."
+      ]
+    },
+    {
+      "id": 22,
+      "title": "Visita pra quem?",
+      "prompt": "Toda vez que alguém abria a geladeira, o cachorro corria pra porta da rua. Um dia caiu um ímã e ele perdeu a mania.",
+      "story": "A família trouxe de viagem um ímã que tocava dois sininhos quando sentia movimento. Era o mesmo dingue-dongue da campainha. Bastava puxar a porta da geladeira pro cachorro ir receber a visita. Depois de tanto abre e fecha, o ímã caiu, quebrou e a casa ficou bem menos movimentada.",
+      "essentialFacts": [
+        "O movimento da geladeira fazia o ímã tocar.",
+        "O cachorro confundia o som com a campainha."
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Duas linhas",
+      "prompt": "A instrutora morreu afogada num centro de mergulho. O corpo estava num depósito seco, sobre toalhas, e duas linhas molhadas terminavam na soleira.",
+      "story": "A instrutora se afogou no tanque durante um treino proibido fora do expediente. O gerente tinha liberado a entrada. Quando a encontrou morta, tentou esconder o acidente levando o corpo num carrinho forrado de toalhas até o depósito. Parou na porta pra descarregar. As rodas molhadas deixaram um caminho de volta ao tanque.",
+      "essentialFacts": [
+        "Ela se afogou no tanque de treino.",
+        "O gerente usou um carrinho pra esconder o corpo no depósito."
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Mãos pro alto",
+      "prompt": "No meio do solo, a primeira fila soltou os balões antes da hora. O menino surdo viu a confusão e abriu um sorriso sem perder o passo.",
+      "story": "Cada família segurava um balão em cada mão pra soltar no fim do espetáculo. Quando o menino começou a dançar sozinho, a mãe quis que ele visse os aplausos. Largou os fios e agitou as mãos abertas acima da cabeça. A fila inteira imitou o gesto e o menino dançou sorrindo.",
+      "essentialFacts": [
+        "Soltaram os balões pra liberar as mãos.",
+        "Agitar as mãos era um aplauso que ele podia ver."
+      ]
+    },
+    {
+      "id": 24,
+      "title": "Uma torre só",
+      "prompt": "No barco ancorado, o pai viu a torre da igreja sumir atrás da caixa-d’água. Mandou ligar o motor antes que a praia de pedras chegasse mais perto.",
+      "story": "Ao jogar a âncora, o pai tinha escolhido dois pontos em terra pra vigiar a posição do barco. Via um espaço entre a torre e a caixa-d’água. Quando uma encobriu a outra e as pedras cresceram à vista, entendeu que a âncora se arrastava no fundo. Ligou o motor pra escapar das pedras.",
+      "essentialFacts": [
+        "O alinhamento dos pontos em terra revelou deslocamento.",
+        "A âncora estava cedendo e o barco ia pras pedras."
+      ]
+    },
+    {
+      "id": 25,
+      "title": "Pode pesar de novo",
+      "prompt": "No restaurante por quilo, ela pôs mais um prato vazio na balança. O peso subiu, o preço caiu e o caixa pediu desculpa.",
+      "story": "Ela tinha escolhido o prato grande, mas o caixa descontou só o peso do pequeno. Pra mostrar o erro, pegou outro grande, vazio, e colocou ao lado da comida. O caixa viu quanto pesava a louça, retirou o prato extra e refez a conta descontando o peso certo. Ela tinha quase pago por porcelana.",
+      "essentialFacts": [
+        "O caixa descontou o peso de um prato menor.",
+        "O prato vazio serviu de medida pra corrigir o desconto."
+      ]
+    },
+    {
+      "id": 26,
+      "title": "Curva fechada",
+      "prompt": "O corredor cortou caminho, cruzou a chegada antes do amigo e ficou atrás dele no resultado. A diferença estava num tapete em que ele nem pisou.",
+      "story": "Pra evitar uma curva comprida, o corredor atravessou o gramado. Na curva havia um tapete que registrava a passagem de cada participante pelo número preso ao tênis. Faltou aquele registro na chegada. Pela regra da prova, quem pulasse um controle levava dez minutos de penalidade. Ele tinha economizado só dois.",
+      "essentialFacts": [
+        "O atalho pulou um ponto de controle.",
+        "A penalidade superou o tempo ganho."
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Beijo frio",
+      "prompt": "Depois do furto, acharam uma xícara com batom no camarim. Ao ver a mesma lasca e o mesmo beijo em três fotos de cena, a atriz descartou a tal visita.",
+      "story": "O ladrão queria que a polícia perdesse tempo procurando alguém que tivesse tomado café com a atriz. Pegou uma xícara do cenário e largou no camarim. O beijo era pintado pra durar a temporada inteira. A atriz mostrou as fotos antigas e passou o dedo na marca seca, que nem borrou.",
+      "essentialFacts": [
+        "A xícara de cena já tinha a marca pintada.",
+        "O ladrão a deixou ali pra simular uma visita."
+      ]
+    },
+    {
+      "id": 27,
+      "title": "O defeito",
+      "prompt": "O pai recusou a maquete novinha. Só reconheceu a casa de infância de olhos fechados, depois que a filha estragou o primeiro degrau.",
+      "story": "A enchente levou a casa onde o pai cresceu. A filha fez uma miniatura pra ele percorrer com os dedos, pois ele tinha perdido a visão. Na escada lisinha, a mão parou. Faltava a cova que gerações de pés tinham aberto na madeira. A filha cavou o degrau e ele sorriu.",
+      "essentialFacts": [
+        "Ele explorava a miniatura pelo toque.",
+        "A cavidade reproduzia o desgaste familiar da escada."
+      ]
+    },
+    {
+      "id": 28,
+      "title": "Ainda toca",
+      "prompt": "A menina ouvia o guizo do cachorro no quintal cercado. Assim que viu o vento mexer no arame, saiu correndo pra procurar o bicho na rua.",
+      "story": "O cachorro tinha cavado uma passagem por baixo da cerca. Quando se espremeu pra sair, a coleira abriu e ficou pendurada numa ponta de arame. O vento sacudia o guizo bem em cima do buraco. A menina viu a coleira vazia e foi atrás do fujão.",
+      "essentialFacts": [
+        "O cachorro escapou por baixo da cerca.",
+        "O vento tocava o guizo da coleira presa no arame."
+      ]
+    },
+    {
+      "id": 29,
+      "title": "A sombra pontual",
+      "prompt": "Sob a marquise, a mesa de frente pra fachada espelhada perde o sol por dez minutos toda manhã. Na greve de ônibus, a sombra faltou.",
+      "story": "A marquise barrava o sol direto. De manhã, a claridade vinha dos vidros do prédio em frente. Um ônibus alto estacionava entre a fachada e o café durante a pausa do motorista, cortando o reflexo por dez minutos. Sem ônibus, a mesa ficava iluminada a manhã toda.",
+      "essentialFacts": [
+        "A mesa recebia sol refletido pela fachada.",
+        "O ônibus parado bloqueava o reflexo."
+      ]
+    },
+    {
+      "id": 30,
+      "title": "Um passo atrás",
+      "prompt": "Ele cruzou a linha logo atrás da campeã e ganhou uma medalha pela vitória dela. Os dois ainda estavam presos pelo pulso.",
+      "story": "A corredora não enxergava a pista. Treinou meses com um guia, ligados por uma fita nos pulsos pra manter a direção e o ritmo. Na reta final, ele ficou um passo atrás pra ela cruzar primeiro. Nessa corrida, a organização também premiava o guia da vencedora.",
+      "essentialFacts": [
+        "Ele guiava a corredora pela fita.",
+        "A prova premiava também o guia da campeã."
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Do outro lado do vidro",
+      "prompt": "Visitantes juraram que a bióloga respondeu a perguntas depois de morta. Lembravam do casaco violeta, mas puseram a caneta na mão errada.",
+      "story": "A bióloga morreu na área de serviço do aquário. Sem saber, uma colega assumiu a visita seguinte com o casaco violeta da equipe. Pelo vidro curvo do túnel, o grupo mal distinguia o rosto de quem escrevia respostas numa lousa. A colega escrevia com a esquerda. A bióloga sempre usava a direita.",
+      "essentialFacts": [
+        "O vidro e o uniforme fizeram o grupo confundir duas colegas.",
+        "Quem respondeu foi a colega canhota."
+      ]
+    },
+    {
+      "id": 31,
+      "title": "O buraco mais caro",
+      "prompt": "Na padaria, o menino pagou mais pelo buraco do bolo do que por uma fatia. Ficou um anel de migalhas no balcão.",
+      "story": "A padaria assava um bolo redondo e só depois cortava o centro com uma lata pra encaixar um pote de calda. O menino viu sair aquele cilindro de bolo ainda quente e pediu pra levar. Pesava o dobro de uma fatia. A balconista cobrou por peso e embrulhou o tal buraco.",
+      "essentialFacts": [
+        "O centro era retirado inteiro depois de assar.",
+        "O pedaço central pesava mais e era vendido por peso."
+      ]
+    },
+    {
+      "id": 32,
+      "title": "Maré de dentro",
+      "prompt": "No café flutuante, o suco subiu acima do risco de um lado do copo e baixou do outro. Voltou ao risco quando a fila se espalhou.",
+      "story": "O dono tinha marcado a altura do suco no copo pra conferir as porções. Na hora do embarque, todo mundo se apertou junto à mesma janela. O peso inclinou o barco, a mesa e o copo. A superfície do suco continuou nivelada. Quando os passageiros se distribuíram, o barco endireitou.",
+      "essentialFacts": [
+        "A concentração dos passageiros inclinou o barco.",
+        "O copo inclinou junto, mas a superfície do suco ficou nivelada."
+      ]
+    },
+    {
+      "id": 33,
+      "title": "Pontos no mapa",
+      "prompt": "Os irmãos se esconderam num galpão sem luz. Quando viram o mapa cheio de pontinhos luminosos, decidiram que à noite nem a lanterna iam usar.",
+      "story": "Fugindo de dois homens, os irmãos taparam com um mapa a única janela do galpão. O papel era cheio de furos de tachinha. De dia, viam pontinhos de luz atravessando o mapa. À noite, qualquer luz lá dentro faria o caminho inverso e entregaria o esconderijo a quem passasse lá fora.",
+      "essentialFacts": [
+        "O mapa cobria a janela do esconderijo.",
+        "A luz escaparia pelos furos e denunciaria os irmãos."
+      ]
+    },
+    {
+      "id": 34,
+      "title": "Rima torta",
+      "prompt": "A avó sabia a cantiga inteira. Mesmo assim, toda noite errava a última rima e esperava o neto protestar antes de apagar a luz.",
+      "story": "O menino andava com vergonha de cantar sozinho. A avó descobriu que bastava rimar coração com sapato pra ele se sentar na cama e cantar a palavra certa a plenos pulmões. Passou a errar de propósito. Pouco a pouco foi deixando um verso inteiro por conta dele.",
+      "essentialFacts": [
+        "A avó provocava uma correção de propósito.",
+        "Corrigir a rima fazia o menino vencer a vergonha de cantar."
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Hora marcada",
+      "prompt": "A última foto da vítima punha o suspeito na praça na hora do crime. A polícia confirmou o álibi dele ampliando o relógio da torre na própria foto.",
+      "story": "A câmera da vítima estava uma hora adiantada. Pela hora gravada no arquivo, o suspeito ainda estaria na praça durante o assalto fatal. O relógio da torre, conferido pela polícia, mostrou que a foto era de uma hora antes. Dava tempo de sobra pra ele chegar ao trabalho, onde apareceu nas câmeras durante o crime.",
+      "essentialFacts": [
+        "A câmera adiantada fez uma foto anterior parecer contemporânea ao crime.",
+        "A hora real permitia que ele já estivesse no trabalho durante o crime."
+      ]
+    },
+    {
+      "id": 35,
+      "title": "De margem a margem",
+      "prompt": "A cheia levou a ponte. No dia seguinte, a turma atravessou o rio a pé seco, ouvindo um casco bater no outro a cada passo.",
+      "story": "Os barqueiros da vila precisavam levar as crianças até a escola do outro lado do canal estreito. Em vez de fazer várias viagens, amarraram os barcos lado a lado de margem a margem e prenderam tábuas sobre eles. A turma atravessou por cima, fazendo os barcos balançarem e baterem uns nos outros.",
+      "essentialFacts": [
+        "Barcos amarrados lado a lado serviram de apoio.",
+        "Tábuas sobre os barcos formaram uma passagem contínua."
+      ]
+    },
+    {
+      "id": 36,
+      "title": "Boca cara",
+      "prompt": "O pai bateu o dedinho no sofá, levou uma multa e ouviu os filhos comemorarem. A caixinha finalmente dava pra quatro entradas.",
+      "story": "A família combinou que cada palavrão custava uma moeda. O dinheiro ia pra uma caixa transparente com o preço de quatro ingressos de cinema marcado na lateral. Faltava uma moeda fazia dias. Quando o pai acertou o pé no sofá e soltou um palavrão, as crianças correram buscar a pipoca.",
+      "essentialFacts": [
+        "A multa era por falar palavrão.",
+        "A moeda completou o dinheiro do cinema da família."
+      ]
+    },
+    {
+      "id": 37,
+      "title": "Um vulto a menos",
+      "prompt": "O vigia viu duas lanternas no estacionamento pelo para-brisa. Apagou a dele e finalmente conseguiu distinguir o homem atrás da única luz que sobrou.",
+      "story": "Sentado no carro escuro, o vigia acendeu a lanterna pra ler a ronda anotada no colo. O reflexo no para-brisa ficou bem em cima de um vulto que vinha com outra lanterna. Quando apagou a sua, sumiu o clarão no vidro e ele reconheceu o colega que vinha render o turno.",
+      "essentialFacts": [
+        "Uma das luzes era o reflexo da lanterna do vigia.",
+        "O reflexo encobria a pessoa que trazia a outra luz."
+      ]
+    },
+    {
+      "id": 38,
+      "title": "Sopa da casa",
+      "prompt": "A menina mexeu a sopa de letrinhas e tirou o próprio nome inteiro três vezes seguidas. Nenhuma letra saiu do lugar.",
+      "story": "No aniversário da filha, o pai inventou um cortador de massa com o nome dela, como um carimbo. Fez uma porção de nomes, cada um com as letras ligadas por uma tirinha de massa. Depois de cozinhar, era só mergulhar a colher pra pescar a assinatura da aniversariante.",
+      "essentialFacts": [
+        "O pai fez massa no formato do nome.",
+        "Uma tira mantinha as letras unidas."
       ]
     },
     {
       "id": 14,
-      "title": "Jantar Depois da Morte",
-      "prompt": "Um chef morre na despensa, mas pratos continuam saindo por quarenta minutos sob suas ordens.",
-      "story": "Augusto provou um molho cujo ingrediente substituto continha gergelim, ao qual era gravemente alérgico. Bruna trocara os recipientes por engano, e a medicação estava longe. Ele morreu na despensa sem ser ouvido. A equipe continuou o serviço seguindo a folha de horários e instruções que Augusto preparara antes do jantar. Bruna não pretendia matá-lo.",
+      "title": "Mesa do fundo",
+      "prompt": "O chef morreu antes do jantar. Mesmo assim, a equipe seguiu as ordens dele prato por prato, até uma mancha de molho atrasar a sobremesa.",
+      "story": "Antes de sair pro hospital, o chef deixou por escrito a sequência do jantar beneficente. A cozinha decidiu cumprir o plano em homenagem a ele. Tudo saiu no ritmo previsto até uma concha pingar na única folha com as instruções. Enquanto tentavam decifrar a hora de servir o pudim, a sala esperou.",
       "essentialFacts": [
-        "Augusto morreu antes de os pratos continuarem saindo.",
-        "A equipe seguia uma folha preparada antes do serviço.",
-        "O ingrediente substituto continha gergelim e causou a reação.",
-        "Bruna trocou os recipientes por engano."
+        "As ordens estavam escritas desde antes da morte.",
+        "O molho cobriu a instrução de servir a sobremesa."
       ]
     },
     {
-      "id": 15,
-      "title": "O Alarme Sem Intruso",
-      "prompt": "Um vigia morre quando uma placa cai num depósito. O alarme confirma que nenhum intruso entrou.",
-      "story": "Denis deveria trocar os cabos desgastados de uma placa pesada, mas adiou a manutenção e mentiu sobre a revisão. Na madrugada, vibrações de um trem atravessaram o piso, romperam um cabo e derrubaram a placa sobre Rogério. O alarme estava correto: ninguém entrou. Denis não quis matar, mas sua negligência criou o risco.",
+      "id": 39,
+      "title": "Neve fresca",
+      "prompt": "Sem uma pegada na neve, a guarda pediu reforço pra revistar o único chalé de teto limpo. Saía fumaça fina entre os pinheiros.",
+      "story": "O parque estava fechado e os chalés, sem aquecimento. Quem entrou naquele se instalou antes da nevasca e acendeu o fogão a lenha. A neve nova cobriu o caminho, mas derreteu nas telhas quentes. A guarda seguiu a fumaça com os olhos até a chaminé e chamou reforço.",
       "essentialFacts": [
-        "As vibrações de um trem chegaram ao depósito pelo piso.",
-        "Nenhum intruso entrou e o alarme funcionou corretamente.",
-        "Cabos desgastados permitiram a queda da placa.",
-        "Denis adiou a manutenção e mentiu sobre a revisão."
+        "O ocupante entrou antes de a neve cobrir as pegadas.",
+        "O fogo dentro do chalé aqueceu o teto e derreteu a neve."
+      ]
+    },
+    {
+      "id": 40,
+      "title": "A última moeda",
+      "prompt": "A urna de doações amanheceu vazia, com a tampa lacrada e uma moeda em pé no ar. Entre ela e o fundo transparente cabia uma unha.",
+      "story": "O responsável pela coleta colou uma moeda por dentro, rente ao fundo, pra urna nunca parecer vazia. À noite, alguém soltou a base de encaixe e deixou o dinheiro cair num saco. Ao recolocar a base, deixou uma fresta sob a moeda. Ela continuou em pé, suspensa sobre o vão.",
+      "essentialFacts": [
+        "A base removível permitiu tirar o dinheiro por baixo.",
+        "A moeda ficou presa por cola na parede."
+      ]
+    },
+    {
+      "id": 41,
+      "title": "Lugar reservado",
+      "prompt": "A convidada comprou dois lugares na arquibancada e assistiu ao desfile em pé. Ninguém sentou ali e a saia dela voltou sem um amassado.",
+      "story": "Ela ia desfilar no último bloco com uma saia de armação enorme. Queria ver as amigas passarem já pronta pra entrar na avenida. Sentar entortaria a armação. Comprou dois lugares juntos na primeira fila e ficou em pé no espaço dos dois, com a saia aberta de uma cadeira à outra.",
+      "essentialFacts": [
+        "Sentar danificaria a armação da saia.",
+        "A saia aberta ocupava a largura de dois lugares."
+      ]
+    },
+    {
+      "id": 42,
+      "title": "Volume extra",
+      "prompt": "O livro de botânica voltou à biblioteca com o dobro da espessura, sem ganhar páginas. Quando a bibliotecária abriu o livro, caiu uma primavera inteira.",
+      "story": "Uma aluna quis guardar as flores do jardim antes das férias. Espalhou uma por página e empilhou outros livros por cima pra prensar e secar as pétalas. Na correria da devolução, esqueceu a coleção lá dentro. A bibliotecária abriu o livro e cobriu o balcão de flores achatadas.",
+      "essentialFacts": [
+        "A aluna guardou flores entre as páginas.",
+        "O livro serviu de prensa pra secá-las."
+      ]
+    },
+    {
+      "id": 43,
+      "title": "No mesmo compasso",
+      "prompt": "De costas pro percussionista, a bailarina surda acertou cada mudança de ritmo sem olhar pra ninguém. Só pediu que tirassem o tapete.",
+      "story": "No ensaio, a bailarina sentiu que perdia as batidas mais leves quando dançava sobre o tapete grosso. Pediu pra deixarem a madeira à mostra. O percussionista marcava o ritmo batendo o pé no mesmo tablado. Descalça, ela sentia cada pancada pela sola dos pés e mudava o passo junto com ele.",
+      "essentialFacts": [
+        "O percussionista fazia o tablado vibrar.",
+        "Sem o tapete, ela sentia as vibrações pelos pés."
+      ]
+    },
+    {
+      "id": 44,
+      "title": "Mais pra dentro",
+      "prompt": "Com água pelos joelhos e a boca da caverna à vista, a guia seguiu as setas de saída pra dentro da montanha. O grupo saiu seco da cintura pra cima.",
+      "story": "A entrada ficava depois de uma depressão que já estava debaixo d’água. Ainda dava pra ver a claridade por cima do trecho alagado, mas o nível subia depressa. A guia escolheu a rota marcada que voltava pra dentro, subia uma rampa e saía por outra abertura bem acima do rio.",
+      "essentialFacts": [
+        "O caminho direto passava por um trecho fundo alagado.",
+        "A rota pra dentro subia até outra saída."
+      ]
+    },
+    {
+      "id": 45,
+      "title": "Tesoura fechada",
+      "prompt": "No casamento, cada vez que o padrinho ameaçava cortar a gravata do avô do noivo, o noivo lucrava. A tesoura nem abriu.",
+      "story": "A gravata tinha sido do avô do noivo. Quando o padrinho sugeriu vender pedaços pros convidados, a família protestou. Ele mudou a brincadeira ali mesmo. A cada ameaça de corte, aceitava um lance pra salvar mais um pedaço. Os convidados bancaram a gravata inteira e o noivo levou o dinheiro e a lembrança pra casa.",
+      "essentialFacts": [
+        "Os convidados pagavam pra impedir cada corte.",
+        "Queriam preservar uma lembrança de família."
+      ]
+    },
+    {
+      "id": 46,
+      "title": "Tinta fresca",
+      "prompt": "O pintor jurou que a placa de bronze já tinha sumido quando começou o serviço. Um retângulo da cor antiga com bordas ainda grudentas desmentiu o pintor.",
+      "story": "A parede toda ganhou tinta branca, menos um retângulo verde com o contorno exato da placa roubada. Na borda, a tinta ainda mole tinha sido puxada pra fora junto com os parafusos. O pintor tinha passado o rolo em volta da placa e tirado a peça antes de a parede secar.",
+      "essentialFacts": [
+        "A placa protegia a parede durante a pintura.",
+        "A remoção arrancou tinta ainda fresca nas bordas."
+      ]
+    },
+    {
+      "id": 47,
+      "title": "Bolha de sabão",
+      "prompt": "Antes de pegar a serra, a motorista molhou um pneu que parecia perfeito. Uma bolha que crescia sempre no mesmo ponto fez todo mundo descer.",
+      "story": "O carro vinha perdendo um pouco de pressão naquela roda. Antes da descida, a motorista passou água com sabão no pneu pra tirar a dúvida. Limpou a espuma e passou de novo. No mesmo lugar nasceu outra bolha, inflada pelo ar que escapava de um furinho. Pediu que todos saíssem pra trocar a roda.",
+      "essentialFacts": [
+        "O pneu perdia ar por um furo pequeno.",
+        "O ar formava bolhas na água com sabão."
+      ]
+    },
+    {
+      "id": 48,
+      "title": "Ganhou no grito",
+      "prompt": "A turma que mal mexeu o ponteiro do medidor fez a maior gritaria e levou o prêmio. O juiz esperou o apito pra tapar os ouvidos.",
+      "story": "No acampamento, o desafio era passar um minuto inteiro fazendo o mínimo de barulho. Um medidor de som entregava até as risadinhas. A turma vencedora ficou tão quieta que o ponteiro mal saiu do lugar. O apito encerrou a medição e liberou o grito de vitória que todos estavam segurando.",
+      "essentialFacts": [
+        "Vencia a equipe mais silenciosa.",
+        "Os gritos vieram depois do fim da medição."
+      ]
+    },
+    {
+      "id": 49,
+      "title": "Em duas partes",
+      "prompt": "Na festa dos gêmeos, o avô mostrou a aliança cortada ao meio. A avó beijou o marido e pediu uma metade pra cada berço.",
+      "story": "Os dois queriam dar aos primeiros netos uma lembrança do casamento. A aliança antiga do avô já não cabia no dedo. Ele pediu ao ourives que dividisse o aro em duas partes iguais. Na festa, a avó escolheu qual metade viraria a plaquinha de ouro de cada bebê.",
+      "essentialFacts": [
+        "O casal queria dar aos netos uma lembrança do casamento.",
+        "Cada metade forneceria ouro pra um presente."
+      ]
+    },
+    {
+      "id": 50,
+      "title": "Lacre intacto",
+      "prompt": "A carta anônima ainda estava lacrada quando a investigadora leu a ameaça inteira. Pra isso, deitou uma lanterna sobre um bloco em branco.",
+      "story": "O autor arrancou do bloco a folha em que escreveu a ameaça, fechou a carta e saiu pra entregá-la. A polícia interceptou o envelope e encontrou o bloco na mesa dele. A caneta tinha afundado o papel de baixo. Com a luz bem de lado, cada sulco fez sombra e as palavras apareceram.",
+      "essentialFacts": [
+        "A escrita deixou sulcos na folha seguinte.",
+        "A luz lateral tornou as marcas legíveis."
+      ]
+    },
+    {
+      "id": 51,
+      "title": "Cadê o doze?",
+      "prompt": "O entregador achou o 10 e o 14 colados um no outro. Onde antes tocava a campainha do 12, agora havia uma vitrine que começava no 10.",
+      "story": "A loja do número 10 alugou a casa vizinha pra ampliar o salão. Derrubou a parede interna e fechou a entrada do 12 com a continuação da vitrine. O entregador deu duas voltas no quarteirão até o dono bater no vidro e apontar pra única porta que sobrou.",
+      "essentialFacts": [
+        "A loja incorporou a casa vizinha.",
+        "O acesso aos dois imóveis passou a ser pela mesma porta."
+      ]
+    },
+    {
+      "id": 52,
+      "title": "Quatro luas",
+      "prompt": "O pai pediu uma pizza redonda e serviu uma quadrada. A filha, que sempre deixava as beiradas, limpou o prato e ele jantou quatro luas crescentes.",
+      "story": "A menina sempre deixava a borda no prato, mesmo quando o pai cortava a pizza em fatias bem finas. Dessa vez ele fez quatro cortes retos, formando um quadrado dentro do círculo de queijo. A filha ficou com o miolo sem borda. Pro pai sobraram quatro arcos de massa crocante.",
+      "essentialFacts": [
+        "Quatro cortes retos separaram o centro das bordas.",
+        "A filha só queria a parte sem borda."
+      ]
+    },
+    {
+      "id": 53,
+      "title": "Lotação esgotada",
+      "prompt": "O ônibus novo freou na pista fechada sem um único passageiro, mas com o peso da lotação máxima. Cada banco levava um saco com nome de gente.",
+      "story": "Antes de pôr o ônibus em circulação, a equipe precisava medir a distância de frenagem com todos os lugares ocupados. Pra ninguém correr risco, usou sacos de areia com o peso dos funcionários que serviram de modelo. Os nomes ajudavam a conferir os pesos. Até o diretor viajou de areia.",
+      "essentialFacts": [
+        "Os sacos simulavam o peso dos passageiros.",
+        "Era um teste de frenagem com carga máxima."
+      ]
+    },
+    {
+      "id": 54,
+      "title": "Correio de inverno",
+      "prompt": "Uma desconhecida respondeu à carta que a menina nunca pôs no correio. Junto da resposta vieram três botões velhos e uma foto do casaco dela com botões novos.",
+      "story": "Antes de doar o casaco, a menina costurou na bainha uma carta com seu endereço e um pedido pra nova dona contar até onde a peça tinha viajado. A mulher encontrou o bilhete ao fazer a barra. Mandou uma foto usando o casaco com botões novos e devolveu os antigos de lembrança.",
+      "essentialFacts": [
+        "A carta viajou escondida na roupa doada.",
+        "A nova dona achou o pedido e respondeu."
+      ]
+    },
+    {
+      "id": 55,
+      "title": "Última porta",
+      "prompt": "Com todos os vidros do carro fechados, a última porta sempre voltava um pouquinho. Bastava baixar qualquer vidro dois dedos pra ela fechar de primeira.",
+      "story": "As borrachas do carro novo vedavam tão bem que, ao bater a última porta, o ar preso lá dentro se comprimia e empurrava a porta de volta antes do encaixe. O motorista tentou de novo com uma fresta na janela. O ar escapou e o mesmo empurrão bastou.",
+      "essentialFacts": [
+        "O ar comprimido na cabine resistia ao fechamento.",
+        "A fresta deixava o ar sair."
+      ]
+    },
+    {
+      "id": 56,
+      "title": "Chegou a hora",
+      "prompt": "A menina esperou meses pra ver a amiga bater asas de novo. Quando ela finalmente pousou no braço da menina, veio a despedida e a caixa voltou vazia.",
+      "story": "A menina tinha levado uma coruja de asa machucada ao centro de recuperação numa caixa de papelão. Meses depois, foi convidada pra soltura. A coruja saiu da caixa, pousou um instante no braço protegido da menina e voou pras árvores. Era a primeira vez que ela torcia pra amiga não voltar.",
+      "essentialFacts": [
+        "A ave tinha passado por uma recuperação.",
+        "O reencontro era a soltura da ave na natureza."
       ]
     }
   ]

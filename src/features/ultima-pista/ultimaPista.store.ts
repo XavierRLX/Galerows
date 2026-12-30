@@ -4,9 +4,18 @@ import { LocalPreferences } from '../../lib/capacitor/preferences'
 import { STORAGE_KEYS } from '../../lib/storage/storage.keys'
 import { loadUltimaPistaDeck } from './content/ultimaPistaContent.service'
 import type { UltimaPistaDeck } from './content/ultimaPistaContent.types'
-import { clearUltimaPistaSolvedCards, normalizeUltimaPistaProgress, orderUltimaPistaCardsSequentially, shuffleUltimaPistaCards, toggleUltimaPistaCardSolved, type UltimaPistaProgress } from './ultimaPista.types'
+import {
+  markUltimaPistaCardSolved,
+  clearUltimaPistaSolvedCards,
+  normalizeUltimaPistaProgress,
+  orderUltimaPistaCardsSequentially,
+  shuffleUltimaPistaCards,
+  toggleUltimaPistaCardSolved,
+  type UltimaPistaProgress,
+} from './ultimaPista.types'
 
 type UltimaPistaState = {
+  skipOnce?: number
   deck: UltimaPistaDeck | null
   progress: UltimaPistaProgress | null
   initialized: boolean
@@ -14,6 +23,7 @@ type UltimaPistaState = {
   initialize: (locale: SupportedLocale) => Promise<void>
   orderCardsSequentially: () => Promise<void>
   shuffleCards: () => Promise<void>
+  solve: (cardId: number) => Promise<void>
   toggleSolved: (cardId: number) => Promise<void>
   resetProgress: () => Promise<void>
 }
@@ -48,6 +58,14 @@ export const useUltimaPistaStore = create<UltimaPistaState>((set, get) => ({
     await persistProgress(next)
     set({ progress: next })
   },
+  solve: async (id) => {
+    const { deck, progress } = get()
+    if (!deck || !progress) return
+    const next = markUltimaPistaCardSolved(progress, id, deck)
+    if (next === progress) return
+    await persistProgress(next)
+    set({ progress: next })
+  },
   toggleSolved: async (cardId) => {
     const { deck, progress } = get()
     if (!deck || !progress) return
@@ -62,7 +80,7 @@ export const useUltimaPistaStore = create<UltimaPistaState>((set, get) => ({
     const progress = clearUltimaPistaSolvedCards(current)
     if (progress === current) return
     await persistProgress(progress)
-    set({ progress })
+    set({ progress, skipOnce: undefined })
   },
 }))
 

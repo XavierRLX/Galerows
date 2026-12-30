@@ -12,7 +12,7 @@ export type UltimaPistaProgress = {
   updatedAt: string
 }
 
-export type UltimaPistaPhase = 'browsing' | 'privacy-gate' | 'mediator-reading'
+export type UltimaPistaPhase = 'browsing' | 'privacy-gate' | 'mediator-reading' | 'playing' | 'expanded' | 'guess' | 'confirm' | 'result' | 'archive' | 'rules' | 'reset' | 'unmark'
 
 export function createUltimaPistaProgress(deck: UltimaPistaDeck, now: Date = new Date()): UltimaPistaProgress {
   return { schemaVersion: 1, deckId: deck.deckId, orderMode: 'sequential', cardOrder: deck.cards.map((card) => card.id), solvedCardIds: [], updatedAt: now.toISOString() }
@@ -32,7 +32,7 @@ export function normalizeUltimaPistaProgress(value: unknown, deck: UltimaPistaDe
     schemaVersion: 1,
     deckId: deck.deckId,
     orderMode,
-    cardOrder,
+    cardOrder: orderMode === 'sequential' ? sequentialOrder : cardOrder,
     solvedCardIds,
     updatedAt: typeof value.updatedAt === 'string' ? value.updatedAt : now.toISOString(),
   }
@@ -85,4 +85,8 @@ function normalizeCardOrder(value: unknown, deck: UltimaPistaDeck) {
 
 function ordersMatch(first: readonly number[], second: readonly number[]) {
   return first.length === second.length && first.every((id, index) => id === second[index])
+}
+
+export function nextPending({ cardOrder, solvedCardIds }: UltimaPistaProgress, skip?: number) {
+  return cardOrder.find((id) => id !== skip && !solvedCardIds.includes(id))
 }

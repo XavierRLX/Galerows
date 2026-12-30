@@ -8,7 +8,17 @@ describe('Última Pista content', () => {
     expect(decks).toHaveLength(3)
     expect(decks.every((deck) => validateUltimaPistaDeck(deck, deck.locale).valid)).toBe(true)
     expect(validateUltimaPistaDeckParity(decks)).toEqual({ valid: true, errors: [] })
-    expect(decks[0].cards).toHaveLength(15)
+    expect(decks.map(({ locale }) => locale).sort()).toEqual(['en-US', 'es-419', 'pt-BR'])
+    const ids = decks[0].cards.map(({ id }) => id)
+    for (const deck of decks) {
+      expect(deck.cards).toHaveLength(50)
+      expect(deck.cards.map(({ id }) => id)).toEqual(ids)
+      expect(deck.version).toBe(4)
+      expect(deck.deckId).toBe('ultima-pista-core')
+      for (const card of deck.cards) {
+        expect([2, 3]).toContain(card.essentialFacts.length)
+      }
+    }
   })
 
   it('rejects duplicate IDs and an invalid essential-fact count', () => {
